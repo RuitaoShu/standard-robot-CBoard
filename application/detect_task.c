@@ -149,6 +149,7 @@ void detect_task(void const *pvParameters)
                 error_list[i].is_lost = 0;
                 error_list[i].error_exist = 1;
             }
+            //设备运行时间小于离线时间或者大于上线时间
             else
             {
                 error_list[i].is_lost = 0;

@@ -541,7 +541,7 @@ static void chassis_vector_to_mecanum_wheel_speed(const fp32 vx_set, const fp32 
 {
     fp32			SQRT2_2  	=	0.7071;
     fp32 			R 				=	0.165;
-    uint16_t 	param 		= 1.5;
+    fp32 	param 		= 1.5;
 
     wheel_speed[0] = 	(SQRT2_2)*param*vx_set - (SQRT2_2)*param*vy_set - R*param*wz_set;
     wheel_speed[1] = 	(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set - R*param*wz_set;
