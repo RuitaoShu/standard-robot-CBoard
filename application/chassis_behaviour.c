@@ -260,7 +260,7 @@ void chassis_behaviour_mode_set(chassis_move_t *chassis_move_mode)
     //当云台在某些模式下，像初始化， 底盘不动
     if (gimbal_cmd_to_chassis_stop())
     {
-        //chassis_behaviour_mode = CHASSIS_NO_MOVE;
+        chassis_behaviour_mode = CHASSIS_NO_MOVE;
     }
 
 
