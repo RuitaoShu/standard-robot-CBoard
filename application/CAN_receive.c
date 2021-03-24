@@ -51,6 +51,8 @@ static uint8_t              gimbal_can_send_data[8];
 static CAN_TxHeaderTypeDef  chassis_tx_message;
 static uint8_t              chassis_can_send_data[8];
 
+static CAN_TxHeaderTypeDef  catch_tx_message;
+static uint8_t              catch_can_send_data[8];
 /**
   * @brief          hal CAN fifo call back, receive motor data
   * @param[in]      hcan, the point to CAN handle
@@ -113,20 +115,20 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
   */
 void CAN_cmd_gimbal(int16_t yaw, int16_t pitch, int16_t shoot, int16_t rev)
 {
-    uint32_t send_mail_box;
-    gimbal_tx_message.StdId = CAN_GIMBAL_ALL_ID;
-    gimbal_tx_message.IDE = CAN_ID_STD;
-    gimbal_tx_message.RTR = CAN_RTR_DATA;
-    gimbal_tx_message.DLC = 0x08;
-    gimbal_can_send_data[0] = (yaw >> 8);
-    gimbal_can_send_data[1] = yaw;
-    gimbal_can_send_data[2] = (pitch >> 8);
-    gimbal_can_send_data[3] = pitch;
-    gimbal_can_send_data[4] = (shoot >> 8);
-    gimbal_can_send_data[5] = shoot;
-    gimbal_can_send_data[6] = (rev >> 8);
-    gimbal_can_send_data[7] = rev;
-    HAL_CAN_AddTxMessage(&GIMBAL_CAN, &gimbal_tx_message, gimbal_can_send_data, &send_mail_box);
+//    uint32_t send_mail_box;
+//    gimbal_tx_message.StdId = CAN_GIMBAL_ALL_ID;
+//    gimbal_tx_message.IDE = CAN_ID_STD;
+//    gimbal_tx_message.RTR = CAN_RTR_DATA;
+//    gimbal_tx_message.DLC = 0x08;
+//    gimbal_can_send_data[0] = (yaw >> 8);
+//    gimbal_can_send_data[1] = yaw;
+//    gimbal_can_send_data[2] = (pitch >> 8);
+//    gimbal_can_send_data[3] = pitch;
+//    gimbal_can_send_data[4] = (shoot >> 8);
+//    gimbal_can_send_data[5] = shoot;
+//    gimbal_can_send_data[6] = (rev >> 8);
+//    gimbal_can_send_data[7] = rev;
+//    HAL_CAN_AddTxMessage(&GIMBAL_CAN, &gimbal_tx_message, gimbal_can_send_data, &send_mail_box);
 }
 
 /**
@@ -254,4 +256,21 @@ const motor_measure_t *get_trigger_motor_measure_point(void)
 const motor_measure_t *get_chassis_motor_measure_point(uint8_t i)
 {
     return &motor_chassis[(i & 0x03)];
+}
+
+
+
+void CAN_cmd_catch(int16_t motor_left, int16_t motor_right)
+{
+    uint32_t send_mail_box;
+    catch_tx_message.StdId = CAN_GIMBAL_ALL_ID;
+    catch_tx_message.IDE = CAN_ID_STD;
+    catch_tx_message.RTR = CAN_RTR_DATA;
+		catch_tx_message.DLC = 0x08;
+    catch_can_send_data[0] = motor_left >> 8;
+    catch_can_send_data[1] = motor_left;
+    catch_can_send_data[2] = motor_right >> 8;
+    catch_can_send_data[3] = motor_right;
+	
+    HAL_CAN_AddTxMessage(&CHASSIS_CAN, &catch_tx_message, catch_can_send_data, &send_mail_box);
 }

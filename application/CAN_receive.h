@@ -149,5 +149,5 @@ extern const motor_measure_t *get_trigger_motor_measure_point(void);
   */
 extern const motor_measure_t *get_chassis_motor_measure_point(uint8_t i);
 
-
+extern void CAN_cmd_catch(int16_t motor_left, int16_t motor_right);
 #endif
