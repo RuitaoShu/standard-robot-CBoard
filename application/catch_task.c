@@ -1,0 +1,380 @@
+/**
+  ****************************(C) COPYRIGHT 2019 DJI****************************
+  * @file       catch.c/h
+  * @brief      catch control task,
+  *             底盘控制任务
+  * @note       
+  * @history
+  *  Version    Date            Author          Modification
+  *  V1.0.0     Dec-26-2018     RM              1. done
+  *  V1.1.0     Nov-11-2019     RM              1. add catch power control
+  *
+  @verbatim
+  ==============================================================================
+
+  ==============================================================================
+  @endverbatim
+  ****************************(C) COPYRIGHT 2019 DJI****************************
+  */
+#include "catch_task.h"
+#include "chassis_behaviour.h"
+
+#include "cmsis_os.h"
+
+#include "arm_math.h"
+#include "pid.h"
+#include "remote_control.h"
+#include "CAN_receive.h"
+#include "detect_task.h"
+#include "INS_task.h"
+#include "chassis_power_control.h"
+
+#define rc_deadband_limit(input, output, dealine)        \
+    {                                                    \
+        if ((input) > (dealine) || (input) < -(dealine)) \
+        {                                                \
+            (output) = (input);                          \
+        }                                                \
+        else                                             \
+        {                                                \
+            (output) = 0;                                \
+        }                                                \
+    }
+
+const chassis_move_t *get_remote_chassis_point(void);
+/**
+  * @brief          "catch_move" valiable initialization, include pid initialization, remote control data point initialization, 3508 catch motors
+  *                 data point initialization, gimbal motor data point initialization, and gyro sensor angle point initialization.
+  * @param[out]     catch_move_init: "catch_move" valiable point
+  * @retval         none
+  */
+/**
+  * @brief          初始化"catch_move"变量，包括pid初始化， 遥控器指针初始化，3508底盘电机指针初始化，云台电机初始化，陀螺仪角度指针初始化
+  * @param[out]     catch_move_init:"catch_move"变量指针.
+  * @retval         none
+  */
+static void catch_init(catch_move_t *catch_move_init);
+
+/**
+  * @brief          set catch control mode, mainly call 'catch_behaviour_mode_set' function
+  * @param[out]     catch_move_mode: "catch_move" valiable point
+  * @retval         none
+  */
+/**
+  * @brief          设置底盘控制模式，主要在'catch_behaviour_mode_set'函数中改变
+  * @param[out]     catch_move_mode:"catch_move"变量指针.
+  * @retval         none
+  */
+//static void catch_set_mode(catch_move_t *catch_move_mode);
+
+/**
+  * @brief          when catch mode change, some param should be changed, suan as catch yaw_set should be now catch yaw
+  * @param[out]     catch_move_transit: "catch_move" valiable point
+  * @retval         none
+  */
+/**
+  * @brief          底盘模式改变，有些参数需要改变，例如底盘控制yaw角度设定值应该变成当前底盘yaw角度
+  * @param[out]     catch_move_transit:"catch_move"变量指针.
+  * @retval         none
+  */
+//void catch_mode_change_control_transit(catch_move_t *catch_move_transit);
+/**
+  * @brief          catch some measure data updata, such as motor speed, euler angle， robot speed
+  * @param[out]     catch_move_update: "catch_move" valiable point
+  * @retval         none
+  */
+/**
+  * @brief          底盘测量数据更新，包括电机速度，欧拉角度，机器人速度
+  * @param[out]     catch_move_update:"catch_move"变量指针.
+  * @retval         none
+  */
+static void catch_feedback_update(catch_move_t *catch_move_update);
+/**
+  * @brief          set catch control set-point, three movement control value is set by "catch_behaviour_control_set".
+  *                 
+  * @param[out]     catch_move_update: "catch_move" valiable point
+  * @retval         none
+  */
+/**
+  * @brief          
+  * @param[out]     catch_move_update:"catch_move"变量指针.
+  * @retval         none
+  */
+//static void catch_set_contorl(catch_move_t *catch_move_control);
+/**
+  * @brief          control loop, according to control set-point, calculate motor current, 
+  *                 motor current will be sentto motor
+  * @param[out]     catch_move_control_loop: "catch_move" valiable point
+  * @retval         none
+  */
+/**
+  * @brief          控制循环，根据控制设定值，计算电机电流值，进行控制
+  * @param[out]     catch_move_control_loop:"catch_move"变量指针.
+  * @retval         none
+  */
+static void catch_control_loop(catch_move_t *catch_move_control_loop);
+
+#if INCLUDE_uxTaskGetStackHighWaterMark
+uint32_t catch_high_water;
+#endif
+
+
+
+//底盘运动数据
+extern chassis_move_t chassis_move;
+
+//持球运动数据
+catch_move_t catch_move;
+
+/**
+  * @brief          catch task, osDelay catch_CONTROL_TIME_MS (2ms) 
+  * @param[in]      pvParameters: null
+  * @retval         none
+  */
+/**
+  * @brief          底盘任务，间隔 catch_CONTROL_TIME_MS 2ms
+  * @param[in]      pvParameters: 空
+  * @retval         none
+  */
+void catch_task(void const *pvParameters)
+{
+    //wait a time 
+    //空闲一段时间
+    vTaskDelay(CATCH_TASK_INIT_TIME);
+    //catch init
+    //底盘初始化
+    catch_init(&catch_move);
+    //make sure all catch motor is online,
+    //判断底盘电机是否都在线
+   while (toe_is_error(YAW_GIMBAL_MOTOR_TOE) || toe_is_error(PITCH_GIMBAL_MOTOR_TOE) || toe_is_error(DBUS_TOE))
+   {
+       vTaskDelay(CATCH_CONTROL_TIME_MS);
+   }
+
+    while (1)
+    {
+				vTaskSuspendAll(); 
+				catch_init(&catch_move);
+				//catch_move.p_chassis_move = &chassis_move;
+        //set catch control mode
+        //设置底盘控制模式
+        //catch_set_mode(&catch_move);
+        //when mode changes, some data save
+        //模式切换数据保存
+        //catch_mode_change_control_transit(&catch_move);
+        //catch data update
+        //底盘数据更新
+        catch_feedback_update(&catch_move);
+        //set catch control set-point 
+        //底盘控制量设置
+        //catch_set_contorl(&catch_move);
+        //catch control pid calculate
+        //底盘控制PID计算
+        catch_control_loop(&catch_move);
+
+        //make sure  one motor is online at least, so that the control CAN message can be received
+        //确保至少一个电机在线， 这样CAN控制包可以被接收到
+       if (!(toe_is_error(YAW_GIMBAL_MOTOR_TOE) && toe_is_error(PITCH_GIMBAL_MOTOR_TOE)))
+       {
+           //when remote control is offline, catch motor should receive zero current. 
+           //当遥控器掉线的时候，发送给底盘电机零电流.
+           if (toe_is_error(DBUS_TOE))
+           {
+               CAN_cmd_catch(0, 0);
+           }
+           else
+           {
+               //send control current
+               //发送控制电流
+               CAN_cmd_catch(catch_move.motor_catch[0].give_current, catch_move.motor_catch[1].give_current);
+           }
+       }
+        //os delay
+        //系统延时
+				xTaskResumeAll();
+        vTaskDelay(CATCH_CONTROL_TIME_MS);
+
+#if INCLUDE_uxTaskGetStackHighWaterMark
+       catch_high_water = uxTaskGetStackHighWaterMark(NULL);
+#endif
+    }
+}
+
+const chassis_move_t *get_remote_chassis_point(void)
+{
+    return &chassis_move;
+}
+
+
+/**
+  * @brief          "catch_move" valiable initialization, include pid initialization, remote control data point initialization, 3508 catch motors
+  *                 data point initialization, gimbal motor data point initialization, and gyro sensor angle point initialization.
+  * @param[out]     catch_move_init: "catch_move" valiable point
+  * @retval         none
+  */
+/**
+  * @brief          初始化"catch_move"变量，包括pid初始化， 遥控器指针初始化，3508底盘电机指针初始化，云台电机初始化，陀螺仪角度指针初始化
+  * @param[out]     catch_move_init:"catch_move"变量指针.
+  * @retval         none
+  */
+static void catch_init(catch_move_t *catch_move_init)
+{
+    if (catch_move_init == NULL)
+    {
+        return;
+    }
+
+//    catch_move_init->p_chassis_move = &chassis_move;
+    
+//    catch_move_init->p_chassis_move = get_remote_chassis_point();
+    //catch motor speed PID
+    //底盘速度环pid值
+    const static fp32 motor_speed_pid[3] = {M3505_MOTOR_SPEED_PID_KP, M3505_MOTOR_SPEED_PID_KI, M3505_MOTOR_SPEED_PID_KD};
+    
+    catch_move_init->catch_RC = get_remote_control_point();
+    //catch angle PID
+    //底盘角度pid值
+    //const static fp32 catch_yaw_pid[3] = {CHASSIS_FOLLOW_GIMBAL_PID_KP, CHASSIS_FOLLOW_GIMBAL_PID_KI, CHASSIS_FOLLOW_GIMBAL_PID_KD};
+    
+    // const static fp32 catch_x_order_filter[1] = {CHASSIS_ACCEL_X_NUM};
+    // const static fp32 catch_y_order_filter[1] = {CHASSIS_ACCEL_Y_NUM};
+    catch_move_init->vx=get_vx();
+    catch_move_init->vy=get_vy();
+    catch_move_init->wz=get_wz();
+    
+    
+    uint8_t i;
+    //get catch motor data point,  initialize motor speed PID
+    //获取持球电机数据指针，初始化PID 
+   for (i = 0; i < 2; i++)
+   {
+       catch_move_init->motor_catch[i].catch_motor_measure = get_left_right_motor_measure_point(i);
+       PID_init(&catch_move_init->motor_speed_pid[i], PID_POSITION, motor_speed_pid, M3505_MOTOR_SPEED_PID_MAX_OUT, M3505_MOTOR_SPEED_PID_MAX_IOUT);
+   } 
+}
+
+static void catch_feedback_update(catch_move_t *catch_move_update)
+{
+    if (catch_move_update == NULL)
+    {
+        return;
+    }
+
+    //更新底盘的运动状态
+    catch_move_update->vx=get_vx();
+    catch_move_update->vy=get_vy();
+    catch_move_update->wz=get_wz();
+
+    uint8_t i = 0;
+    for (i = 0; i < 2; i++)
+    {
+        //update motor speed, accel is differential of speed PID
+        //更新持球电机速度，加速度是速度的PID微分
+        catch_move_update->motor_catch[i].speed = CHASSIS_MOTOR_RPM_TO_VECTOR_SEN * catch_move_update->motor_catch[i].catch_motor_measure->speed_rpm;
+        catch_move_update->motor_catch[i].accel = catch_move_update->motor_speed_pid[i].Dbuf[0] * CHASSIS_CONTROL_FREQUENCE;
+    }
+
+}
+
+static void chassis_vector_to_catch_wheel_speed(const fp32 vx_set, const fp32 vy_set, const fp32 wz_set, fp32 catch_wheel_speed[2])
+{
+    fp32			SQRT2_2  	=	0.7071;
+    fp32 			R 				=	0.165;
+    fp32 	param 		= 3;
+
+    // wheel_speed[0] = 	(SQRT2_2)*param*vx_set - (SQRT2_2)*param*vy_set - R*param*wz_set;
+    // wheel_speed[1] = 	(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set - R*param*wz_set;
+    // wheel_speed[2] = -(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set - R*param*wz_set;
+    // wheel_speed[3] = -(SQRT2_2)*param*vx_set - (SQRT2_2)*param*vy_set - R*param*wz_set;  
+
+    catch_wheel_speed[0] = -(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set + R*param*wz_set;
+    catch_wheel_speed[1] = +(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set + R*param*wz_set;  
+    // catch_wheel_speed[0] = param * vx_set;
+    // catch_wheel_speed[1] = param * (-vx_set);
+}
+
+
+
+
+static void catch_control_loop(catch_move_t *catch_move_control_loop)
+{
+   fp32 max_vector = 0.0f, vector_rate = 0.0f;
+   fp32 temp = 0.0f;
+   fp32 catch_wheel_speed[2] = {0.0f, 0.0f};
+   uint8_t i = 0;
+
+
+  //更据底盘的速度解算出持球的速度
+   chassis_vector_to_catch_wheel_speed(catch_move_control_loop->vx,
+                                         catch_move_control_loop->vy, catch_move_control_loop->wz, catch_wheel_speed);
+
+  //  if (catch_move_control_loop->p_chassis_move->chassis_mode == CHASSIS_VECTOR_RAW)
+  //  {
+       
+  //      for (i = 0; i < 2; i++)
+  //      {
+  //          catch_move_control_loop->motor_catch[i].give_current = (int16_t)(catch_wheel_speed[i]);
+  //      }
+  //      //in raw mode, derectly return
+  //      //raw控制直接返回
+  //      return;
+  //  }
+
+   //calculate the max speed in four wheels, limit the max speed
+   //计算轮子控制最大速度，并限制其最大速度
+   for (i = 0; i < 2; i++)
+   {
+       catch_move_control_loop->motor_catch[i].speed_set = catch_wheel_speed[i];
+       temp = fabs(catch_move_control_loop->motor_catch[i].speed_set);
+       if (max_vector < temp)
+       {
+           max_vector = temp;
+       }
+   }
+
+   if (max_vector > MAX_WHEEL_SPEED)
+   {
+       vector_rate = MAX_WHEEL_SPEED / max_vector;
+       for (i = 0; i < 2; i++)
+       {
+           catch_move_control_loop->motor_catch[i].speed_set *= vector_rate;
+       }
+   }
+
+   //calculate pid
+   //计算pid
+   for (i = 0; i < 2; i++)
+   {
+       PID_calc(&catch_move_control_loop->motor_speed_pid[i], catch_move_control_loop->motor_catch[i].speed, catch_move_control_loop->motor_catch[i].speed_set);
+   }
+
+
+   //功率控制
+   //chassis_power_control(chassis_move_control_loop);
+
+
+   //赋值电流值
+   for (i = 0; i < 2; i++)
+   {
+       catch_move_control_loop->motor_catch[i].give_current = (int16_t)(catch_move_control_loop->motor_speed_pid[i].out);
+   }
+
+}
+
+//lyd add here
+//返回x轴方向的速度
+static fp32 get_vx()
+{
+    return  chassis_move.vx;
+}
+//返回y轴方向的速度
+static fp32 get_vy()
+{
+    return  chassis_move.vy;
+}
+//返回z轴方向的速度
+static fp32 get_wz()
+{
+    return  chassis_move.wz;
+}
+

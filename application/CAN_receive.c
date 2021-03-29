@@ -46,8 +46,8 @@ motor data,  0:chassis motor1 3508;1:chassis motor3 3508;2:chassis motor3 3508;3
 4:yaw云台电机 6020电机; 5:pitch云台电机 6020电机; 6:拨弹电机 2006电机*/
 static motor_measure_t motor_chassis[7];
 
-static CAN_TxHeaderTypeDef  gimbal_tx_message;
-static uint8_t              gimbal_can_send_data[8];
+//static CAN_TxHeaderTypeDef  gimbal_tx_message;
+//static uint8_t              gimbal_can_send_data[8];
 static CAN_TxHeaderTypeDef  chassis_tx_message;
 static uint8_t              chassis_can_send_data[8];
 
@@ -228,6 +228,50 @@ const motor_measure_t *get_pitch_gimbal_motor_measure_point(void)
 
 
 /**
+  * @brief          return the left 3508 motor data point
+  * @param[in]      none
+  * @retval         motor data point
+  */
+/**
+  * @brief          返回3508左电机数据指针
+  * @param[in]      none
+  * @retval         电机数据指针
+  */
+const motor_measure_t *get_left_motor_measure_point(void)
+{
+    return &motor_chassis[4];
+}
+
+/**
+  * @brief          return the right 3508 motor data point
+  * @param[in]      none
+  * @retval         motor data point
+  */
+/**
+  * @brief          返回3508右持球电机数据指针
+  * @param[in]      none
+  * @retval         电机数据指针
+  */
+const motor_measure_t *get_right_motor_measure_point(void)
+{
+    return &motor_chassis[5];
+}
+
+/**
+  * @brief          return the right 3508 motor data point
+  * @param[in]      none
+  * @retval         motor data point
+  */
+/**
+  * @brief          返回3508左右持球电机数据指针
+  * @param[in]      i 的取值范围为[0:1], 代表电机5号和6号
+  * @retval         电机数据指针
+  */
+const motor_measure_t *get_left_right_motor_measure_point(uint8_t i)
+{
+    return &motor_chassis[i + 0x04];
+}
+/**
   * @brief          return the trigger 2006 motor data point
   * @param[in]      none
   * @retval         motor data point
@@ -274,3 +318,4 @@ void CAN_cmd_catch(int16_t motor_left, int16_t motor_right)
 	
     HAL_CAN_AddTxMessage(&CHASSIS_CAN, &catch_tx_message, catch_can_send_data, &send_mail_box);
 }
+

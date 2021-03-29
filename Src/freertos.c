@@ -38,6 +38,9 @@
 #include "usb_task.h"
 #include "voltage_task.h"
 #include "servo_task.h"
+
+//lyd add here
+#include "catch_task.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -55,7 +58,8 @@ osThreadId usb_task_handle;
 osThreadId battery_voltage_handle;
 osThreadId servo_task_handle;
 
-
+//lyd add here
+osThreadId catchTaskHandle;
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
@@ -158,8 +162,12 @@ void MX_FREERTOS_Init(void) {
     osThreadDef(DETECT, detect_task, osPriorityNormal, 0, 256);
     detect_handle = osThreadCreate(osThread(DETECT), NULL);
 
-    //osThreadDef(gimbalTask, gimbal_task, osPriorityHigh, 0, 512);
-    //gimbalTaskHandle = osThreadCreate(osThread(gimbalTask), NULL);
+//    osThreadDef(gimbalTask, gimbal_task, osPriorityHigh, 0, 512);
+//    gimbalTaskHandle = osThreadCreate(osThread(gimbalTask), NULL);
+
+    //lyd add here
+    osThreadDef(CatchTask, catch_task, osPriorityHigh, 0, 512);
+    chassisTaskHandle = osThreadCreate(osThread(CatchTask), NULL);
 
     osThreadDef(imuTask, INS_task, osPriorityRealtime, 0, 1024);
     imuTaskHandle = osThreadCreate(osThread(imuTask), NULL);
@@ -184,7 +192,6 @@ void MX_FREERTOS_Init(void) {
 
     osThreadDef(SERVO, servo_task, osPriorityNormal, 0, 128);
     servo_task_handle = osThreadCreate(osThread(SERVO), NULL);
-
 
 
   /* USER CODE END RTOS_THREADS */

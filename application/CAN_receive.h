@@ -125,6 +125,46 @@ extern const motor_measure_t *get_yaw_gimbal_motor_measure_point(void);
   */
 extern const motor_measure_t *get_pitch_gimbal_motor_measure_point(void);
 
+
+/**
+  * @brief          return the left 3508 motor data point
+  * @param[in]      none
+  * @retval         motor data point
+  */
+/**
+  * @brief          返回3508左电机数据指针
+  * @param[in]      none
+  * @retval         电机数据指针
+  */
+extern const motor_measure_t *get_left_motor_measure_point(void);
+
+
+/**
+  * @brief          return the right 3508 motor data point
+  * @param[in]      none
+  * @retval         motor data point
+  */
+/**
+  * @brief          返回3508右持球电机数据指针
+  * @param[in]      none
+  * @retval         电机数据指针
+  */
+extern const motor_measure_t *get_right_motor_measure_point(void);
+
+
+/**
+  * @brief          return the right 3508 motor data point
+  * @param[in]      none
+  * @retval         motor data point
+  */
+/**
+  * @brief          返回3508左右持球电机数据指针
+  * @param[in]      i 的取值范围为[0:1], 代表电机5号和六号
+  * @retval         电机数据指针
+  */
+extern const motor_measure_t *get_left_right_motor_measure_point(uint8_t i);
+
+
 /**
   * @brief          return the trigger 2006 motor data point
   * @param[in]      none
