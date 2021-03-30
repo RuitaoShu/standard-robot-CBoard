@@ -142,10 +142,10 @@ void catch_task(void const *pvParameters)
     //空闲一段时间
     vTaskDelay(CATCH_TASK_INIT_TIME);
     //catch init
-    //底盘初始化
+    //持球初始化
     catch_init(&catch_move);
     //make sure all catch motor is online,
-    //判断底盘电机是否都在线
+    //判断持球电机是否都在线
    while (toe_is_error(YAW_GIMBAL_MOTOR_TOE) || toe_is_error(PITCH_GIMBAL_MOTOR_TOE) || toe_is_error(DBUS_TOE))
    {
        vTaskDelay(CATCH_CONTROL_TIME_MS);
@@ -155,7 +155,6 @@ void catch_task(void const *pvParameters)
     {
 				vTaskSuspendAll(); 
 				catch_init(&catch_move);
-				//catch_move.p_chassis_move = &chassis_move;
         //set catch control mode
         //设置底盘控制模式
         //catch_set_mode(&catch_move);
@@ -177,7 +176,7 @@ void catch_task(void const *pvParameters)
        if (!(toe_is_error(YAW_GIMBAL_MOTOR_TOE) && toe_is_error(PITCH_GIMBAL_MOTOR_TOE)))
        {
            //when remote control is offline, catch motor should receive zero current. 
-           //当遥控器掉线的时候，发送给底盘电机零电流.
+           //当遥控器掉线的时候，发送给持球电机零电流.
            if (toe_is_error(DBUS_TOE))
            {
                CAN_cmd_catch(0, 0);
@@ -226,7 +225,7 @@ static void catch_init(catch_move_t *catch_move_init)
 
 //    catch_move_init->p_chassis_move = &chassis_move;
     
-//    catch_move_init->p_chassis_move = get_remote_chassis_point();
+    catch_move_init->p_chassis_move = get_remote_chassis_point();
     //catch motor speed PID
     //底盘速度环pid值
     const static fp32 motor_speed_pid[3] = {M3505_MOTOR_SPEED_PID_KP, M3505_MOTOR_SPEED_PID_KI, M3505_MOTOR_SPEED_PID_KD};
@@ -276,19 +275,65 @@ static void catch_feedback_update(catch_move_t *catch_move_update)
 
 }
 
-static void chassis_vector_to_catch_wheel_speed(const fp32 vx_set, const fp32 vy_set, const fp32 wz_set, fp32 catch_wheel_speed[2])
+static void chassis_vector_to_catch_wheel_speed(const fp32 vx_set, const fp32 vy_set, const fp32 wz_set, 
+                                                      fp32 catch_wheel_speed[2], int16_t involution )
 {
     fp32			SQRT2_2  	=	0.7071;
     fp32 			R 				=	0.165;
-    fp32 	param 		= 3;
+    //fp32 	param 		= 3;
 
+    fp32 increase_param = 1.8;
+    fp32 decrease_param = 0.5;
+		fp32 compensate_param = 1.2;
+	
+		fp32 left_vx_param = 3;
+		fp32 left_vy_param = 4.8;
+		fp32 left_wz_param = 6;
+    fp32 right_vx_param = 3;
+		fp32 right_vy_param = 4.8;
+		fp32 right_wz_param = 6;
+    
+    fp32 involution_param =0.01*involution;
+    //x轴速度分量判断
+    if(vx_set > 0){
+      left_vx_param = left_vx_param * decrease_param;
+      right_vx_param = right_vx_param * decrease_param;
+    }
+    else if(vx_set < 0){
+      left_vx_param = left_vx_param * increase_param;
+      right_vx_param = right_vx_param * increase_param;
+    }
+
+    //y轴速度分量判断
+    if(vy_set > 0){
+      left_vy_param = left_vy_param * increase_param;
+      right_vy_param = right_vy_param * decrease_param;
+    }
+    else if(vy_set < 0){
+      left_vy_param = left_vy_param * decrease_param;
+      right_vy_param = right_vy_param * increase_param;
+    }
+
+    //w轴速度分量判断
+    if(wz_set > 0){
+      left_wz_param = left_wz_param * increase_param;
+      right_wz_param = right_wz_param * decrease_param *compensate_param;
+    }
+    else if(wz_set < 0){
+      left_wz_param = left_wz_param * decrease_param;
+      right_wz_param = right_wz_param * increase_param * compensate_param;
+    }
     // wheel_speed[0] = 	(SQRT2_2)*param*vx_set - (SQRT2_2)*param*vy_set - R*param*wz_set;
     // wheel_speed[1] = 	(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set - R*param*wz_set;
     // wheel_speed[2] = -(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set - R*param*wz_set;
     // wheel_speed[3] = -(SQRT2_2)*param*vx_set - (SQRT2_2)*param*vy_set - R*param*wz_set;  
 
-    catch_wheel_speed[0] = -(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set + R*param*wz_set;
-    catch_wheel_speed[1] = +(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set + R*param*wz_set;  
+    catch_wheel_speed[0] = -(SQRT2_2)*left_vx_param*vx_set + (SQRT2_2)*left_vy_param*vy_set + R*left_wz_param*wz_set + involution_param;
+    catch_wheel_speed[1] = +(SQRT2_2)*right_vx_param*vx_set + (SQRT2_2)*right_vy_param*vy_set + R*right_wz_param*wz_set - involution_param;  
+    
+    //catch_wheel_speed[0] = -(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set + R*param*wz_set;
+    //catch_wheel_speed[1] = +(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set + R*param*wz_set;  
+    
     // catch_wheel_speed[0] = param * vx_set;
     // catch_wheel_speed[1] = param * (-vx_set);
 }
@@ -305,8 +350,9 @@ static void catch_control_loop(catch_move_t *catch_move_control_loop)
 
 
   //更据底盘的速度解算出持球的速度
-   chassis_vector_to_catch_wheel_speed(catch_move_control_loop->vx,
-                                         catch_move_control_loop->vy, catch_move_control_loop->wz, catch_wheel_speed);
+   chassis_vector_to_catch_wheel_speed(catch_move_control_loop->vx, catch_move_control_loop->vy, 
+                                       catch_move_control_loop->wz, catch_wheel_speed,
+                                       catch_move_control_loop->catch_RC->rc.ch[4]);
 
   //  if (catch_move_control_loop->p_chassis_move->chassis_mode == CHASSIS_VECTOR_RAW)
   //  {

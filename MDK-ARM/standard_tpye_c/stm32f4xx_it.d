@@ -59,4 +59,3 @@ standard_tpye_c\stm32f4xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/inclu
 standard_tpye_c\stm32f4xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h
 standard_tpye_c\stm32f4xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
 standard_tpye_c\stm32f4xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
-standard_tpye_c\stm32f4xx_it.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h

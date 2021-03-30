@@ -96,7 +96,7 @@ typedef struct
 
 typedef struct
 {
-  //const chassis_move_t * p_chassis_move;
+   const chassis_move_t * p_chassis_move;
    const RC_ctrl_t *catch_RC;               //底盘使用的遥控器指针, the point to remote control
   // const gimbal_motor_t *catch_left_motor;   //will use the relative angle of yaw gimbal motor to calculate the euler angle.底盘使用到yaw云台电机的相对角度来计算底盘的欧拉角.
   // const gimbal_motor_t *catch_right_motor; //will use the relative angle of pitch gimbal motor to calculate the euler angle.底盘使用到pitch云台电机的相对角度来计算底盘的欧拉角
