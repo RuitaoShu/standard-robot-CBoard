@@ -1,8 +1,9 @@
 {
-    "C_Cpp.errorSquiggles": "Disabled",
+    "C_Cpp.errorSquiggles": "Enabled",
     "files.associations": {
         "can_receive.h": "c",
         "chassis_power_control.h": "c",
-        "catch_task.h": "c"
+        "catch_task.h": "c",
+        "catch_behaviour.h": "c"
     }
 }

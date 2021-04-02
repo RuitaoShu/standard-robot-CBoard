@@ -2,12 +2,12 @@
   ****************************(C) COPYRIGHT 2019 DJI****************************
   * @file       catch.c/h
   * @brief      catch control task,
-  *             底盘控制任务
+  *             持球控制任务
   * @note       
   * @history
   *  Version    Date            Author          Modification
-  *  V1.0.0     Dec-26-2018     RM              1. done
-  *  V1.1.0     Nov-11-2019     RM              1. add catch power control
+  *  V1.0.0     Dec-26-2018     LuYidan         1. done
+  *  V1.1.0     Nov-11-2019     LuYidan         1. add catch power control
   *
   @verbatim
   ==============================================================================
@@ -29,6 +29,8 @@
 #include "INS_task.h"
 #include "chassis_power_control.h"
 
+#include "catch_behaviour.h"
+
 #define rc_deadband_limit(input, output, dealine)        \
     {                                                    \
         if ((input) > (dealine) || (input) < -(dealine)) \
@@ -41,6 +43,11 @@
         }                                                \
     }
 
+/**
+ * @brief           Get the remote chassis point object
+ * @param           none
+ * @return          const chassis_move_t* 
+ */
 const chassis_move_t *get_remote_chassis_point(void);
 /**
   * @brief          "catch_move" valiable initialization, include pid initialization, remote control data point initialization, 3508 catch motors
@@ -61,11 +68,11 @@ static void catch_init(catch_move_t *catch_move_init);
   * @retval         none
   */
 /**
-  * @brief          设置底盘控制模式，主要在'catch_behaviour_mode_set'函数中改变
+  * @brief          设置持球控制模式，主要在'catch_behaviour_mode_set'函数中改变
   * @param[out]     catch_move_mode:"catch_move"变量指针.
   * @retval         none
   */
-//static void catch_set_mode(catch_move_t *catch_move_mode);
+static void catch_set_mode(catch_move_t *catch_move_mode);
 
 /**
   * @brief          when catch mode change, some param should be changed, suan as catch yaw_set should be now catch yaw
@@ -73,11 +80,11 @@ static void catch_init(catch_move_t *catch_move_init);
   * @retval         none
   */
 /**
-  * @brief          底盘模式改变，有些参数需要改变，例如底盘控制yaw角度设定值应该变成当前底盘yaw角度
+  * @brief          持球模式改变，有些参数需要改变，例如底盘控制yaw角度设定值应该变成当前底盘yaw角度
   * @param[out]     catch_move_transit:"catch_move"变量指针.
   * @retval         none
   */
-//void catch_mode_change_control_transit(catch_move_t *catch_move_transit);
+void catch_mode_change_control_transit(catch_move_t *catch_move_transit);
 /**
   * @brief          catch some measure data updata, such as motor speed, euler angle， robot speed
   * @param[out]     catch_move_update: "catch_move" valiable point
@@ -127,12 +134,12 @@ extern chassis_move_t chassis_move;
 catch_move_t catch_move;
 
 /**
-  * @brief          catch task, osDelay catch_CONTROL_TIME_MS (2ms) 
+  * @brief          catch task, osDelay CATCH_CONTROL_TIME_MS (2ms) 
   * @param[in]      pvParameters: null
   * @retval         none
   */
 /**
-  * @brief          底盘任务，间隔 catch_CONTROL_TIME_MS 2ms
+  * @brief          持球任务，间隔 CATCH_CONTROL_TIME_MS 2ms
   * @param[in]      pvParameters: 空
   * @retval         none
   */
@@ -156,11 +163,11 @@ void catch_task(void const *pvParameters)
 				vTaskSuspendAll(); 
 				catch_init(&catch_move);
         //set catch control mode
-        //设置底盘控制模式
-        //catch_set_mode(&catch_move);
+        //设置持球控制模式
+        catch_set_mode(&catch_move);
         //when mode changes, some data save
         //模式切换数据保存
-        //catch_mode_change_control_transit(&catch_move);
+        catch_mode_change_control_transit(&catch_move);
         //catch data update
         //底盘数据更新
         catch_feedback_update(&catch_move);
@@ -223,16 +230,14 @@ static void catch_init(catch_move_t *catch_move_init)
         return;
     }
 
-//    catch_move_init->p_chassis_move = &chassis_move;
-    
     catch_move_init->p_chassis_move = get_remote_chassis_point();
     //catch motor speed PID
-    //底盘速度环pid值
+    //持球速度环pid值
     const static fp32 motor_speed_pid[3] = {M3505_MOTOR_SPEED_PID_KP, M3505_MOTOR_SPEED_PID_KI, M3505_MOTOR_SPEED_PID_KD};
     
     catch_move_init->catch_RC = get_remote_control_point();
     //catch angle PID
-    //底盘角度pid值
+    //持球角度pid值
     //const static fp32 catch_yaw_pid[3] = {CHASSIS_FOLLOW_GIMBAL_PID_KP, CHASSIS_FOLLOW_GIMBAL_PID_KI, CHASSIS_FOLLOW_GIMBAL_PID_KD};
     
     // const static fp32 catch_x_order_filter[1] = {CHASSIS_ACCEL_X_NUM};
@@ -252,6 +257,75 @@ static void catch_init(catch_move_t *catch_move_init)
    } 
 }
 
+/**
+  * @brief          set catch control mode, mainly call 'catchs_behaviour_mode_set' function
+  * @param[out]     catch_move_mode: "catch_move" valiable point
+  * @retval         none
+  */
+/**
+  * @brief          设置持球控制模式，主要在'catch_behaviour_mode_set'函数中改变
+  * @param[out]     catch_move_mode:"catch_move"变量指针.
+  * @retval         none
+  */
+static void catch_set_mode(catch_move_t *catch_move_mode)
+{
+    if (catch_move_mode == NULL)
+    {
+        return;
+    }
+    //in file "catch_behaviour.c"
+    //catch_behaviour_mode_set(catch_move_mode);
+}
+
+/**
+  * @brief          when catch mode change, some param should be changed, suan as catch yaw_set should be now catch yaw
+  * @param[out]     catch_move_transit: "catch_move" valiable point
+  * @retval         none
+  */
+/**
+  * @brief          持球模式改变，有些参数需要改变，例如底盘控制yaw角度设定值应该变成当前底盘yaw角度
+  * @param[out]     catch_move_transit:"catch_move"变量指针.
+  * @retval         none
+  */
+static void catch_mode_change_control_transit(catch_move_t *catch_move_transit)
+{
+//    if (catch_move_transit == NULL)
+//    {
+//        return;
+//    }
+
+//    if (catch_move_transit->last_catch_mode == catch_move_transit->catch_mode)
+//    {
+//        return;
+//    }
+
+//    //change to follow gimbal angle mode
+//    //切入跟随云台模式
+//    if ((catch_move_transit->last_catch_mode != CHASSIS_VECTOR_FOLLOW_GIMBAL_YAW) && catch_move_transit->catch_mode == CHASSIS_VECTOR_FOLLOW_GIMBAL_YAW)
+//    {
+//        catch_move_transit->catch_relative_angle_set = 0.0f;
+//    }
+//    //change to follow catch yaw angle
+//    //切入跟随底盘角度模式
+//    else if ((catch_move_transit->last_catch_mode != CHASSIS_VECTOR_FOLLOW_CHASSIS_YAW) && catch_move_transit->catch_mode == CHASSIS_VECTOR_FOLLOW_CHASSIS_YAW)
+//    {
+//        catch_move_transit->catch_yaw_set = catch_move_transit->catch_yaw;
+//    }
+//    //change to no follow angle
+//    //切入不跟随云台模式
+//    else if ((catch_move_transit->last_catch_mode != CHASSIS_VECTOR_NO_FOLLOW_YAW) && catch_move_transit->catch_mode == CHASSIS_VECTOR_NO_FOLLOW_YAW)
+//    {
+//        catch_move_transit->catch_yaw_set = catch_move_transit->catch_yaw;
+//    }
+
+//    catch_move_transit->last_catch_mode = catch_move_transit->catch_mode;
+}
+
+
+/**
+ * @brief  持球状态反馈
+ * @param  catch_move_updateMy Param doc
+ */
 static void catch_feedback_update(catch_move_t *catch_move_update)
 {
     if (catch_move_update == NULL)
@@ -274,18 +348,28 @@ static void catch_feedback_update(catch_move_t *catch_move_update)
     }
 
 }
-
+/**
+ * @brief  在这里，我希望可以通过底盘的速度解算出持球电机的速度，底盘的速度大概不会超过3米每秒
+ * @param  vx_set             底盘x轴分量的速度
+ * @param  vy_set             底盘y轴分量的速度
+ * @param  wz_set             底盘z轴分量的速度
+ * @param  catch_wheel_speed  持球电机的的期望速度，[0:1]代表左右电机
+ * @param  involution         内卷分量
+ */
 static void chassis_vector_to_catch_wheel_speed(const fp32 vx_set, const fp32 vy_set, const fp32 wz_set, 
                                                       fp32 catch_wheel_speed[2], int16_t involution )
 {
     fp32			SQRT2_2  	=	0.7071;
     fp32 			R 				=	0.165;
-    //fp32 	param 		= 3;
 
+    //前进时，为了保证球不被推出去，我需要电机慢一点
+    //后退时，我希望可以稳固的带球，我需要电机快一点
+    //这两个参数代表我希望速度变化的比例
     fp32 increase_param = 1.8;
     fp32 decrease_param = 0.5;
+    //补偿参数，补偿电机转速过慢导致的速度损失
 		fp32 compensate_param = 1.2;
-	
+    //在这里vparam代表电机的转速，它是一个标量
 		fp32 left_vx_param = 3;
 		fp32 left_vy_param = 4.8;
 		fp32 left_wz_param = 6;
@@ -293,6 +377,8 @@ static void chassis_vector_to_catch_wheel_speed(const fp32 vx_set, const fp32 vy
 		fp32 right_vy_param = 4.8;
 		fp32 right_wz_param = 6;
     
+
+    //遥控器直接过来的数据范围为[-660,660]，这个速度对持球来说太大
     fp32 involution_param =0.01*involution;
     //x轴速度分量判断
     if(vx_set > 0){
@@ -398,7 +484,6 @@ static void catch_control_loop(catch_move_t *catch_move_control_loop)
    //功率控制
    //chassis_power_control(chassis_move_control_loop);
 
-
    //赋值电流值
    for (i = 0; i < 2; i++)
    {
@@ -407,18 +492,26 @@ static void catch_control_loop(catch_move_t *catch_move_control_loop)
 
 }
 
-//lyd add here
-//返回x轴方向的速度
+/**
+ * @brief   Get the vx object, 返回x轴方向的速度
+ * @return fp32 
+ */
 static fp32 get_vx()
 {
     return  chassis_move.vx;
 }
-//返回y轴方向的速度
+/**
+ * @brief Get the vy object, 返回y轴方向的速度
+ * @return fp32 
+ */
 static fp32 get_vy()
 {
     return  chassis_move.vy;
 }
-//返回z轴方向的速度
+/**
+ * @brief Get the wz object, 返回z轴方向的速度
+ * @return fp32 
+ */
 static fp32 get_wz()
 {
     return  chassis_move.wz;

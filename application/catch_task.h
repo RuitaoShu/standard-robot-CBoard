@@ -26,12 +26,29 @@
 #include "user_lib.h"
 #include "chassis_task.h"
 
+
+//the channel num of controlling vertial speed 
+//前后的遥控器通道号码
+#define CATCH_X_CHANNEL 1
+//the channel num of controlling horizontal speed
+//左右的遥控器通道号码
+#define CATCH_Y_CHANNEL 0
+
+//in some mode, can use remote control to control rotation speed
+//在特殊模式下，可以通过遥控器控制旋转
+#define CATCH_WZ_CHANNEL 2
+
 //in the beginning of task ,wait a time
 //任务开始空闲一段时间
 #define CATCH_TASK_INIT_TIME 201
 
+//the channel of choosing catch mode,
+//选择持球状态 开关通道号
+#define CATCH_MODE_CHANNEL 0
 
-#define MOTOR_DISTANCE_TO_CENTER 0.2f
+
+//不跟随云台的时候 遥控器的yaw遥杆（max 660）转化成车体旋转速度的比例
+#define CHASSIS_WZ_RC_SEN 0.01f
 
 //CATCH task control time  2ms
 //底盘任务控制间隔 2ms
@@ -45,7 +62,16 @@
 //CATCH 3508 max motor control current
 //底盘3508最大can发送电流值
 #define MAX_MOTOR_CAN_CURRENT 16000.0f
-//press the key, CATCH will swing
+//press the key, chassis will swing
+//底盘摇摆按键
+#define SWING_KEY KEY_PRESSED_OFFSET_CTRL
+//chassi forward, back, left, right key
+//底盘前后左右控制按键
+#define CATCH_FRONT_KEY KEY_PRESSED_OFFSET_W
+#define CATCH_BACK_KEY KEY_PRESSED_OFFSET_S
+#define CATCH_LEFT_KEY KEY_PRESSED_OFFSET_A
+#define CATCH_RIGHT_KEY KEY_PRESSED_OFFSET_D
+
 
 //m3508 rmp change to CATCH speed,
 //m3508转化成底盘速度(m/s)的比例，
@@ -78,9 +104,9 @@ extern chassis_move_t chassis_move;
 
 typedef enum
 {
-  CATCH_VECTOR_FOLLOW_GIMBAL_YAW,   //CATCH will follow yaw gimbal motor relative angle.底盘会跟随云台相对角度
-  CATCH_VECTOR_FOLLOW_CATCH_YAW,  //CATCH will have yaw angle(CATCH_yaw) close-looped control.底盘有底盘角度控制闭环
-  CATCH_VECTOR_NO_FOLLOW_YAW,       //CATCH will have rotation speed control. 底盘有旋转速度控制
+  CATCH_VECTOR_FOLLOW_GIMBAL_YAW,   //CATCH will follow yaw gimbal motor relative angle.持球会跟随云台相对角度
+  CATCH_VECTOR_FOLLOW_CATCH_YAW,  //CATCH will have yaw angle(CATCH_yaw) close-looped control.持球有持球角度控制闭环
+  CATCH_VECTOR_NO_FOLLOW_YAW,       //CATCH will have rotation speed control. 持球有旋转速度控制
   CATCH_VECTOR_RAW,                 //control-current will be sent to CAN bus derectly.
 
 } catch_mode_e;
@@ -97,12 +123,12 @@ typedef struct
 typedef struct
 {
    const chassis_move_t * p_chassis_move;
-   const RC_ctrl_t *catch_RC;               //底盘使用的遥控器指针, the point to remote control
+   const RC_ctrl_t *catch_RC;               //持球使用的遥控器指针, the point to remote control
   // const gimbal_motor_t *catch_left_motor;   //will use the relative angle of yaw gimbal motor to calculate the euler angle.底盘使用到yaw云台电机的相对角度来计算底盘的欧拉角.
   // const gimbal_motor_t *catch_right_motor; //will use the relative angle of pitch gimbal motor to calculate the euler angle.底盘使用到pitch云台电机的相对角度来计算底盘的欧拉角
   //const fp32 *catch_INS_angle;             //the point to the euler angle of gyro sensor.获取陀螺仪解算出的欧拉角指针
-  // catch_mode_e catch_mode;               //state machine. 底盘控制状态机
-  // catch_mode_e last_catch_mode;          //last state machine.底盘上次控制状态机
+   catch_mode_e catch_mode;               //state machine. 持球控制状态机
+   catch_mode_e last_catch_mode;          //last state machine.持球上次控制状态机
    catch_motor_t motor_catch[2];          //CATCH motor data.持球电机数据
    pid_type_def motor_speed_pid[2];             //motor speed PID.持球电机速度pid
    //pid_type_def catch_angle_pid;              //follow angle PID.底盘跟随角度pid
