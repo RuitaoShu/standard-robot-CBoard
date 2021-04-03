@@ -27,16 +27,22 @@
 #include "chassis_task.h"
 
 
-//the channel num of controlling vertial speed 
-//前后的遥控器通道号码
-#define CATCH_X_CHANNEL 1
+
 //the channel num of controlling horizontal speed
 //左右的遥控器通道号码
 #define CATCH_Y_CHANNEL 0
 
+//the channel num of controlling vertial speed 
+//前后的遥控器通道号码
+#define CATCH_X_CHANNEL 1
+
 //in some mode, can use remote control to control rotation speed
 //在特殊模式下，可以通过遥控器控制旋转
 #define CATCH_WZ_CHANNEL 2
+
+//the channel num of controlling vertial speed 
+//左上角的遥控器通道号码
+#define CATCH_INVOLUTION_CHANNEL 4
 
 //in the beginning of task ,wait a time
 //任务开始空闲一段时间
@@ -106,9 +112,13 @@ typedef enum
 {
   CATCH_VECTOR_FOLLOW_GIMBAL_YAW,   //CATCH will follow yaw gimbal motor relative angle.持球会跟随云台相对角度
   CATCH_VECTOR_FOLLOW_CATCH_YAW,  //CATCH will have yaw angle(CATCH_yaw) close-looped control.持球有持球角度控制闭环
-  CATCH_VECTOR_NO_FOLLOW_YAW,       //CATCH will have rotation speed control. 持球有旋转速度控制
+  
   CATCH_VECTOR_RAW,                 //control-current will be sent to CAN bus derectly.
+  CATCH_VECTOR_NO_FOLLOW_YAW,       //CATCH will have rotation speed control. 持球有旋转速度控制
 
+  CATCH_VECTOR_FOLLOW_CHASSIS,            //持球会跟随底盘状态
+  CATCH_VECTOR_FOLLOW_ANGLE,              //持球会跟随角度传感器状态
+  CATCH_VECTOR_FOLLOW_CHASSIS_AND_ANGLE,  //持球会跟随底盘和角度传感器的状态
 } catch_mode_e;
 
 typedef struct
@@ -139,8 +149,18 @@ typedef struct
    fp32 vx;                          //CATCH vertical speed, positive means forward,unit m/s. 底盘速度 前进方向 前为正，单位 m/s
    fp32 vy;                          //CATCH horizontal speed, positive means letf,unit m/s.底盘速度 左右方向 左为正  单位 m/s
    fp32 wz;                          //CATCH rotation speed, positive means counterclockwise,unit rad/s.底盘旋转角速度，逆时针为正 单位 rad/s
-  // fp32 vx_set;                      //CATCH set vertical speed,positive means forward,unit m/s.底盘设定速度 前进方向 前为正，单位 m/s
-  // fp32 vy_set;                      //CATCH set horizontal speed,positive means left,unit m/s.底盘设定速度 左右方向 左为正，单位 m/s
+
+   fp32 catch_left_angle;             //持球电机左侧的角度
+   fp32 catch_right_angle;            //持球电机右侧的角度
+
+   //并不是拿到底盘各个分量的速度就要直接拿来用的
+   //在某些控制模式下，比如持球静止模式，即使我拿到了一个合适的底盘速度，我也要把它当成0去用
+   fp32 vx_used;
+   fp32 vy_used;
+   fp32 wz_used; 
+
+   fp32 vleft_set;                      //CATCH set vertical speed,positive means forward,unit m/s.底盘设定速度 前进方向 前为正，单位 m/s
+   fp32 vright_set;                      //CATCH set horizontal speed,positive means left,unit m/s.底盘设定速度 左右方向 左为正，单位 m/s
   // fp32 wz_set;                      //CATCH set rotation speed,positive means counterclockwise,unit rad/s.底盘设定旋转角速度，逆时针为正 单位 rad/s
   // fp32 catch_relative_angle;      //the relative angle between CATCH and gimbal.底盘与云台的相对角度，单位 rad
   // fp32 catch_relative_angle_set;  //the set relative angle.设置相对云台控制角度

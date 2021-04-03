@@ -61,6 +61,7 @@
  *  鲁一丹在这里加这么了一行，为的只是让车在没有装持球（云台）电机的时候不要太吵
  */
 #define DETECT_WITHOUT_GIMBAL_MOTOR 5
+#define DETECT_WITHOUT_TRIGGER_MOTOR 7     
 //错误码以及对应设备顺序
 enum errorList
 {

@@ -918,6 +918,11 @@
               <FileType>1</FileType>
               <FilePath>..\application\catch_task.c</FilePath>
             </File>
+            <File>
+              <FileName>catch_behaviour.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\application\catch_behaviour.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

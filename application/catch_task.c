@@ -107,7 +107,7 @@ static void catch_feedback_update(catch_move_t *catch_move_update);
   * @param[out]     catch_move_update:"catch_move"变量指针.
   * @retval         none
   */
-//static void catch_set_contorl(catch_move_t *catch_move_control);
+static void catch_set_contorl(catch_move_t *catch_move_control);
 /**
   * @brief          control loop, according to control set-point, calculate motor current, 
   *                 motor current will be sentto motor
@@ -120,6 +120,20 @@ static void catch_feedback_update(catch_move_t *catch_move_update);
   * @retval         none
   */
 static void catch_control_loop(catch_move_t *catch_move_control_loop);
+
+
+//lyd add here
+/**
+ * @brief  在这里，我希望可以通过底盘的速度解算出持球电机的速度，底盘的速度大概不会超过3米每秒
+ * @param  vx_set             底盘x轴分量的速度
+ * @param  vy_set             底盘y轴分量的速度
+ * @param  wz_set             底盘z轴分量的速度
+ * @param  catch_wheel_speed  持球电机的的期望速度，[0:1]代表左右电机
+ * @param  involution         内卷分量
+ */
+static void chassis_vector_to_catch_wheel_speed(const fp32 vx_used, const fp32 vy_used, const fp32 wz_used, 
+                                                      fp32 catch_wheel_speed[2], int16_t involution );
+
 
 #if INCLUDE_uxTaskGetStackHighWaterMark
 uint32_t catch_high_water;
@@ -166,16 +180,16 @@ void catch_task(void const *pvParameters)
         //设置持球控制模式
         catch_set_mode(&catch_move);
         //when mode changes, some data save
-        //模式切换数据保存
+        //模式切换数据保存，不过其实对于持球来说，没有什么数据是需要重新校准的
         catch_mode_change_control_transit(&catch_move);
         //catch data update
-        //底盘数据更新
+        //持球数据更新
         catch_feedback_update(&catch_move);
         //set catch control set-point 
-        //底盘控制量设置
-        //catch_set_contorl(&catch_move);
+        //持球控制量设置
+        catch_set_contorl(&catch_move);
         //catch control pid calculate
-        //底盘控制PID计算
+        //持球控制PID计算
         catch_control_loop(&catch_move);
 
         //make sure  one motor is online at least, so that the control CAN message can be received
@@ -240,8 +254,6 @@ static void catch_init(catch_move_t *catch_move_init)
     //持球角度pid值
     //const static fp32 catch_yaw_pid[3] = {CHASSIS_FOLLOW_GIMBAL_PID_KP, CHASSIS_FOLLOW_GIMBAL_PID_KI, CHASSIS_FOLLOW_GIMBAL_PID_KD};
     
-    // const static fp32 catch_x_order_filter[1] = {CHASSIS_ACCEL_X_NUM};
-    // const static fp32 catch_y_order_filter[1] = {CHASSIS_ACCEL_Y_NUM};
     catch_move_init->vx=get_vx();
     catch_move_init->vy=get_vy();
     catch_move_init->wz=get_wz();
@@ -274,7 +286,7 @@ static void catch_set_mode(catch_move_t *catch_move_mode)
         return;
     }
     //in file "catch_behaviour.c"
-    //catch_behaviour_mode_set(catch_move_mode);
+    catch_behaviour_mode_set(catch_move_mode);
 }
 
 /**
@@ -289,36 +301,39 @@ static void catch_set_mode(catch_move_t *catch_move_mode)
   */
 static void catch_mode_change_control_transit(catch_move_t *catch_move_transit)
 {
-//    if (catch_move_transit == NULL)
-//    {
-//        return;
-//    }
+   if (catch_move_transit == NULL)
+   {
+       return;
+   }
 
-//    if (catch_move_transit->last_catch_mode == catch_move_transit->catch_mode)
-//    {
-//        return;
-//    }
+   if (catch_move_transit->last_catch_mode == catch_move_transit->catch_mode)
+   {
+       return;
+   }
 
-//    //change to follow gimbal angle mode
-//    //切入跟随云台模式
-//    if ((catch_move_transit->last_catch_mode != CHASSIS_VECTOR_FOLLOW_GIMBAL_YAW) && catch_move_transit->catch_mode == CHASSIS_VECTOR_FOLLOW_GIMBAL_YAW)
-//    {
-//        catch_move_transit->catch_relative_angle_set = 0.0f;
-//    }
-//    //change to follow catch yaw angle
-//    //切入跟随底盘角度模式
-//    else if ((catch_move_transit->last_catch_mode != CHASSIS_VECTOR_FOLLOW_CHASSIS_YAW) && catch_move_transit->catch_mode == CHASSIS_VECTOR_FOLLOW_CHASSIS_YAW)
-//    {
-//        catch_move_transit->catch_yaw_set = catch_move_transit->catch_yaw;
-//    }
-//    //change to no follow angle
-//    //切入不跟随云台模式
-//    else if ((catch_move_transit->last_catch_mode != CHASSIS_VECTOR_NO_FOLLOW_YAW) && catch_move_transit->catch_mode == CHASSIS_VECTOR_NO_FOLLOW_YAW)
-//    {
-//        catch_move_transit->catch_yaw_set = catch_move_transit->catch_yaw;
-//    }
+  //说实话，对于持球来讲，我们并不需要在切换某个模式之后，某些状态量就实时更新一下
+  //比如对于底盘，在切换某一模式之后，必须重新校准当前yaw轴的角度，使底盘控制yaw角度设定值应该变成当前底盘yaw角度
+  
+  //change to follow gimbal angle mode
+  //切入跟随云台模式
+  //  if ((catch_move_transit->last_catch_mode != CHASSIS_VECTOR_FOLLOW_GIMBAL_YAW) && catch_move_transit->catch_mode == CHASSIS_VECTOR_FOLLOW_GIMBAL_YAW)
+  //  {
+  //      catch_move_transit->catch_relative_angle_set = 0.0f;
+  //  }
+  //  //change to follow catch yaw angle
+  //  //切入跟随底盘角度模式
+  //  else if ((catch_move_transit->last_catch_mode != CHASSIS_VECTOR_FOLLOW_CHASSIS_YAW) && catch_move_transit->catch_mode == CHASSIS_VECTOR_FOLLOW_CHASSIS_YAW)
+  //  {
+  //      catch_move_transit->catch_yaw_set = catch_move_transit->catch_yaw;
+  //  }
+  //  //change to no follow angle
+  //  //切入不跟随云台模式
+  //  else if ((catch_move_transit->last_catch_mode != CHASSIS_VECTOR_NO_FOLLOW_YAW) && catch_move_transit->catch_mode == CHASSIS_VECTOR_NO_FOLLOW_YAW)
+  //  {
+  //      catch_move_transit->catch_yaw_set = catch_move_transit->catch_yaw;
+  //  }
 
-//    catch_move_transit->last_catch_mode = catch_move_transit->catch_mode;
+   catch_move_transit->last_catch_mode = catch_move_transit->catch_mode;
 }
 
 
@@ -348,84 +363,40 @@ static void catch_feedback_update(catch_move_t *catch_move_update)
     }
 
 }
+
 /**
- * @brief  在这里，我希望可以通过底盘的速度解算出持球电机的速度，底盘的速度大概不会超过3米每秒
- * @param  vx_set             底盘x轴分量的速度
- * @param  vy_set             底盘y轴分量的速度
- * @param  wz_set             底盘z轴分量的速度
- * @param  catch_wheel_speed  持球电机的的期望速度，[0:1]代表左右电机
- * @param  involution         内卷分量
- */
-static void chassis_vector_to_catch_wheel_speed(const fp32 vx_set, const fp32 vy_set, const fp32 wz_set, 
-                                                      fp32 catch_wheel_speed[2], int16_t involution )
+  * @brief          set catch control set-point, three movement control value is set by "catch_behaviour_control_set".
+  * @param[out]     catch_move_update: "catch_move" valiable point
+  * @retval         none
+  */
+/**
+  * @brief          设置持球控制设置值, 更据不同的底盘控制模式设置不同的所需的底盘速度分量
+  * @param[out]     catch_move_update:"catch_move"变量指针.
+  * @retval         none
+  */
+static void catch_set_contorl(catch_move_t *catch_move_control)
 {
-    fp32			SQRT2_2  	=	0.7071;
-    fp32 			R 				=	0.165;
 
-    //前进时，为了保证球不被推出去，我需要电机慢一点
-    //后退时，我希望可以稳固的带球，我需要电机快一点
-    //这两个参数代表我希望速度变化的比例
-    fp32 increase_param = 1.8;
-    fp32 decrease_param = 0.5;
-    //补偿参数，补偿电机转速过慢导致的速度损失
-		fp32 compensate_param = 1.2;
-    //在这里vparam代表电机的转速，它是一个标量
-		fp32 left_vx_param = 3;
-		fp32 left_vy_param = 4.8;
-		fp32 left_wz_param = 6;
-    fp32 right_vx_param = 3;
-		fp32 right_vy_param = 4.8;
-		fp32 right_wz_param = 6;
-    
-
-    //遥控器直接过来的数据范围为[-660,660]，这个速度对持球来说太大
-    fp32 involution_param =0.01*involution;
-    //x轴速度分量判断
-    if(vx_set > 0){
-      left_vx_param = left_vx_param * decrease_param;
-      right_vx_param = right_vx_param * decrease_param;
-    }
-    else if(vx_set < 0){
-      left_vx_param = left_vx_param * increase_param;
-      right_vx_param = right_vx_param * increase_param;
+    if (catch_move_control == NULL)
+    {
+        return;
     }
 
-    //y轴速度分量判断
-    if(vy_set > 0){
-      left_vy_param = left_vy_param * increase_param;
-      right_vy_param = right_vy_param * decrease_param;
+    if(catch_move_control->catch_mode == CATCH_VECTOR_FOLLOW_CHASSIS ||
+       catch_move_control->catch_mode == CATCH_VECTOR_FOLLOW_ANGLE   ||
+       catch_move_control->catch_mode == CATCH_VECTOR_FOLLOW_CHASSIS_AND_ANGLE)
+    {
+      catch_move_control->vx_used = catch_move_control->vx;
+      catch_move_control->vx_used = catch_move_control->vy;
+      catch_move_control->vx_used = catch_move_control->wz;
     }
-    else if(vy_set < 0){
-      left_vy_param = left_vy_param * decrease_param;
-      right_vy_param = right_vy_param * increase_param;
+    else if(catch_move_control->catch_mode == CATCH_VECTOR_NO_FOLLOW_YAW)
+    {
+      catch_move_control->vx_used = 0.0f;
+      catch_move_control->vx_used = 0.0f;
+      catch_move_control->vx_used = 0.0f;
     }
-
-    //w轴速度分量判断
-    if(wz_set > 0){
-      left_wz_param = left_wz_param * increase_param;
-      right_wz_param = right_wz_param * decrease_param *compensate_param;
-    }
-    else if(wz_set < 0){
-      left_wz_param = left_wz_param * decrease_param;
-      right_wz_param = right_wz_param * increase_param * compensate_param;
-    }
-    // wheel_speed[0] = 	(SQRT2_2)*param*vx_set - (SQRT2_2)*param*vy_set - R*param*wz_set;
-    // wheel_speed[1] = 	(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set - R*param*wz_set;
-    // wheel_speed[2] = -(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set - R*param*wz_set;
-    // wheel_speed[3] = -(SQRT2_2)*param*vx_set - (SQRT2_2)*param*vy_set - R*param*wz_set;  
-
-    catch_wheel_speed[0] = -(SQRT2_2)*left_vx_param*vx_set + (SQRT2_2)*left_vy_param*vy_set + R*left_wz_param*wz_set + involution_param;
-    catch_wheel_speed[1] = +(SQRT2_2)*right_vx_param*vx_set + (SQRT2_2)*right_vy_param*vy_set + R*right_wz_param*wz_set - involution_param;  
-    
-    //catch_wheel_speed[0] = -(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set + R*param*wz_set;
-    //catch_wheel_speed[1] = +(SQRT2_2)*param*vx_set + (SQRT2_2)*param*vy_set + R*param*wz_set;  
-    
-    // catch_wheel_speed[0] = param * vx_set;
-    // catch_wheel_speed[1] = param * (-vx_set);
 }
-
-
-
 
 static void catch_control_loop(catch_move_t *catch_move_control_loop)
 {
@@ -436,21 +407,25 @@ static void catch_control_loop(catch_move_t *catch_move_control_loop)
 
 
   //更据底盘的速度解算出持球的速度
-   chassis_vector_to_catch_wheel_speed(catch_move_control_loop->vx, catch_move_control_loop->vy, 
-                                       catch_move_control_loop->wz, catch_wheel_speed,
-                                       catch_move_control_loop->catch_RC->rc.ch[4]);
+  //CATCH_VECTOR_FOLLOW_CHASSIS模式下，我需要的底盘的速度是真实的底盘速度，
+  //CATCH_VECTOR_NO_FOLLOW_YAW模式下， 我需要的底盘速度全部为0
+  if(catch_move_control_loop->catch_mode == CATCH_VECTOR_FOLLOW_CHASSIS || catch_move_control_loop->catch_mode == CATCH_VECTOR_NO_FOLLOW_YAW)
+  {
+    chassis_vector_to_catch_wheel_speed(catch_move_control_loop->vx_used, catch_move_control_loop->vy_used, 
+                                       catch_move_control_loop->wz_used, catch_wheel_speed,
+                                       catch_move_control_loop->catch_RC->rc.ch[CATCH_INVOLUTION_CHANNEL]);
 
-  //  if (catch_move_control_loop->p_chassis_move->chassis_mode == CHASSIS_VECTOR_RAW)
-  //  {
-       
-  //      for (i = 0; i < 2; i++)
-  //      {
-  //          catch_move_control_loop->motor_catch[i].give_current = (int16_t)(catch_wheel_speed[i]);
-  //      }
-  //      //in raw mode, derectly return
-  //      //raw控制直接返回
-  //      return;
-  //  }
+  }
+  //跟随角度传感器状态解算出持球的速度
+  else if(catch_move_control_loop->catch_mode == CATCH_VECTOR_FOLLOW_ANGLE)
+  {
+
+  }
+  //跟随底盘和角度传感器的状态解算出持球的速度
+  else if(catch_move_control_loop->catch_mode == CATCH_VECTOR_FOLLOW_CHASSIS_AND_ANGLE)
+  {
+
+  }
 
    //calculate the max speed in four wheels, limit the max speed
    //计算轮子控制最大速度，并限制其最大速度
@@ -491,6 +466,91 @@ static void catch_control_loop(catch_move_t *catch_move_control_loop)
    }
 
 }
+
+/**
+ * @brief  在这里，我希望可以通过底盘的速度解算出持球电机的速度，底盘的速度大概不会超过3米每秒
+ * @param  vx_set             底盘x轴分量的速度
+ * @param  vy_set             底盘y轴分量的速度
+ * @param  wz_set             底盘z轴分量的速度
+ * @param  catch_wheel_speed  持球电机的的期望速度，[0:1]代表左右电机
+ * @param  involution         内卷分量
+ */
+static void chassis_vector_to_catch_wheel_speed(const fp32 vx_used, const fp32 vy_used, const fp32 wz_used, 
+                                                      fp32 catch_wheel_speed[2], int16_t involution )
+{
+    fp32			SQRT2_2  	=	0.7071;
+    fp32 			R 				=	0.165;
+
+    //前进时，为了保证球不被推出去，我需要电机慢一点
+    //后退时，我希望可以稳固的带球，我需要电机快一点
+    //这两个参数代表我希望速度变化的比例
+    fp32 increase_param = 1.8;
+    fp32 decrease_param = 0.5;
+    //补偿参数，补偿电机转速过慢导致的速度损失
+		fp32 compensate_param = 1.2;
+    //在这里vparam代表电机的转速，它是一个标量
+		fp32 left_vx_param = 3;
+		fp32 left_vy_param = 4.8;
+		fp32 left_wz_param = 6;
+    fp32 right_vx_param = 3;
+		fp32 right_vy_param = 4.8;
+		fp32 right_wz_param = 6;
+    
+
+    //遥控器直接过来的数据范围为[-660,660]，这个速度对持球来说太大
+    fp32 involution_param =0.01*involution;
+    //x轴速度分量判断
+    if(vx_used > 0){
+      left_vx_param = left_vx_param * decrease_param;
+      right_vx_param = right_vx_param * decrease_param;
+    }
+    else if(vx_used < 0){
+      left_vx_param = left_vx_param * increase_param;
+      right_vx_param = right_vx_param * increase_param;
+    }
+
+    //y轴速度分量判断
+    if(vy_used > 0){
+      left_vy_param = left_vy_param * increase_param;
+      right_vy_param = right_vy_param * decrease_param;
+    }
+    else if(vy_used < 0){
+      left_vy_param = left_vy_param * decrease_param;
+      right_vy_param = right_vy_param * increase_param;
+    }
+
+    //w轴速度分量判断
+    if(wz_used > 0){
+      left_wz_param = left_wz_param * increase_param;
+      right_wz_param = right_wz_param * decrease_param *compensate_param;
+    }
+    else if(wz_used < 0){
+      left_wz_param = left_wz_param * decrease_param;
+      right_wz_param = right_wz_param * increase_param * compensate_param;
+    }
+    // wheel_speed[0] = 	(SQRT2_2)*param*vx_used - (SQRT2_2)*param*vy_used - R*param*wz_used;
+    // wheel_speed[1] = 	(SQRT2_2)*param*vx_used + (SQRT2_2)*param*vy_used - R*param*wz_used;
+    // wheel_speed[2] = -(SQRT2_2)*param*vx_used + (SQRT2_2)*param*vy_used - R*param*wz_used;
+    // wheel_speed[3] = -(SQRT2_2)*param*vx_used - (SQRT2_2)*param*vy_used - R*param*wz_used;  
+
+    catch_wheel_speed[0] = -(SQRT2_2)*left_vx_param*vx_used + (SQRT2_2)*left_vy_param*vy_used + R*left_wz_param*wz_used + involution_param;
+    catch_wheel_speed[1] = +(SQRT2_2)*right_vx_param*vx_used + (SQRT2_2)*right_vy_param*vy_used + R*right_wz_param*wz_used - involution_param;  
+    
+    //catch_wheel_speed[0] = -(SQRT2_2)*param*vx_used + (SQRT2_2)*param*vy_used + R*param*wz_used;
+    //catch_wheel_speed[1] = +(SQRT2_2)*param*vx_used + (SQRT2_2)*param*vy_used + R*param*wz_used;  
+    
+    // catch_wheel_speed[0] = param * vx_used;
+    // catch_wheel_speed[1] = param * (-vx_used);
+}
+
+
+static void angle_vector_to_catch_wheel_speed(const fp32 left_ahgle, const fp32 right_angle, fp32 catch_wheel_speed[2], int16_t involution)
+{
+
+}
+
+
+
 
 /**
  * @brief   Get the vx object, 返回x轴方向的速度
