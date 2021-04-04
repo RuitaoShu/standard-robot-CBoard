@@ -4,6 +4,7 @@
         "can_receive.h": "c",
         "chassis_power_control.h": "c",
         "catch_task.h": "c",
-        "catch_behaviour.h": "c"
+        "catch_behaviour.h": "c",
+        "servo_task.h": "c"
     }
 }
