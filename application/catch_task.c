@@ -387,14 +387,14 @@ static void catch_set_contorl(catch_move_t *catch_move_control)
        catch_move_control->catch_mode == CATCH_VECTOR_FOLLOW_CHASSIS_AND_ANGLE)
     {
       catch_move_control->vx_used = catch_move_control->vx;
-      catch_move_control->vx_used = catch_move_control->vy;
-      catch_move_control->vx_used = catch_move_control->wz;
+      catch_move_control->vy_used = catch_move_control->vy;
+      catch_move_control->wz_used = catch_move_control->wz;
     }
     else if(catch_move_control->catch_mode == CATCH_VECTOR_NO_FOLLOW_YAW)
     {
       catch_move_control->vx_used = 0.0f;
-      catch_move_control->vx_used = 0.0f;
-      catch_move_control->vx_used = 0.0f;
+      catch_move_control->vy_used = 0.0f;
+      catch_move_control->wz_used = 0.0f;
     }
 }
 

@@ -166,8 +166,8 @@ void MX_FREERTOS_Init(void) {
 //    gimbalTaskHandle = osThreadCreate(osThread(gimbalTask), NULL);
 
     //lyd add here
-//    osThreadDef(CatchTask, catch_task, osPriorityHigh, 0, 512);
-//    chassisTaskHandle = osThreadCreate(osThread(CatchTask), NULL);
+    osThreadDef(CatchTask, catch_task, osPriorityHigh, 0, 512);
+    chassisTaskHandle = osThreadCreate(osThread(CatchTask), NULL);
 
     osThreadDef(imuTask, INS_task, osPriorityRealtime, 0, 1024);
     imuTaskHandle = osThreadCreate(osThread(imuTask), NULL);
