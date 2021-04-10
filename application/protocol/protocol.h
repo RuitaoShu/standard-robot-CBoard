@@ -3,14 +3,14 @@
 
 #include "struct_typedef.h"
 
-#define HEADER_SOF 0xA5
+#define HEADER_SOF 0xA5                 //协议包头
 #define REF_PROTOCOL_FRAME_MAX_SIZE         128
 
-#define REF_PROTOCOL_HEADER_SIZE            sizeof(frame_header_struct_t)
+#define REF_PROTOCOL_HEADER_SIZE            sizeof(frame_header_struct_t)       //40
 #define REF_PROTOCOL_CMD_SIZE               2
 #define REF_PROTOCOL_CRC16_SIZE             2
 #define REF_HEADER_CRC_LEN                  (REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CRC16_SIZE)
-#define REF_HEADER_CRC_CMDID_LEN            (REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CRC16_SIZE + sizeof(uint16_t))
+#define REF_HEADER_CRC_CMDID_LEN            (REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CRC16_SIZE + sizeof(uint16_t))     //58  意味不明
 #define REF_HEADER_CMDID_LEN                (REF_PROTOCOL_HEADER_SIZE + sizeof(uint16_t))
 
 #pragma pack(push, 1)
@@ -45,21 +45,21 @@ typedef  struct
 
 typedef enum
 {
-  STEP_HEADER_SOF  = 0,
-  STEP_LENGTH_LOW  = 1,
-  STEP_LENGTH_HIGH = 2,
-  STEP_FRAME_SEQ   = 3,
-  STEP_HEADER_CRC8 = 4,
-  STEP_DATA_CRC16  = 5,
+  STEP_HEADER_SOF  = 0,     //包头确认
+  STEP_LENGTH_LOW  = 1,     //数据低位存储
+  STEP_LENGTH_HIGH = 2,     //数据高位存储（顺便判断是否溢出）
+  STEP_FRAME_SEQ   = 3,     //
+  STEP_HEADER_CRC8 = 4,     //包头CRC校验
+  STEP_DATA_CRC16  = 5,     //
 } unpack_step_e;
 
 typedef struct
 {
   frame_header_struct_t *p_header;
-  uint16_t       data_len;
-  uint8_t        protocol_packet[REF_PROTOCOL_FRAME_MAX_SIZE];
-  unpack_step_e  unpack_step;
-  uint16_t       index;
+  uint16_t       data_len;                                          //数据长度
+  uint8_t        protocol_packet[REF_PROTOCOL_FRAME_MAX_SIZE];      //储存符合协议的数据（即为完整的数据包）
+  unpack_step_e  unpack_step;                                       //标志解包步骤
+  uint16_t       index;                                             //指向数据信息（数组方括号中的数）
 } unpack_data_t;
 
 #pragma pack(pop)

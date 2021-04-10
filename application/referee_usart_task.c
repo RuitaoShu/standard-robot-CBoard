@@ -87,16 +87,16 @@ void referee_usart_task(void const * argument)
   */
 void referee_unpack_fifo_data(void)
 {
-  uint8_t byte = 0;
-  uint8_t sof = HEADER_SOF;
-  unpack_data_t *p_obj = &referee_unpack_obj;
+  uint8_t byte = 0;                             //储存fifo中获取的数据
+  uint8_t sof = HEADER_SOF;                     //包头数据，同时也表征将接收到的数据长度
+  unpack_data_t *p_obj = &referee_unpack_obj;   //指向储存解包信息地址的指针    
 
   while ( fifo_s_used(&referee_fifo) )
   {
     byte = fifo_s_get(&referee_fifo);
     switch(p_obj->unpack_step)
     {
-      case STEP_HEADER_SOF:
+      case STEP_HEADER_SOF:                                 //包头校验
       {
         if(byte == sof)
         {
@@ -109,43 +109,43 @@ void referee_unpack_fifo_data(void)
         }
       }break;
       
-      case STEP_LENGTH_LOW:
+      case STEP_LENGTH_LOW:                                 //数据低位存储
       {
         p_obj->data_len = byte;
         p_obj->protocol_packet[p_obj->index++] = byte;
         p_obj->unpack_step = STEP_LENGTH_HIGH;
       }break;
       
-      case STEP_LENGTH_HIGH:
+      case STEP_LENGTH_HIGH:                                //数据高位存储
       {
-        p_obj->data_len |= (byte << 8);
-        p_obj->protocol_packet[p_obj->index++] = byte;
+        p_obj->data_len |= (byte << 8);                                                         //   byte << 8 为0   这行代码毫无存在意义的样子
+        p_obj->protocol_packet[p_obj->index++] = byte;                                          //重复储存第二次（大概是协议的包头是多位重复数据）
 
-        if(p_obj->data_len < (REF_PROTOCOL_FRAME_MAX_SIZE - REF_HEADER_CRC_CMDID_LEN))
+        if(p_obj->data_len < (REF_PROTOCOL_FRAME_MAX_SIZE - REF_HEADER_CRC_CMDID_LEN))          //防止数据包过长  此处限定在128之内
         {
           p_obj->unpack_step = STEP_FRAME_SEQ;
         }
         else
         {
-          p_obj->unpack_step = STEP_HEADER_SOF;
+          p_obj->unpack_step = STEP_HEADER_SOF;                                                 //长度超过某个值则返回第一步不断检索，总之就是无法继续进行解包，因为数据包太长了
           p_obj->index = 0;
         }
       }break;
       case STEP_FRAME_SEQ:
       {
-        p_obj->protocol_packet[p_obj->index++] = byte;
+        p_obj->protocol_packet[p_obj->index++] = byte;                                          //第三次重复储存
         p_obj->unpack_step = STEP_HEADER_CRC8;
       }break;
 
-      case STEP_HEADER_CRC8:
+      case STEP_HEADER_CRC8:                                //第一次校验，校验包头
       {
-        p_obj->protocol_packet[p_obj->index++] = byte;
+        p_obj->protocol_packet[p_obj->index++] = byte;                                          //第四次重复储存
 
-        if (p_obj->index == REF_PROTOCOL_HEADER_SIZE)
+        if (p_obj->index == REF_PROTOCOL_HEADER_SIZE)                                           //储存到了包尾
         {
-          if ( verify_CRC8_check_sum(p_obj->protocol_packet, REF_PROTOCOL_HEADER_SIZE) )
+          if ( verify_CRC8_check_sum(p_obj->protocol_packet, REF_PROTOCOL_HEADER_SIZE) )        //CRC校验  对比包头倒数第二位的校验位返回真或假  实际上校验了个寂寞，无效校验
           {
-            p_obj->unpack_step = STEP_DATA_CRC16;
+            p_obj->unpack_step = STEP_DATA_CRC16;                                               //包头校验结束开始储存数据并校验
           }
           else
           {
@@ -155,7 +155,7 @@ void referee_unpack_fifo_data(void)
         }
       }break;  
       
-      case STEP_DATA_CRC16:
+      case STEP_DATA_CRC16:                                 //第二次校验,校验数据
       {
         if (p_obj->index < (REF_HEADER_CRC_CMDID_LEN + p_obj->data_len))
         {
@@ -166,9 +166,9 @@ void referee_unpack_fifo_data(void)
           p_obj->unpack_step = STEP_HEADER_SOF;
           p_obj->index = 0;
 
-          if ( verify_CRC16_check_sum(p_obj->protocol_packet, REF_HEADER_CRC_CMDID_LEN + p_obj->data_len) )
+          if ( verify_CRC16_check_sum(p_obj->protocol_packet, REF_HEADER_CRC_CMDID_LEN + p_obj->data_len) )     //这次校验是有效的哎
           {
-            referee_data_solve(p_obj->protocol_packet);
+            referee_data_solve(p_obj->protocol_packet);                                                         //校验通过然后解包
           }
         }
       }break;
