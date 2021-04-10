@@ -1,3 +1,18 @@
+/**
+ * @file bsp_servo_pwm.c
+ * @brief 
+ * @author LuYidan (luyidan81192@163.com)
+ * @version 1.0
+ * @date 2021-04-03
+ * 
+ * @copyright Copyright (c) 2021  西北工业大学足球机器人基地轮式组
+ * 
+ * @par 修改日志:
+ * <table>
+ * <tr><th>Date       <th>Version <th>Author  <th>Description
+ * <tr><td>2021-04-03 <td>1.0     <td>wangh     <td>内容
+ * </table>
+ */
 #include "bsp_servo_pwm.h"
 #include "main.h"
 

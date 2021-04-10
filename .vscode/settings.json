@@ -5,6 +5,7 @@
         "chassis_power_control.h": "c",
         "catch_task.h": "c",
         "catch_behaviour.h": "c",
-        "servo_task.h": "c"
+        "servo_task.h": "c",
+        "detect_task.h": "c"
     }
 }

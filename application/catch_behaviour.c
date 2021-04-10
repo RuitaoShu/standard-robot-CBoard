@@ -121,7 +121,9 @@ void catch_behaviour_mode_set(catch_move_t *catch_move_mode)
     {
         //can change to CATCH_ZERO_FORCE,CATCH_NO_MOVE,CATCH_INFANTRY_FOLLOW_GIMBAL_YAW,
         //CATCH_ENGINEER_FOLLOW_CATCH_YAW,CATCH_NO_FOLLOW_YAW,CATCH_OPEN
-        catch_behaviour_mode =  CATCH_FOLLOW_CHASSIS;
+        
+        //catch_behaviour_mode =  CATCH_FOLLOW_CHASSIS;
+        catch_behaviour_mode = CATCH_FOLLOW_ANGLE;
     }
     else if (switch_is_down(catch_move_mode->catch_RC->rc.s[CATCH_MODE_CHANNEL]))
     {

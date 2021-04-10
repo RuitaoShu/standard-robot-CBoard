@@ -134,6 +134,15 @@ static void catch_control_loop(catch_move_t *catch_move_control_loop);
 static void chassis_vector_to_catch_wheel_speed(const fp32 vx_used, const fp32 vy_used, const fp32 wz_used, 
                                                       fp32 catch_wheel_speed[2], int16_t involution );
 
+/**
+ * @brief                     通过角度传感器的值决定持球电机的转速
+ * @param  left_ahgle         左侧持球电机角度传感器的角度值
+ * @param  right_angle        右侧持球电机角度传感器的角度值
+ * @param  catch_wheel_speed  持球电机的的期望速度，[0:1]代表左右电机
+ * @param  involution         内卷分量
+ */
+static void angle_vector_to_catch_wheel_speed(fp32 left_ahgle, fp32 right_angle, fp32 catch_wheel_speed[2], int16_t involution);
+
 
 #if INCLUDE_uxTaskGetStackHighWaterMark
 uint32_t catch_high_water;
@@ -419,7 +428,7 @@ static void catch_control_loop(catch_move_t *catch_move_control_loop)
   //跟随角度传感器状态解算出持球的速度
   else if(catch_move_control_loop->catch_mode == CATCH_VECTOR_FOLLOW_ANGLE)
   {
-
+    angle_vector_to_catch_wheel_speed(0, 0, catch_wheel_speed, catch_move_control_loop->catch_RC->rc.ch[CATCH_INVOLUTION_CHANNEL]);
   }
   //跟随底盘和角度传感器的状态解算出持球的速度
   else if(catch_move_control_loop->catch_mode == CATCH_VECTOR_FOLLOW_CHASSIS_AND_ANGLE)
@@ -543,10 +552,23 @@ static void chassis_vector_to_catch_wheel_speed(const fp32 vx_used, const fp32 v
     // catch_wheel_speed[1] = param * (-vx_used);
 }
 
-
-static void angle_vector_to_catch_wheel_speed(const fp32 left_ahgle, const fp32 right_angle, fp32 catch_wheel_speed[2], int16_t involution)
+/**
+ * @brief                     通过角度传感器的值决定持球电机的转速
+ * @param  left_ahgle         左侧持球电机角度传感器的角度值
+ * @param  right_angle        右侧持球电机角度传感器的角度值
+ * @param  catch_wheel_speed  持球电机的的期望速度，[0:1]代表左右电机
+ * @param  involution         内卷分量
+ */
+static void angle_vector_to_catch_wheel_speed(fp32 left_ahgle, fp32 right_angle, fp32 catch_wheel_speed[2], int16_t involution)
 {
+    /**
+     * @brief 唐天杨你可以在这里加
+     */
 
+    //遥控器直接过来的数据范围为[-660,660]，这个速度对持球来说太大
+    fp32 involution_param =0.01*involution;
+    catch_wheel_speed[0] = involution_param;
+    catch_wheel_speed[1] = - involution_param;  
 }
 
 
