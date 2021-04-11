@@ -6,11 +6,11 @@
 #define HEADER_SOF 0xA5                 //协议包头
 #define REF_PROTOCOL_FRAME_MAX_SIZE         128
 
-#define REF_PROTOCOL_HEADER_SIZE            sizeof(frame_header_struct_t)       //40
+#define REF_PROTOCOL_HEADER_SIZE            sizeof(frame_header_struct_t)       //5
 #define REF_PROTOCOL_CMD_SIZE               2
 #define REF_PROTOCOL_CRC16_SIZE             2
 #define REF_HEADER_CRC_LEN                  (REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CRC16_SIZE)
-#define REF_HEADER_CRC_CMDID_LEN            (REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CRC16_SIZE + sizeof(uint16_t))     //58  意味不明
+#define REF_HEADER_CRC_CMDID_LEN            (REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CRC16_SIZE + sizeof(uint16_t))     //9字节
 #define REF_HEADER_CMDID_LEN                (REF_PROTOCOL_HEADER_SIZE + sizeof(uint16_t))
 
 #pragma pack(push, 1)
@@ -50,7 +50,7 @@ typedef enum
   STEP_LENGTH_HIGH = 2,     //数据高位存储（顺便判断是否溢出）
   STEP_FRAME_SEQ   = 3,     //
   STEP_HEADER_CRC8 = 4,     //包头CRC校验
-  STEP_DATA_CRC16  = 5,     //
+  STEP_DATA_CRC16  = 5,     //数据CRC校验
 } unpack_step_e;
 
 typedef struct

@@ -69,40 +69,40 @@ void referee_data_solve(uint8_t *frame)
 
     uint8_t index = 0;
 
-    memcpy(&referee_receive_header, frame, sizeof(frame_header_struct_t));
+    memcpy(&referee_receive_header, frame, sizeof(frame_header_struct_t));      //第一个数据为包头，长度5字节
 
     index += sizeof(frame_header_struct_t);
 
-    memcpy(&cmd_id, frame + index, sizeof(uint16_t));
+    memcpy(&cmd_id, frame + index, sizeof(uint16_t));       //第二组数据为cmd_id，长度2字节
     index += sizeof(uint16_t);
 
     switch (cmd_id)
     {
         case GAME_STATE_CMD_ID:
         {
-            memcpy(&game_state, frame + index, sizeof(ext_game_state_t));
+            memcpy(&game_state, frame + index, sizeof(ext_game_state_t));       //4字节
         }
         break;
         case GAME_RESULT_CMD_ID:
         {
-            memcpy(&game_result, frame + index, sizeof(game_result));
+            memcpy(&game_result, frame + index, sizeof(game_result));       //1字节
         }
         break;
         case GAME_ROBOT_HP_CMD_ID:
         {
-            memcpy(&game_robot_HP_t, frame + index, sizeof(ext_game_robot_HP_t));
+            memcpy(&game_robot_HP_t, frame + index, sizeof(ext_game_robot_HP_t));       //28字节
         }
         break;
 
 
         case FIELD_EVENTS_CMD_ID:
         {
-            memcpy(&field_event, frame + index, sizeof(field_event));
+            memcpy(&field_event, frame + index, sizeof(field_event));       //4字节
         }
         break;
         case SUPPLY_PROJECTILE_ACTION_CMD_ID:
         {
-            memcpy(&supply_projectile_action_t, frame + index, sizeof(supply_projectile_action_t));
+            memcpy(&supply_projectile_action_t, frame + index, sizeof(supply_projectile_action_t));     //4字节
         }
         break;
         case SUPPLY_PROJECTILE_BOOKING_CMD_ID:
