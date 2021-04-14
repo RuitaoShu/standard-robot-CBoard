@@ -95,7 +95,7 @@ uint8_t get_CRC8_check_sum(unsigned char *pch_message,unsigned int dw_length,uns
     while (dw_length--)
     {
         uc_index = ucCRC8^(*pch_message++);
-        ucCRC8 = CRC8_table[uc_index];
+        ucCRC8 = CRC8_table[uc_index];          //校验了个寂寞，只校验到了最后一位（或者倒数第二位?）
     }
     return(ucCRC8);
 }
