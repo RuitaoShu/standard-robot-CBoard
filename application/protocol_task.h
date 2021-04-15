@@ -8,7 +8,7 @@
   * @note
   * @history
   *  Version    Date            Author					Modification
-  *  V1.0.0     Apr-11-2021     Yang-Zhengzhong         1. done
+  *  V1.0.0     Apr-11-2021     Yang-Zhengzhong         1. unfinished
   *
   @verbatim
   ==============================================================================
@@ -23,7 +23,8 @@
 数据包class number注册表
 */
 
-#define PACKET_NUM 35                //注册表内消息类型数量 the number of message type,vary from device to device~
+#define PACKET_NUM 35					//注册表内消息类型数量 the number of message type,vary from device to device~
+#define PROTOCOL_FIFO_BUF_LENGTH 1024	//fifo缓存区长度
 
 #ifndef GLOBAL_H
 #define GLOBAL_H

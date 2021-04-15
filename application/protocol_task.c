@@ -6,7 +6,7 @@
   * @note
   * @history
   *  Version    Date            Author					Modification
-  *  V1.0.0                     Yang-Zhengzhong         
+  *  V1.0.0     Apr-11-2021     Yang-Zhengzhong         1. unfinished
   *
   @verbatim
   ==============================================================================
@@ -19,6 +19,7 @@
 #include"protocol_task.h"
 #include "cmsis_os.h"
 #include "usb_task.h"
+#include "fifo.h"
 
 
 unsigned char process_num = NONE_MODE;/*显示例程状态*/
@@ -49,6 +50,12 @@ unsigned char set_packet_config[512] = { 0 };
 unsigned char set_odr[512] = { 0 };
 unsigned char get_packet_config[512] = { 0 };
 unsigned char switch_measure[512] = { 0 };
+
+
+/*  新建fifo队列  */
+fifo_s_t protocol_fifo;
+uint8_t protocol_fifo_buf[PROTOCOL_FIFO_BUF_LENGTH];
+
 
 
 union                                                   //联合体 设置回报速率    a union to set the odr
@@ -187,9 +194,13 @@ unsigned int check_bcc(unsigned char* data, unsigned int sum)
 void protocol_task(void)
 {
     static unsigned int index = 0, payload_len = 0;
+
+    fifo_s_init(&protocol_fifo, protocol_fifo_buf, PROTOCOL_FIFO_BUF_LENGTH);   //申请通信协议用fifo队列
     packet_config_init();
+
     process_num = SWITCH_TO_CONFIG;
     send_over = 1;
+
     while (1)
     {
 
@@ -341,4 +352,6 @@ void usb_unpacked(void)
 {
     if (CDC_Receive_FS(usb_rcv_buf, len) == USBD_OK)
         if (usb_rcv_buf[0])
+
+
 }
