@@ -194,6 +194,11 @@ void MX_FREERTOS_Init(void) {
     servo_task_handle = osThreadCreate(osThread(SERVO), NULL);
 
 
+    // yzz add here
+
+
+
+
   /* USER CODE END RTOS_THREADS */
 
 }
