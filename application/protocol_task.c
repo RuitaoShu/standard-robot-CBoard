@@ -16,10 +16,13 @@
   */
 
 
+/************************  记得把protocol_task中发送方式由IIC改成USB，改完可删去这条注释  **************************/
+
 #include"protocol_task.h"
 #include "cmsis_os.h"
 #include "usb_task.h"
 #include "fifo.h"
+#include "protocol.h"
 
 
 unsigned char process_num = NONE_MODE;/*显示例程状态*/
@@ -52,9 +55,9 @@ unsigned char get_packet_config[512] = { 0 };
 unsigned char switch_measure[512] = { 0 };
 
 
-/*  新建fifo队列  */
-fifo_s_t protocol_fifo;
-uint8_t protocol_fifo_buf[PROTOCOL_FIFO_BUF_LENGTH];
+/*  新建fifo协议发送队列  */
+fifo_s_t protocol_send_fifo;
+uint8_t protocol_send_fifo_buf[PROTOCOL_FIFO_BUF_LENGTH];
 
 
 
@@ -195,7 +198,7 @@ void protocol_task(void)
 {
     static unsigned int index = 0, payload_len = 0;
 
-    fifo_s_init(&protocol_fifo, protocol_fifo_buf, PROTOCOL_FIFO_BUF_LENGTH);   //申请通信协议用fifo队列
+    fifo_s_init(&protocol_send_fifo, protocol_send_fifo_buf, PROTOCOL_FIFO_BUF_LENGTH);   //申请通信协议用fifo队列
     packet_config_init();
 
     process_num = SWITCH_TO_CONFIG;
@@ -229,7 +232,8 @@ void protocol_task(void)
                 switch_config[index] = 0x6d;  /*    0x6d is our protocol tail          */
                 memcpy(message_buffer + 1, switch_config, index + 1);
 
-                HAL_I2C_Master_Transmit_IT(&hi2c1, IIC_ADDR, message_buffer, index + 2);/*you can send this message by IIC*/
+                //HAL_I2C_Master_Transmit_IT(&hi2c1, IIC_ADDR, message_buffer, index + 2);/*you can send this message by IIC*/
+                usb_printf("%s", message_buffer);/*  好像也不能这样发，总之先放在这，之后再改，每32字节发送一次比较好。。。  */
 
                 sscp_mac = SEND_MESSAGE;
             }
@@ -344,12 +348,58 @@ void protocol_task(void)
 
 
 /**
-  * @brief          解包USB返回的数据
+  * @brief          解包USB返回的数据          之后另起一个线程专门解包，在这写完移植过去
   * @param[in]      void
   * @retval         none
   */
-void usb_unpacked(void)
+unpack_data_t protocol_unpack_obj;
+/*  新建fifo协议发送队列  */
+fifo_s_t protocol_receive_fifo;
+uint8_t protocol_receive_fifo_buf[PROTOCOL_FIFO_BUF_LENGTH];
+void usb_unpack(void)
 {
+    uint8_t byte = 0;
+    unpack_data_t* protocol_obj = &protocol_unpack_obj;
+
+    fifo_s_init(&protocol_receive_fifo, protocol_receive_fifo_buf, PROTOCOL_FIFO_BUF_LENGTH);      //初始化协议接收fifo队列(移植后直接放到线程函数中)
+
+    while (fifo_s_used(unpack_fifo))
+    {
+        byte = fifo_s_get(&protocol_receive_fifo);
+        switch (protocol_obj->unpack_step)                      //判断解包步骤
+        {
+            case STEP_HEADER_SOF:                                 //包头校验
+            {
+                if (byte == 0x41)
+                {
+                    protocol_obj->protocol_packet[p_obj->index++] = byte;
+                    byte = fifo_s_get(&protocol_receive_fifo);
+                    if (byte == 0x78)
+                    {
+                        protocol_obj->unpack_step = STEP_LENGTH_LOW;
+                        protocol_obj->protocol_packet[p_obj->index++] = byte;
+                    }
+                    else protocol_obj->index = 0;
+                }
+                else protocol_obj->index = 0;
+            }break;
+
+            case STEP_LENGTH_LOW:                               //宏定义直接拿来用了，这一步实际上在校验地址和ID
+            {
+                byte = fifo_s_get(&protocol_receive_fifo);
+                if (byte == 0xff)    //协议maddr校验通过
+                {
+                    byte = fifo_s_get(&protocol_receive_fifo);
+                    if (byte == 0x01)        //校验类别ID
+                    {
+
+                    }
+                }
+            }
+        }
+    }
+
+
     if (CDC_Receive_FS(usb_rcv_buf, len) == USBD_OK)
         if (usb_rcv_buf[0])
 
