@@ -1,0 +1,114 @@
+/**
+  ****************************(C) COPYRIGHT 2019 DJI****************************
+  * @file       unpack_task.c/h
+  * @brief      communication task,
+  *             协议解包任务
+  * @note
+  * @history
+  *  Version    Date            Author					        Modification
+  *  V1.0.0     Apr-16-2021     Yang-Zhengzhong         1. unfinished
+  *  V1.0.0     Apr-18-2021     Yang-Zhengzhong         1. finish the frame
+  @verbatim
+  ==============================================================================
+
+  ==============================================================================
+  @endverbatim
+  */
+
+
+#include "cmsis_os.h"
+#include "usb_task.h"
+#include "fifo.h"
+#include "protocol.h"
+#include "protocol_send_task.h"
+
+
+extern void unpack_task(void const * argument);
+
+
+/*  使结构体按照一字节对齐  */
+#pragma pack(push, 1)
+
+#ifndef USB_H
+
+#define USB_H
+
+
+typedef struct 
+{
+  /* 包头 */
+  uint16_t header;
+
+  /* 协议地址 */
+  uint8_t maddr;
+
+  /* 模式ID */
+  uint8_t class_id;
+
+  /* 信息ID */
+  uint8_t message_id;
+
+  /* 数据包长度 */
+  uint8_t payload_length;
+
+  /* bcc校验 */
+  uint32_t check_bcc;
+
+  /* 包尾 */
+  uint8_t protocol_tail;
+}packet_struct_usb;
+
+
+
+typedef struct
+{
+  /* 速度信息 */
+  int16_t velocity_message[3];
+
+  /* 角度信息(偏航角) */
+  int16_t yaw_message;
+  /* ect... */
+  
+}message_packet_usb;
+
+
+
+
+/**
+ * @brief USB解包任务总结构体，接发信息共用
+ * 
+ */
+typedef struct 
+{
+//  /* 协议包结构 */
+//  packet_struct_usb *protocol_struct;
+
+//  /* 协议信息内容 */
+//  message_packet_usb *protocol_message;
+	
+  /* 速度信息 */
+  int16_t velocity_message[3];
+	
+  /* 角度信息(偏航角) */
+  int16_t yaw_message;
+
+  /* 配置信息  采取寄存器形式，每一位分别代表某个数据的接发与否  (未实装...) */
+  uint32_t config_message[2];
+
+  /* 返回速度设置  (功能开发中...) */
+  uint8_t __i_dont_understand;
+
+  /* 发送用的数据包 */
+  uint8_t raw_buf[128];
+
+  /* 解包缓存区 */
+  uint8_t unpack_buf[128];
+} protocol_unpack;
+
+
+#endif
+
+
+/*  恢复对齐方式  */
+#pragma pack(pop)
+

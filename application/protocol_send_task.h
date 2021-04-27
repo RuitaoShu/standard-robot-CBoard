@@ -2,22 +2,31 @@
 
 /**
   ****************************(C) COPYRIGHT 2019 DJI****************************
-  * @file       protocol_task.c/h
+  * @file       protocol_send_task.c/h
   * @brief      communication task,
   *             协议通讯任务
   * @note
   * @history
-  *  Version    Date            Author					Modification
+  *  Version    Date            Author				        	Modification
   *  V1.0.0     Apr-11-2021     Yang-Zhengzhong         1. unfinished
-  *
+  *  V1.0.0     Apr-22-2021     yzz                     beta finished
   @verbatim
   ==============================================================================
 
   ==============================================================================
   @endverbatim
   */
+#include "string.h"
+#include "cmsis_os.h"
+#include "usb_task.h"
+#include "fifo.h"
+#include "protocol.h"
+#include "protocol_receive_task.h"
+#include "stdio.h"
+#include "string.h"
+#include "stdarg.h"
 
-
+extern void protocol_send_task(void const * argument);
 
 /*
 数据包class number注册表
@@ -193,3 +202,4 @@
 
 
 #endif
+

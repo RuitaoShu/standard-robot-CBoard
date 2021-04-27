@@ -39,8 +39,16 @@
 #include "voltage_task.h"
 #include "servo_task.h"
 
+
+//yzz add
+#include "protocol_send_task.h"
+#include "protocol_receive_task.h"
+#include "unpack_task.h"
+
+
 //lyd add here
 #include "catch_task.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -57,6 +65,11 @@ osThreadId referee_usart_task_handle;
 osThreadId usb_task_handle;
 osThreadId battery_voltage_handle;
 osThreadId servo_task_handle;
+
+//yzz add
+osThreadId protocol_send_task_handle;
+osThreadId protocol_receive_task_handle;
+osThreadId unpack_task_handle;
 
 //lyd add here
 osThreadId catchTaskHandle;
@@ -195,10 +208,14 @@ void MX_FREERTOS_Init(void) {
 
 
     // yzz add here
+	osThreadDef(USBsend, protocol_send_task, osPriorityNormal, 0, 256);
+	protocol_send_task_handle = osThreadCreate(osThread(USBsend), NULL);
 
+	osThreadDef(USBreceive, protocol_receive_task, osPriorityNormal, 0, 256);
+	protocol_receive_task_handle = osThreadCreate(osThread(USBreceive), NULL);
 
-
-
+	osThreadDef(USBunpack, unpack_task, osPriorityNormal, 0, 256);
+	unpack_task_handle = osThreadCreate(osThread(USBunpack), NULL);
   /* USER CODE END RTOS_THREADS */
 
 }

@@ -1,4 +1,4 @@
---cpu=Cortex-M4.fp.sp
+--cpu Cortex-M4.fp
 "standard_tpye_c\startup_stm32f407xx.o"
 "standard_tpye_c\main.o"
 "standard_tpye_c\gpio.o"
@@ -100,6 +100,9 @@
 "standard_tpye_c\servo_task.o"
 "standard_tpye_c\catch_task.o"
 "standard_tpye_c\catch_behaviour.o"
+"standard_tpye_c\protocol_send_task.o"
+"standard_tpye_c\protocol_receive_task.o"
+"standard_tpye_c\unpack_task.o"
 "standard_tpye_c\oled.o"
 "standard_tpye_c\bmi088driver.o"
 "standard_tpye_c\bmi088middleware.o"
@@ -114,6 +117,6 @@
 "standard_tpye_c\mem_mang4.o"
 "standard_tpye_c\pid.o"
 --strict --scatter "standard_tpye_c\standard_tpye_c.sct"
---summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
+--summary_stderr --info summarysizes --map --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers
 --list "standard_tpye_c.map" -o standard_tpye_c\standard_tpye_c.axf

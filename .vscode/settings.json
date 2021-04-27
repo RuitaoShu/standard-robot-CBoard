@@ -6,6 +6,19 @@
         "catch_task.h": "c",
         "catch_behaviour.h": "c",
         "servo_task.h": "c",
-        "detect_task.h": "c"
+        "detect_task.h": "c",
+        "protocol.h": "c",
+        "protocol_task.h": "c",
+        "usb_task.h": "c",
+        "usbd_cdc_if.h": "c",
+        "usbd_cdc.h": "c",
+        "unpack_task.h": "c",
+        "protocol_receive_task.h": "c",
+        "protocol_send_task.h": "c",
+        "cstring": "c",
+        "xutility": "c",
+        "string.h": "c",
+        "usb_device.h": "c",
+        "cmsis_os.h": "c"
     }
 }
