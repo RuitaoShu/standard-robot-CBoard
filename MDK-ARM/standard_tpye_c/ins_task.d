@@ -69,3 +69,6 @@ standard_tpye_c\ins_task.o: ..\components\algorithm\ahrs.h
 standard_tpye_c\ins_task.o: ..\components\algorithm\AHRS_MiddleWare.h
 standard_tpye_c\ins_task.o: ..\application\calibrate_task.h
 standard_tpye_c\ins_task.o: ..\application\detect_task.h
+standard_tpye_c\ins_task.o: ..\components\algorithm\MahonyAHRS.h
+standard_tpye_c\ins_task.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\math.h
+standard_tpye_c\ins_task.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\string.h

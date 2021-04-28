@@ -542,8 +542,8 @@ static void chassis_vector_to_catch_wheel_speed(const fp32 vx_used, const fp32 v
     // wheel_speed[2] = -(SQRT2_2)*param*vx_used + (SQRT2_2)*param*vy_used - R*param*wz_used;
     // wheel_speed[3] = -(SQRT2_2)*param*vx_used - (SQRT2_2)*param*vy_used - R*param*wz_used;  
 
-    catch_wheel_speed[0] = -(SQRT2_2)*left_vx_param*vx_used + (SQRT2_2)*left_vy_param*vy_used + R*left_wz_param*wz_used + involution_param;
-    catch_wheel_speed[1] = +(SQRT2_2)*right_vx_param*vx_used + (SQRT2_2)*right_vy_param*vy_used + R*right_wz_param*wz_used - involution_param;  
+    catch_wheel_speed[0] = -(-(SQRT2_2)*left_vx_param*vx_used + (SQRT2_2)*left_vy_param*vy_used + R*left_wz_param*wz_used + involution_param);
+    catch_wheel_speed[1] = -(+(SQRT2_2)*right_vx_param*vx_used + (SQRT2_2)*right_vy_param*vy_used + R*right_wz_param*wz_used - involution_param);  
     
     //catch_wheel_speed[0] = -(SQRT2_2)*param*vx_used + (SQRT2_2)*param*vy_used + R*param*wz_used;
     //catch_wheel_speed[1] = +(SQRT2_2)*param*vx_used + (SQRT2_2)*param*vy_used + R*param*wz_used;  

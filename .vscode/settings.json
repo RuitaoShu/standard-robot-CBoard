@@ -6,6 +6,7 @@
         "catch_task.h": "c",
         "catch_behaviour.h": "c",
         "servo_task.h": "c",
-        "detect_task.h": "c"
+        "detect_task.h": "c",
+        "ins_task.h": "c"
     }
 }

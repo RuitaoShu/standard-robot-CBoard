@@ -978,6 +978,11 @@
               <FileType>1</FileType>
               <FilePath>..\components\algorithm\user_lib.c</FilePath>
             </File>
+            <File>
+              <FileName>MahonyAHRS.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\components\algorithm\MahonyAHRS.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
