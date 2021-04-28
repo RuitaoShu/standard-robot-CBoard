@@ -6,7 +6,7 @@
 #define HEADER_SOF 0xA5                 //协议包头
 #define REF_PROTOCOL_FRAME_MAX_SIZE         128
 
-#define REF_PROTOCOL_HEADER_SIZE            sizeof(frame_header_struct_t)       //5
+#define REF_PROTOCOL_HEADER_SIZE            sizeof(frame_header_struct_t)       //5字节
 #define REF_PROTOCOL_CMD_SIZE               2
 #define REF_PROTOCOL_CRC16_SIZE             2
 #define REF_HEADER_CRC_LEN                  (REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CRC16_SIZE)
@@ -15,6 +15,7 @@
 
 #pragma pack(push, 1)
 
+/*  数据信息包包头名称和地址  */
 typedef enum
 {
     GAME_STATE_CMD_ID                 = 0x0001,

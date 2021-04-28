@@ -4,7 +4,7 @@
 #include "CRC8_CRC16.h"
 #include "protocol.h"
 
-
+/**************************  这部分是协议定义的对应数据存放地址  ***************************/
 frame_header_struct_t referee_receive_header;
 frame_header_struct_t referee_send_header;
 
@@ -73,7 +73,7 @@ void referee_data_solve(uint8_t *frame)
 
     index += sizeof(frame_header_struct_t);
 
-    memcpy(&cmd_id, frame + index, sizeof(uint16_t));       //第二组数据为cmd_id，长度2字节
+    memcpy(&cmd_id, frame + index, sizeof(uint16_t));       //第二组数据为cmd_id（应该是数据内容id），长度2字节
     index += sizeof(uint16_t);
 
     switch (cmd_id)
@@ -85,12 +85,12 @@ void referee_data_solve(uint8_t *frame)
         break;
         case GAME_RESULT_CMD_ID:
         {
-            memcpy(&game_result, frame + index, sizeof(game_result));       //1字节
+            memcpy(&game_result, frame + index, sizeof(game_result));       //1字节   游戏结果信息
         }
         break;
         case GAME_ROBOT_HP_CMD_ID:
         {
-            memcpy(&game_robot_HP_t, frame + index, sizeof(ext_game_robot_HP_t));       //28字节
+            memcpy(&game_robot_HP_t, frame + index, sizeof(ext_game_robot_HP_t));       //28字节  机器人血量信息
         }
         break;
 

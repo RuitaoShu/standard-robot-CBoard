@@ -10,7 +10,6 @@
       <TargetName>standard_robot</TargetName>
       <ToolsetNumber>0x4</ToolsetNumber>
       <ToolsetName>ARM-ADS</ToolsetName>
-      <pCCUsed>5060960::V5.06 update 7 (build 960)::.\ARMCC</pCCUsed>
       <uAC6>0</uAC6>
       <TargetOption>
         <TargetCommonOption>
@@ -352,7 +351,7 @@
             <NoWarn>0</NoWarn>
             <uSurpInc>0</uSurpInc>
             <useXO>0</useXO>
-            <ClangAsOpt>4</ClangAsOpt>
+            <ClangAsOpt>1</ClangAsOpt>
             <VariousControls>
               <MiscControls></MiscControls>
               <Define>DEBUG_ENABLE_SEMIHOST</Define>
@@ -923,6 +922,21 @@
               <FileType>1</FileType>
               <FilePath>..\application\catch_behaviour.c</FilePath>
             </File>
+            <File>
+              <FileName>protocol_send_task.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\application\protocol_send_task.c</FilePath>
+            </File>
+            <File>
+              <FileName>protocol_receive_task.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\application\protocol_receive_task.c</FilePath>
+            </File>
+            <File>
+              <FileName>unpack_task.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\application\unpack_task.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1034,15 +1048,5 @@
     </components>
     <files/>
   </RTE>
-
-  <LayerInfo>
-    <Layers>
-      <Layer>
-        <LayName>standard_robot</LayName>
-        <LayTarg>0</LayTarg>
-        <LayPrjMark>1</LayPrjMark>
-      </Layer>
-    </Layers>
-  </LayerInfo>
 
 </Project>
