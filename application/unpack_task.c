@@ -19,7 +19,10 @@
 extern fifo_s_t protocol_receive_fifo;
 extern uint8_t protocol_receive_fifo_buf[PROTOCOL_FIFO_BUF_LENGTH];
 
+/* 上下位机通信过程使用的结构体 */
 protocol_unpack protocol_unpack_obj;
+
+/* 握手成功与否标志位 */
 uint8_t handshake_flag = 1;
 
 /**
@@ -59,7 +62,10 @@ unsigned char handshake_check(void);
  */
 void unpack_task(void const * argument)
 {
-    // fifo_s_init(&protocol_receive_fifo, protocol_receive_fifo_buf, PROTOCOL_FIFO_BUF_LENGTH);      //初始化协议接收fifo队列(移植后直接放到线程函数中)
+    /* 等待其他线程初始化 */
+    osDelay(2000);
+
+
     while(handshake_flag)
     {
         handshake_flag = handshake_check();
@@ -190,17 +196,16 @@ void usb_unpack(void)
     static int index = 0;
 
     /* 记录数据包长度 */
-    uint8_t length = 0;
+    uint8_t length = 0x0c;
 
     protocol_unpack* p_obj = &protocol_unpack_obj;
-//    unpack_data_t* protocol_obj = &protocol_unpack_obj;
 
     while(fifo_s_used(&protocol_receive_fifo))
     {
         switch(step)
         {
             /* 总包头校验 */
-            case 0:{
+            case HEADER_CHECK:{
                 byte = fifo_s_get(&protocol_receive_fifo);
                 index = 0;
                 if(byte == 0x61)
@@ -217,7 +222,7 @@ void usb_unpack(void)
             }break;
 
             /* ID校验 */
-            case 1:{
+            case MADDR__MODE:{
                 byte = fifo_s_get(&protocol_receive_fifo);
                 if(byte == 0xff)
                 {
@@ -256,7 +261,6 @@ void usb_unpack(void)
                             step++;
 
                             /* 暂时的，等鲁大师持球和击球杆高度写完再确定 */
-                            length = 0x0c;
 //                            p_obj->protocol_struct->payload_length = length;
                         }break;
 
@@ -274,7 +278,7 @@ void usb_unpack(void)
             }break;
 
             /* 数据包长度信息(此处直接取默认长度,不定长的代码日后再说) */
-            case 2:
+            case LENGH_MESSAGE:
             {
                 byte = fifo_s_get(&protocol_receive_fifo);
                 if(byte == 0x01)
@@ -290,7 +294,7 @@ void usb_unpack(void)
             }break;
 
             /* 数据内容 */
-            case 3:
+            case PACKET_MESSAGE:
             {
                 byte = fifo_s_get(&protocol_receive_fifo);
                 if(byte == 0xff)
@@ -350,7 +354,7 @@ void usb_unpack(void)
             }break;
 
             /* bcc校验 */
-            case 4:{
+            case BCC_CHECK:{
                 byte = fifo_s_get(&protocol_receive_fifo);
 //                if(byte == check_bcc(p_obj->unpack_buf, index))
 					if(byte == 0xab)
@@ -362,7 +366,7 @@ void usb_unpack(void)
             }break;
 
             /* 包尾检验 */
-            case 5:{
+            case TAIL_CHECK:{
                 byte = fifo_s_get(&protocol_receive_fifo);
                 if(byte == 0x6d)
                 {
@@ -372,8 +376,8 @@ void usb_unpack(void)
                 else step = 0;
             }break;
 
-            /* 数据迁移，将解包缓存区中的数据信息储存在相应结构体中 */
-            case 6:{
+            /* 数据迁移，将解包缓存区中的数据信息储存在结构体成员地址中 */
+            case MESSAGE_OVERWRITE:{
                 p_obj->velocity_message[0] = 0x0000;
                 p_obj->velocity_message[0] |= (p_obj->unpack_buf[8] << 8);
                 p_obj->velocity_message[0] |= p_obj->unpack_buf[9];

@@ -14,10 +14,10 @@
 /* fifo协议接收队列 */
 fifo_s_t protocol_receive_fifo;
 uint8_t protocol_receive_fifo_buf[PROTOCOL_FIFO_BUF_LENGTH];
+/* 数据接收缓存区 */
 uint8_t usb_rcv_buf[256] = {0};
 
 uint32_t payload_len[1] = {0};
-// extern protocol_unpack_t protocol_unpack_obj;
 
 
 
@@ -31,6 +31,10 @@ void protocol_receive_task(void const * argument)
     protocol_unpack* protocol_obj = &protocol_unpack_obj;
 	payload_len[0] = 60;
 
+    /* 等待其他线程初始化结束 */
+    osDelay(2000);
+
+
     while (1)
     {
         if(CDC_Receive_FS(usb_rcv_buf, payload_len) == USBD_OK)
@@ -38,12 +42,8 @@ void protocol_receive_task(void const * argument)
             {
                 fifo_s_puts(&protocol_receive_fifo, (char*)usb_rcv_buf, payload_len[0]);
 
-                /* 在MDK中改成memset */
+                /* 清空接受缓存区 */
 				memset(usb_rcv_buf, 0, 128);
-//                for(int i = 0; i < 128 ; i++)
-//                {    
-//                    usb_rcv_buf[i] = 0;
-//                }
             }
     }
 }

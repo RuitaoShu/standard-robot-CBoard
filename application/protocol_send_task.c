@@ -23,13 +23,6 @@ extern uint8_t handshake_flag;
 
 
 
-
-/*  新建fifo协议发送队列  */
-// fifo_s_t protocol_send_fifo;
-// uint8_t protocol_send_fifo_buf[PROTOCOL_FIFO_BUF_LENGTH];
-
-
-
 /**
   * @brief          bcc异或校验
   * @param[in]      数据地址指针
@@ -37,17 +30,7 @@ extern uint8_t handshake_flag;
   * @retval         校验结果
   */
 extern unsigned int check_bcc(unsigned char* data, unsigned int sum);
-//{
-//    unsigned char bcc_num = 0;
-//    unsigned int i = 0;
-//    while (i < sum)
-//    {
-//        bcc_num ^= *data;
-//        data++;
-//        i++;
-//    }
-//    return bcc_num;
-//}
+
 
 
 static void usb_printf(const char *fmt,...)
@@ -75,11 +58,7 @@ void protocol_send_task(void const * argument)
 {
     protocol_unpack* p_obj = &protocol_unpack_obj;
 
-//	p_obj->protocol_struct->payload_length = 8;
-
-    // //申请通信协议用fifo队列
-    // fifo_s_init(&protocol_send_fifo, protocol_send_fifo_buf, PROTOCOL_FIFO_BUF_LENGTH);   
-    // packet_config_init();
+    /* 以下为初始化发送缓冲区 */
     p_obj->raw_buf[0] = 0x61;
     p_obj->raw_buf[1] = 0x78;
     p_obj->raw_buf[2] = 0xff;
@@ -104,18 +83,23 @@ void protocol_send_task(void const * argument)
     p_obj->raw_buf[18] = 0xab;
     p_obj->raw_buf[19] = 0x6d;
 	
-	
-	p_obj->velocity_message[0] = 0x1122;
-	p_obj->velocity_message[1] = 0x3344;
-	p_obj->velocity_message[2] = 0x5566;
-	p_obj->yaw_message = 0x1122;
+    /* 调试过程中试运行的 */
+    p_obj->velocity_message[0] = 0x1122;
+    p_obj->velocity_message[1] = 0x3344;
+    p_obj->velocity_message[2] = 0x5566;
+    p_obj->yaw_message = 0x1122;
 
+    /* 等待其他线程初始化 */
+    osDelay(2000);
+
+    /* 进行握手 */
     while(handshake_flag){}
     usb_printf("3333");
     osDelay(2000);
 
     while(1)
     {
+      /* 若要改变小端大端，将8和9,10和11......依次调换 */
       p_obj->raw_buf[8] = p_obj->velocity_message[0] >> 8;
       p_obj->raw_buf[9] = (p_obj->velocity_message[0] << 8) >> 8;
       p_obj->raw_buf[10] = p_obj->velocity_message[1] >> 8;
@@ -126,9 +110,10 @@ void protocol_send_task(void const * argument)
       p_obj->raw_buf[16] = p_obj->yaw_message >> 8;
       p_obj->raw_buf[17] = (p_obj->yaw_message << 8) >> 8;
 
+      /* 发送长度视数据包具体结构手动修改，当前为20 */
+      CDC_Transmit_FS(p_obj->raw_buf, 20);
 
-	  CDC_Transmit_FS(p_obj->raw_buf, 30);
-
+      /* 调试中，当前发送频率2Hz */
       osDelay(500);
     }
 

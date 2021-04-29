@@ -19,8 +19,6 @@
 #include "unpack_task.h"
 
 
-/* len的长度取决于数据包长度 */
-//#define len protocol_obj->protocol_struct->payload_length
 extern int8_t CDC_Receive_FS(uint8_t* pbuf, uint32_t *Len);
 extern protocol_unpack protocol_unpack_obj;
 extern void protocol_receive_task(void const * argument);
