@@ -50,7 +50,7 @@
 
 //the channel of choosing catch mode,
 //选择持球状态 开关通道号
-#define CATCH_MODE_CHANNEL 0
+#define CATCH_MODE_CHANNEL 1
 
 
 //不跟随云台的时候 遥控器的yaw遥杆（max 660）转化成车体旋转速度的比例
@@ -110,12 +110,7 @@ extern chassis_move_t chassis_move;
 
 typedef enum
 {
-  CATCH_VECTOR_FOLLOW_GIMBAL_YAW,   //CATCH will follow yaw gimbal motor relative angle.持球会跟随云台相对角度
-  CATCH_VECTOR_FOLLOW_CATCH_YAW,  //CATCH will have yaw angle(CATCH_yaw) close-looped control.持球有持球角度控制闭环
-  
-  CATCH_VECTOR_RAW,                 //control-current will be sent to CAN bus derectly.
   CATCH_VECTOR_NO_FOLLOW_YAW,       //CATCH will have rotation speed control. 持球有旋转速度控制
-
   CATCH_VECTOR_FOLLOW_CHASSIS,            //持球会跟随底盘状态
   CATCH_VECTOR_FOLLOW_ANGLE,              //持球会跟随角度传感器状态
   CATCH_VECTOR_FOLLOW_CHASSIS_AND_ANGLE,  //持球会跟随底盘和角度传感器的状态
