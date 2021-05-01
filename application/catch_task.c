@@ -531,19 +531,19 @@ static void chassis_vector_to_catch_wheel_speed(const fp32 vx_used, const fp32 v
     //w轴速度分量判断
     if(wz_used > 0){
       left_wz_param = left_wz_param * increase_param;
-      right_wz_param = right_wz_param * decrease_param *compensate_param;
+      right_wz_param = -right_wz_param * decrease_param *compensate_param;
     }
     else if(wz_used < 0){
-      left_wz_param = left_wz_param * decrease_param;
-      right_wz_param = right_wz_param * increase_param * compensate_param;
+      left_wz_param = - left_wz_param * decrease_param * compensate_param;
+      right_wz_param = right_wz_param * increase_param;
     }
     // wheel_speed[0] = 	(SQRT2_2)*param*vx_used - (SQRT2_2)*param*vy_used - R*param*wz_used;
     // wheel_speed[1] = 	(SQRT2_2)*param*vx_used + (SQRT2_2)*param*vy_used - R*param*wz_used;
     // wheel_speed[2] = -(SQRT2_2)*param*vx_used + (SQRT2_2)*param*vy_used - R*param*wz_used;
     // wheel_speed[3] = -(SQRT2_2)*param*vx_used - (SQRT2_2)*param*vy_used - R*param*wz_used;  
 
-    catch_wheel_speed[0] = -(-(SQRT2_2)*left_vx_param*vx_used + (SQRT2_2)*left_vy_param*vy_used + R*left_wz_param*wz_used + involution_param);
-    catch_wheel_speed[1] = -(+(SQRT2_2)*right_vx_param*vx_used + (SQRT2_2)*right_vy_param*vy_used + R*right_wz_param*wz_used - involution_param);  
+    catch_wheel_speed[0] = (SQRT2_2)*left_vx_param*vx_used - (SQRT2_2)*left_vy_param*vy_used - R*left_wz_param*wz_used - involution_param;
+    catch_wheel_speed[1] = -(SQRT2_2)*right_vx_param*vx_used - (SQRT2_2)*right_vy_param*vy_used - R*right_wz_param*wz_used + involution_param;  
     
     //catch_wheel_speed[0] = -(SQRT2_2)*param*vx_used + (SQRT2_2)*param*vy_used + R*param*wz_used;
     //catch_wheel_speed[1] = +(SQRT2_2)*param*vx_used + (SQRT2_2)*param*vy_used + R*param*wz_used;  
