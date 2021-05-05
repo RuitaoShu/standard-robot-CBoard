@@ -21,7 +21,23 @@
 static uint8_t usb_buf[256];
 extern uint8_t handshake_flag;
 
+/* 挥手标志位，1标志上位机在线，0标志上位机不在线 */
+uint8_t wave_flag = 1;
 
+/* 数据包总长度，说不定就用到了 */
+uint8_t fullpacket_lengh;
+
+//41 78 FF 01 82 00 45 6D
+uint8_t handshake_buf[10] = { 0x41,0x78,0xff,0x01,0x82,0x00,0x45,0x6d,0x00,0x00 };
+
+
+/**
+ * @brief   初始化发送缓冲区
+ * 
+ * @param   buf  即发送缓冲区
+ * @return  数据包总长度
+ */
+uint8_t raw_buf_init(uint8_t *buf);
 
 /**
   * @brief          bcc异或校验
@@ -31,8 +47,19 @@ extern uint8_t handshake_flag;
   */
 extern unsigned int check_bcc(unsigned char* data, unsigned int sum);
 
+/**
+ * @brief usb在线状态检测函数
+ * 
+ */
+void usb_status_check(void);
 
 
+/**
+ * @brief 重定向printf函数
+ * 
+ * @param fmt 
+ * @param ... 
+ */
 static void usb_printf(const char *fmt,...)
 {
     static va_list ap;
@@ -59,64 +86,145 @@ void protocol_send_task(void const * argument)
     protocol_unpack* p_obj = &protocol_unpack_obj;
 
     /* 以下为初始化发送缓冲区 */
-    p_obj->raw_buf[0] = 0x61;
-    p_obj->raw_buf[1] = 0x78;
-    p_obj->raw_buf[2] = 0xff;
-    p_obj->raw_buf[3] = 0x05;
-    p_obj->raw_buf[4] = 0x01;
-    p_obj->raw_buf[5] = 0x0c;
-    
-    p_obj->raw_buf[6] = 0xff;
-    p_obj->raw_buf[7] = 0x1e;
-    p_obj->raw_buf[8] = 0x11;
-    p_obj->raw_buf[9] = 0x22;
-    p_obj->raw_buf[10] = 0x33;
-    p_obj->raw_buf[11] = 0x44;
-    p_obj->raw_buf[12] = 0x55;
-    p_obj->raw_buf[13] = 0x66;
-    
-    p_obj->raw_buf[14] = 0xff;
-    p_obj->raw_buf[15] = 0x19;
-    p_obj->raw_buf[16] = 0x11;
-    p_obj->raw_buf[17] = 0x22;
-    
-    p_obj->raw_buf[18] = 0xab;
-    p_obj->raw_buf[19] = 0x6d;
-	
+    fullpacket_lengh = raw_buf_init(p_obj->raw_buf);
+
+    p_obj->command_message = get_command_message_point();
+    p_obj->car_real_message = get_car_real_message_point();
+
     /* 调试过程中试运行的 */
-    p_obj->velocity_message[0] = 0x1122;
-    p_obj->velocity_message[1] = 0x3344;
-    p_obj->velocity_message[2] = 0x5566;
-    p_obj->yaw_message = 0x1122;
+    command_message->car_command[0] = 1;
+    command_message->car_command[1] = 2;
+    command_message->car_command[2] = 3;
 
     /* 等待其他线程初始化 */
-    osDelay(2000);
-
+    osDelay(1000);
     /* 进行握手 */
+//    usb_printf("Waiting for handshake...");
     while(handshake_flag){}
-    usb_printf("3333");
+    CDC_Transmit_FS(handshake_buf, 8);
     osDelay(2000);
+    
 
     while(1)
     {
-      /* 若要改变小端大端，将8和9,10和11......依次调换 */
-      p_obj->raw_buf[8] = p_obj->velocity_message[0] >> 8;
-      p_obj->raw_buf[9] = (p_obj->velocity_message[0] << 8) >> 8;
-      p_obj->raw_buf[10] = p_obj->velocity_message[1] >> 8;
-      p_obj->raw_buf[11] = (p_obj->velocity_message[1] << 8) >> 8;
-      p_obj->raw_buf[12] = p_obj->velocity_message[2] >> 8;
-      p_obj->raw_buf[13] = (p_obj->velocity_message[2] << 8) >> 8;
+        /* 检测usb是否在线 */
+        usb_status_check();
 
-      p_obj->raw_buf[16] = p_obj->yaw_message >> 8;
-      p_obj->raw_buf[17] = (p_obj->yaw_message << 8) >> 8;
+        /* 上位机掉线后需再次握手才能重连 */
+        if(wave_flag == 0)
+        {
+            /* 进行握手 */
+//            usb_printf("Waiting for handshake...");
+            while(handshake_flag){}
+            CDC_Transmit_FS(handshake_buf, 8);
+            osDelay(2000);
+        }
+        /*  判断上位机在线时才发送数据包和进行数据迁移  */
+        else
+        {
+            *(int16_t*)(p_obj->raw_buf + 8) = p_obj->command_message->car_command[0];
+            *(int16_t*)(p_obj->raw_buf + 10) = p_obj->command_message->car_command[1];
+            *(int16_t*)(p_obj->raw_buf + 12) = p_obj->command_message->car_command[2];
+            *(int16_t*)(p_obj->raw_buf + 14) = p_obj->command_message->shoot_command[0];
+            *(int16_t*)(p_obj->raw_buf + 16) = p_obj->command_message->shoot_command[1];
+            *(int16_t*)(p_obj->raw_buf + 17) = p_obj->command_message->status_command[0];
+            *(int16_t*)(p_obj->raw_buf + 18) = p_obj->command_message->status_command[1];
 
-      /* 发送长度视数据包具体结构手动修改，当前为20 */
-      CDC_Transmit_FS(p_obj->raw_buf, 20);
+            *(int32_t*)(p_obj->raw_buf + 22) = p_obj->car_real_message->real_velocity_msg[0];
+            *(int32_t*)(p_obj->raw_buf + 26) = p_obj->car_real_message->real_velocity_msg[1];
+            *(int32_t*)(p_obj->raw_buf + 30) = p_obj->car_real_message->real_velocity_msg[2];
 
-      /* 调试中，当前发送频率2Hz */
-      osDelay(500);
+            *(int32_t*)(p_obj->raw_buf + 36) = p_obj->car_real_message->wheel_speed_msg[0];
+            *(int32_t*)(p_obj->raw_buf + 40) = p_obj->car_real_message->wheel_speed_msg[1];
+
+            *(int16_t*)(p_obj->raw_buf + 46) = p_obj->car_real_message->ball_msg[0];
+            *(int16_t*)(p_obj->raw_buf + 48) = p_obj->car_real_message->ball_msg[1];
+            CDC_Transmit_FS(p_obj->raw_buf, fullpacket_lengh);
+        }
+
+        
+
+        /* 调试中，当前发送频率2Hz */
+        osDelay(500);
     }
-
-    
 }
 
+
+/**
+ * @brief usb在线状态检测函数
+ * 
+ */
+void usb_status_check(void)
+{
+  if(hUsbDeviceFS.dev_state != 0)
+  {
+    /* USB在线 */
+    if(hUsbDeviceFS.dev_state == USBD_STATE_CONFIGURED)
+    {
+		wave_flag = 1;
+		return;
+    }
+    /* USB离线时挥手标志位置0 */
+    else if (hUsbDeviceFS.dev_state == USBD_STATE_SUSPENDED)
+    {
+		wave_flag = 0;
+		handshake_flag = 1;
+    }
+  } 
+}
+
+
+
+
+/**
+ * @brief   初始化发送缓冲区
+ * 
+ * @param   buf  即发送缓冲区
+ * @return  数据包总长度
+ */
+uint8_t raw_buf_init(uint8_t *buf)
+{
+  static uint8_t index;
+  index = 0;
+
+  buf[index++] = 0x41;
+  buf[index++] = 0x78;
+  buf[index++] = 0xff;
+  buf[index++] = 0x05;
+  buf[index++] = 0x01;
+  buf[index++] = 0x2c;
+    
+  buf[index++] = 0x1e;
+  buf[index++] = 0x0c;
+  for(uint8_t i = 0; i < 0x0c; i++)
+  {
+    buf[index++] = i;
+  }
+
+  buf[index++] = 0x19;
+  buf[index++] = 0x0c;
+  for(uint8_t i = 0; i < 0x0c; i++)
+  {
+    buf[index++] = i;
+  }
+
+  buf[index++] = 0x22;
+  buf[index++] = 0x08;
+  for(uint8_t i = 0; i < 8; i++)
+  {
+    buf[index++] = i;
+  }
+
+  buf[index++] = 0x31;
+  buf[index++] = 0x04;
+  for(uint8_t i = 0; i < 4; i++)
+  {
+    buf[index++] = i;
+  }
+
+  buf[index] = check_bcc(buf, index);
+  index++;
+  buf[index++] = 0x6d;
+
+  return index;
+}

@@ -19,8 +19,13 @@
 extern fifo_s_t protocol_receive_fifo;
 extern uint8_t protocol_receive_fifo_buf[PROTOCOL_FIFO_BUF_LENGTH];
 
+/* 实际储存信息的位置 */
+message_n command_message[1];
+message_s car_real_message[1];
+
 /* 上下位机通信过程使用的结构体 */
 protocol_unpack protocol_unpack_obj;
+
 
 /* 握手成功与否标志位 */
 uint8_t handshake_flag = 1;
@@ -51,7 +56,7 @@ void usb_unpack(void);
  * 
  * @return 握手成功返回0，否则返回1 
  */
-unsigned char handshake_check(void);
+uint8_t handshake_check(void);
 
 
 
@@ -65,14 +70,13 @@ void unpack_task(void const * argument)
     /* 等待其他线程初始化 */
     osDelay(2000);
 
-
-    while(handshake_flag)
-    {
-        handshake_flag = handshake_check();
-    }
-
     while(1)
     {
+		while(handshake_flag)
+		{
+			handshake_flag = handshake_check();
+		}
+
         usb_unpack();
     }
 
@@ -106,7 +110,7 @@ unsigned int check_bcc(unsigned char * data,unsigned int sum)
  * 
  * @return 握手成功返回0，否则返回1 
  */
-unsigned char handshake_check(void)
+uint8_t handshake_check(void)
 {
     /* 用来储存从fifo中提取的数据 */
     static uint8_t byte = 0;
@@ -120,7 +124,7 @@ unsigned char handshake_check(void)
         {
             case 0:{
                 byte = fifo_s_get(&protocol_receive_fifo);
-                if(byte == 0x61)
+                if(byte == 0x41)
                 {
                     byte = fifo_s_get(&protocol_receive_fifo);
                     step++;
@@ -147,15 +151,6 @@ unsigned char handshake_check(void)
             }
 
             case 3:{
-                if(byte == 0x05)
-                {
-                    byte = fifo_s_get(&protocol_receive_fifo);
-                    step++;
-                }
-                else return 1;
-            }
-
-            case 4:{
                 if(byte == 0x01)
                 {
                     byte = fifo_s_get(&protocol_receive_fifo);
@@ -164,7 +159,34 @@ unsigned char handshake_check(void)
                 else return 1;
             }
 
-            case 5:{
+            case 4:{
+                if(byte == 0x02)
+                {
+                    byte = fifo_s_get(&protocol_receive_fifo);
+                    step++;
+                }
+                else return 1;
+            }
+
+            case 5: {
+                if (byte == 0x00)
+                {
+                    byte = fifo_s_get(&protocol_receive_fifo);
+                    step++;
+                }
+                else return 1;
+            }
+
+            case 6: {
+                if (byte == 0xc5)
+                {
+                    byte = fifo_s_get(&protocol_receive_fifo);
+                    step++;
+                }
+                else return 1;
+            }
+
+            case 7:{
                 if(byte == 0x6d)
                 {
                     step = 0;
@@ -196,7 +218,7 @@ void usb_unpack(void)
     static int index = 0;
 
     /* 记录数据包长度 */
-    uint8_t length = 0x0c;
+    uint8_t length = 0x2c;
 
     protocol_unpack* p_obj = &protocol_unpack_obj;
 
@@ -208,17 +230,18 @@ void usb_unpack(void)
             case HEADER_CHECK:{
                 byte = fifo_s_get(&protocol_receive_fifo);
                 index = 0;
-                if(byte == 0x61)
+                if (byte == 0x41)
                 {
                     p_obj->unpack_buf[index++] = byte;
                     byte = fifo_s_get(&protocol_receive_fifo);
-                    if(byte == 0x78)
+                    if (byte == 0x78)
                     {
                         p_obj->unpack_buf[index++] = byte;
                         step++;
                     }
-                    else step = 0;
+                    else step = HEADER_CHECK;
                 }
+                else step = HEADER_CHECK;
             }break;
 
             /* ID校验 */
@@ -232,27 +255,27 @@ void usb_unpack(void)
                     {
                         /* 空置模式(未实装) */
                         case 0x00:{
-                            step = 0;
+                            step = HEADER_CHECK;
                         }break;
 
                         /* 配置模式(未实装) */
                         case 0x01:{
-                            step = 0;
+                            step = HEADER_CHECK;
                         }break;
                         
                         /* 数据选择模式(未实装) */
                         case 0x02:{
-                            step = 0;
+                            step = HEADER_CHECK;
                         }break;
 
                         /* 返回速度设置(未实装) */
                         case 0x03:{
-                            step = 0;
+                            step = HEADER_CHECK;
                         }break;
 
                         /* 单次发送(未实装) */
                         case 0x04:{
-                            step = 0;
+                            step = HEADER_CHECK;
                         }break;
 
                         /* 连续收发（默认模式） */
@@ -266,19 +289,19 @@ void usb_unpack(void)
 
                         /* 测量模式(未实装) */
                         case 0x06:{
-                            step = 0;
+                            step = HEADER_CHECK;
                         }break;
 
                         default:{
-                            step = 0;
+                            step = HEADER_CHECK;
                         }break;
                     }
                 }
-                else step = 0;
+                else step = HEADER_CHECK;
             }break;
 
-            /* 数据包长度信息(此处直接取默认长度,不定长的代码日后再说) */
-            case LENGH_MESSAGE:
+            /* 信息类型检验(目前仅支持0x01) */
+            case MESSAGE_ID:
             {
                 byte = fifo_s_get(&protocol_receive_fifo);
                 if(byte == 0x01)
@@ -291,73 +314,96 @@ void usb_unpack(void)
                         step++;
                     }
                 }
+                else step = HEADER_CHECK;
             }break;
 
             /* 数据内容 */
             case PACKET_MESSAGE:
             {
                 byte = fifo_s_get(&protocol_receive_fifo);
-                if(byte == 0xff)
+                switch(byte)
                 {
-                    p_obj->unpack_buf[index++] = byte;
-                    byte = fifo_s_get(&protocol_receive_fifo);
-                    switch(byte)
-                    {
-                        /* 速度信息 */
-                        case 0x1e:{
+                    /* 直接控制信息 */
+                    case 0x1e:{
+                        p_obj->unpack_buf[index++] = byte;
+                        byte = fifo_s_get(&protocol_receive_fifo);
+                        /* 数据包长度标志 */
+                        if(byte == 0x0c)
+                        {
                             p_obj->unpack_buf[index++] = byte;
+                            for (int i = 0; i < 2 * 6; i++)
+                            {
+                                byte = fifo_s_get(&protocol_receive_fifo);
+                                p_obj->unpack_buf[index++] = byte;
+                            }
+                        }
+                        else step = HEADER_CHECK;
+                    }break;
 
-                            /* x方向速度 */
-                            byte = fifo_s_get(&protocol_receive_fifo);
+                    /* 车体实际速度信息 */
+                    case 0x19:{
+                        p_obj->unpack_buf[index++] = byte;
+                        byte = fifo_s_get(&protocol_receive_fifo);
+                        /* 数据包长度标志 */
+                        if(byte == 0x0c)
+                        {
                             p_obj->unpack_buf[index++] = byte;
-                            byte = fifo_s_get(&protocol_receive_fifo);
-                            p_obj->unpack_buf[index++] = byte;
+                        
+                            for(int i = 0; i < 4 * 3; i++)
+                            {
+                                byte = fifo_s_get(&protocol_receive_fifo);
+                                p_obj->unpack_buf[index++] = byte;
+                            }
+                        }
+                        else step = HEADER_CHECK;
+                    }break;
 
-                            /* y方向速度 */
-                            byte = fifo_s_get(&protocol_receive_fifo);
+                    /* 轮速信息 */
+                    case 0x22:{
+                        p_obj->unpack_buf[index++] = byte;
+                        byte = fifo_s_get(&protocol_receive_fifo);
+                        /* 数据包长度标志 */
+                        if(byte == 0x08)
+                        {
                             p_obj->unpack_buf[index++] = byte;
-                            byte = fifo_s_get(&protocol_receive_fifo);
+                        
+                            for(int i = 0; i < 4 * 2; i++)
+                            {
+                                byte = fifo_s_get(&protocol_receive_fifo);
+                                p_obj->unpack_buf[index++] = byte;
+                            }
+                        }
+                        else step = HEADER_CHECK;
+                    }break;
+
+                    /* 击球杆高度信息 */
+                    case 0x31:{
+                        p_obj->unpack_buf[index++] = byte;
+                        byte = fifo_s_get(&protocol_receive_fifo);
+                        /* 数据包长度标志 */
+                        if(byte == 0x04)
+                        {
                             p_obj->unpack_buf[index++] = byte;
-
-                            /* 旋转速度 */
-                            byte = fifo_s_get(&protocol_receive_fifo);
-                            p_obj->unpack_buf[index++] = byte;
-                            byte = fifo_s_get(&protocol_receive_fifo);
-                            p_obj->unpack_buf[index++] = byte;
-                        }break;
-
-                        /* 角度信息 */
-                        case 0x19:{
-                            p_obj->unpack_buf[index++] = byte;
-
-                            /* 偏航角 */
-                            byte = fifo_s_get(&protocol_receive_fifo);
-                            p_obj->unpack_buf[index++] = byte;
-                            byte = fifo_s_get(&protocol_receive_fifo);
-                            p_obj->unpack_buf[index++] = byte;
-							
-							/* 后面信息加上后删去这一句 */
-							step++;
-                        }break;
-
-                        /* 持球信息 */
-
-                        /* 击球杆高度信息 */
+                        
+                            for(int i = 0; i < 4; i++)
+                            {
+                                byte = fifo_s_get(&protocol_receive_fifo);
+                                p_obj->unpack_buf[index++] = byte;
+                            }
+                        }
+                        else step = HEADER_CHECK;
+                    }break;
 
 
-                        default:{
-                            step++;
-                        }break;
-                    }
+                    default:{
+                        step++;
+                    }break;
                 }
-                else step++;
             }break;
 
             /* bcc校验 */
             case BCC_CHECK:{
-                byte = fifo_s_get(&protocol_receive_fifo);
-//                if(byte == check_bcc(p_obj->unpack_buf, index))
-					if(byte == 0xab)
+               if(byte == check_bcc(p_obj->unpack_buf, index))
                 {
                     p_obj->unpack_buf[index++] = byte;
                     step++;
@@ -377,22 +423,24 @@ void usb_unpack(void)
             }break;
 
             /* 数据迁移，将解包缓存区中的数据信息储存在结构体成员地址中 */
-            case MESSAGE_OVERWRITE:{
-                p_obj->velocity_message[0] = 0x0000;
-                p_obj->velocity_message[0] |= (p_obj->unpack_buf[8] << 8);
-                p_obj->velocity_message[0] |= p_obj->unpack_buf[9];
+            case MESSAGE_OVERWRITE: {
+                command_message->car_command[0] = *(int16_t*)(p_obj->unpack_buf + 8);
+                command_message->car_command[1] = *(int16_t*)(p_obj->unpack_buf + 10);
+                command_message->car_command[2] = *(int16_t*)(p_obj->unpack_buf + 12);
+                command_message->shoot_command[0] = *(int16_t*)(p_obj->unpack_buf + 14);
+                command_message->shoot_command[1] = *(int16_t*)(p_obj->unpack_buf + 16);
+                command_message->status_command[0] = p_obj->unpack_buf[18];
+                command_message->status_command[1] = p_obj->unpack_buf[19];
 
-                p_obj->velocity_message[1] = 0x0000;
-                p_obj->velocity_message[1] |= (p_obj->unpack_buf[10] << 8);
-                p_obj->velocity_message[1] |= p_obj->unpack_buf[11];
+                car_real_message->real_velocity_msg[0] = *(int32_t*)(p_obj->raw_buf + 22);
+                car_real_message->real_velocity_msg[1] = *(int32_t*)(p_obj->raw_buf + 26);
+                car_real_message->real_velocity_msg[2] = *(int32_t*)(p_obj->raw_buf + 30);
 
-                p_obj->velocity_message[2] = 0x0000;
-                p_obj->velocity_message[2] |= (p_obj->unpack_buf[12] << 8);
-                p_obj->velocity_message[2] |= p_obj->unpack_buf[13];
+                car_real_message->wheel_speed_msg[0] = *(int32_t*)(p_obj->raw_buf + 36);
+                car_real_message->wheel_speed_msg[1] = *(int32_t*)(p_obj->raw_buf + 40);
 
-                p_obj->yaw_message = 0x0000;
-                p_obj->yaw_message |= (p_obj->unpack_buf[16] << 8);
-                p_obj->yaw_message |= p_obj->unpack_buf[17];
+                car_real_message->ball_msg[0] = *(int16_t*)(p_obj->unpack_buf + 46);
+                car_real_message->ball_msg[1] = *(int16_t*)(p_obj->unpack_buf + 48);
 
                 step = 0;
             }
@@ -402,4 +450,23 @@ void usb_unpack(void)
 }
 
 
+/**
+ * @brief 获取command_message的地址值
+ * 
+ * @return const fp32* 
+ */
+const message_n *get_command_message_point(void)
+{
+    return command_message;
+}
 
+
+/**
+ * @brief 获取car_real_message的地址值
+ * 
+ * @return const fp32* 
+ */
+const message_s *get_car_real_message_point(void)
+{
+    return car_real_message;
+}

@@ -25,10 +25,11 @@
 
 extern void unpack_task(void const * argument);
 
+
 /* 解包过程宏 */
 #define HEADER_CHECK      0
 #define MADDR__MODE       1
-#define LENGH_MESSAGE     2
+#define MESSAGE_ID        2
 #define PACKET_MESSAGE    3
 #define BCC_CHECK         4
 #define TAIL_CHECK        5
@@ -43,6 +44,31 @@ extern void unpack_task(void const * argument);
 #define USB_H
 
 
+typedef struct
+{
+  /* 车体控制信息 */
+  int16_t car_command[3];
+
+  /* 击球信息 */
+  int16_t shoot_command[2];
+
+  /* 模式信息 */
+  uint8_t status_command[2];
+}message_n;
+
+
+
+typedef struct
+{
+  /* 实际车速信息 */
+  int32_t real_velocity_msg[3];
+
+  /* 轮速信息 */
+  int32_t wheel_speed_msg[2];
+
+  /* 持球击球信息 */
+  uint8_t ball_msg[2];
+}message_s;
 
 
 
@@ -66,6 +92,12 @@ typedef struct
   uint32_t check_bcc;
   /* 包尾 */
   uint8_t protocol_tail;
+
+  /* 上位机对下位机的控制信息 */
+  const message_n *command_message;
+
+  /* 下位机返回的车体信息 */
+  const message_s *car_real_message;
 	
 
   /* 速度信息 */
@@ -93,4 +125,7 @@ typedef struct
 
 /*  恢复对齐方式  */
 #pragma pack(pop)
+
+extern const message_n *get_command_message_point(void);
+extern const message_s *get_car_real_message_point(void);
 

@@ -31,7 +31,8 @@
 #include "usbd_cdc.h"
 
 /* USER CODE BEGIN INCLUDE */
-
+#include "fifo.h"
+	 
 /* USER CODE END INCLUDE */
 
 /** @addtogroup STM32_USB_OTG_DEVICE_LIBRARY
@@ -106,7 +107,8 @@ extern USBD_CDC_ItfTypeDef USBD_Interface_fops_FS;
 uint8_t CDC_Transmit_FS(uint8_t* Buf, uint16_t Len);
 
 /* USER CODE BEGIN EXPORTED_FUNCTIONS */
-extern int8_t CDC_Receive_FS(uint8_t* pbuf, uint32_t *Len);
+
+extern void receive_to_fifo(uint8_t *usb_rcv_buf, uint32_t *payload_len, fifo_s_t *protocol_receive_fifo);
 /* USER CODE END EXPORTED_FUNCTIONS */
 
 /**

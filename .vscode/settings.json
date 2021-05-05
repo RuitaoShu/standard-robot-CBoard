@@ -19,6 +19,8 @@
         "xutility": "c",
         "string.h": "c",
         "usb_device.h": "c",
-        "cmsis_os.h": "c"
+        "cmsis_os.h": "c",
+        "chassis_task.h": "c",
+        "remote_control.h": "c"
     }
 }

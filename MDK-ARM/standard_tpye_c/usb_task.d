@@ -72,6 +72,7 @@ standard_tpye_c\usb_task.o: ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/
 standard_tpye_c\usb_task.o: ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_core.h
 standard_tpye_c\usb_task.o: ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_ioreq.h
 standard_tpye_c\usb_task.o: ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_ctlreq.h
+standard_tpye_c\usb_task.o: ..\components\support\fifo.h
 standard_tpye_c\usb_task.o: B:\Download\ARM\ARMCC\Bin\..\include\stdarg.h
 standard_tpye_c\usb_task.o: ..\application\detect_task.h
 standard_tpye_c\usb_task.o: ..\application\voltage_task.h
