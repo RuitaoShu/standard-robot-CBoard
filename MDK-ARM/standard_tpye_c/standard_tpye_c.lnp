@@ -1,4 +1,4 @@
---cpu Cortex-M4.fp
+--cpu=Cortex-M4.fp.sp
 "standard_tpye_c\startup_stm32f407xx.o"
 "standard_tpye_c\main.o"
 "standard_tpye_c\gpio.o"
@@ -112,11 +112,12 @@
 "standard_tpye_c\ahrs_middleware.o"
 "..\components\algorithm\arm_cortexM4lf_math.lib"
 "standard_tpye_c\user_lib.o"
+"standard_tpye_c\mahonyahrs.o"
 "standard_tpye_c\crc8_crc16.o"
 "standard_tpye_c\fifo.o"
 "standard_tpye_c\mem_mang4.o"
 "standard_tpye_c\pid.o"
 --strict --scatter "standard_tpye_c\standard_tpye_c.sct"
---summary_stderr --info summarysizes --map --xref --callgraph --symbols
+--summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers
 --list "standard_tpye_c.map" -o standard_tpye_c\standard_tpye_c.axf

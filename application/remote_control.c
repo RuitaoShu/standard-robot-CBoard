@@ -19,15 +19,12 @@
   */
 
 #include "remote_control.h"
-
 #include "main.h"
-
 #include "bsp_usart.h"
 #include "string.h"
-
 #include "detect_task.h"
 
-
+#include "unpack_task.h"
 
 //遥控器出错数据上限
 #define RC_CHANNAL_ERROR_VALUE 700
@@ -36,14 +33,18 @@ extern UART_HandleTypeDef huart3;
 extern DMA_HandleTypeDef hdma_usart3_rx;
 
 
-//取正函数
-static int16_t RC_abs(int16_t value);
+//上下位机通信过程使用的结构体
+extern protocol_unpack protocol_unpack_obj;
+//握手标志位
+extern uint8_t handshake_flag;
+
 /**
-  * @brief          remote control protocol resolution
-  * @param[in]      sbus_buf: raw data point
-  * @param[out]     rc_ctrl: remote control data struct point
-  * @retval         none
-  */
+ * @brief                   取正函数
+ * @param  value            My Param doc
+ * @return int16_t
+ */
+static int16_t RC_abs(int16_t value);
+
 /**
   * @brief          遥控器协议解析
   * @param[in]      sbus_buf: 原生数据指针
@@ -52,7 +53,28 @@ static int16_t RC_abs(int16_t value);
   */
 static void sbus_to_rc(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl);
 
-//remote control data 
+
+/**
+ * @brief                   上位机与遥控器数据调度
+ * @param  ever_reset       My Param doc
+ */
+void remote_data_dispatch(int ever_reset);
+
+/**
+ * @brief                   Get the switch right value object
+ * @param  sbus_buf         My Param doc
+ * @return char
+ */
+char get_switch_right_value(volatile const uint8_t *sbus_buf);
+
+/**
+ * @brief                   又上位机的数据决定车辆的运动状态
+ * @param  p_obj            上下位机通讯结构体
+ * @param  rc_ctrl          车辆控制控制结构体
+ */
+static void usb_to_rc(protocol_unpack* p_obj, RC_ctrl_t *rc_ctrl);
+
+//remote control data
 //遥控器控制变量
 RC_ctrl_t rc_ctrl;
 //接收原始数据，为18个字节，给了36个字节长度，防止DMA传输越界
@@ -176,17 +198,20 @@ void USART3_IRQHandler(void)
             //set memory buffer 1
             //设定缓冲区1
             hdma_usart3_rx.Instance->CR |= DMA_SxCR_CT;
-            
+
             //enable DMA
             //使能DMA
             __HAL_DMA_ENABLE(&hdma_usart3_rx);
 
             if(this_time_rx_len == RC_FRAME_LENGTH)
             {
-                sbus_to_rc(sbus_rx_buf[0], &rc_ctrl);
-                //记录数据接收时间
-                detect_hook(DBUS_TOE);
-                sbus_to_usart1(sbus_rx_buf[0]);
+                //上位机与遥控器数据调度,并记录数据接收时间
+                remote_data_dispatch(0);
+                // //处理遥控器数据
+                // sbus_to_rc(sbus_rx_buf[0], &rc_ctrl);
+                // //记录数据接收时间
+                // detect_hook(DBUS_TOE);
+                //sbus_to_usart1(sbus_rx_buf[0]);
             }
         }
         else
@@ -207,22 +232,68 @@ void USART3_IRQHandler(void)
             //set memory buffer 0
             //设定缓冲区0
             DMA1_Stream1->CR &= ~(DMA_SxCR_CT);
-            
+
             //enable DMA
             //使能DMA
             __HAL_DMA_ENABLE(&hdma_usart3_rx);
 
             if(this_time_rx_len == RC_FRAME_LENGTH)
             {
-                //处理遥控器数据
-                sbus_to_rc(sbus_rx_buf[1], &rc_ctrl);
-                //记录数据接收时间
-                detect_hook(DBUS_TOE);
-                sbus_to_usart1(sbus_rx_buf[1]);
+                //上位机与遥控器数据调度,并记录数据接收时间
+                remote_data_dispatch(1);
+                // //处理遥控器数据
+                // sbus_to_rc(sbus_rx_buf[1], &rc_ctrl);
+                // //记录数据接收时间
+                // detect_hook(DBUS_TOE);
+                //sbus_to_usart1(sbus_rx_buf[1]);
             }
         }
     }
 
+}
+/**
+ * @brief                   上位机与遥控器数据调度,并记录数据接收时间
+ * @param  ever_reset       My Param doc
+ */
+void remote_data_dispatch(int ever_reset)
+{
+    if(ever_reset == 0 || ever_reset == 1 )
+    {
+        //未握手时，车辆控制权交给遥控器
+        if( handshake_flag == NOT_HANDSHAKE)
+        {
+            sbus_to_rc(sbus_rx_buf[ever_reset], &rc_ctrl);
+        }
+        //握手时，又遥控器拨杆决定控制权
+        else if(handshake_flag == HAS_HANDSHAKE)
+        {
+            char switch_right = get_switch_right_value(sbus_rx_buf[ever_reset]);//遥控器右拨杆的值
+            //拨杆在最下面，上位机全权控制
+            if(switch_right==3)
+            {
+                /**
+                 * @brief
+                 */
+                usb_to_rc(&protocol_unpack_obj, &rc_ctrl);
+            }
+            //否则，遥控器全权控制
+            else {
+                sbus_to_rc(sbus_rx_buf[ever_reset], &rc_ctrl);
+            }
+        }
+        //记录数据接收时间
+        detect_hook(DBUS_TOE);
+    }
+
+}
+/**
+ * @brief                   Get the switch right value object
+ * @param  sbus_buf         My Param doc
+ * @return char
+ */
+char get_switch_right_value(volatile const uint8_t *sbus_buf)
+{
+    return ((sbus_buf[5] >> 4) & 0x000C) >> 2;//遥控器右拨杆的值
 }
 
 //取正函数
@@ -236,6 +307,21 @@ static int16_t RC_abs(int16_t value)
     {
         return -value;
     }
+}
+/**
+ * @brief                   又上位机的数据决定车辆的运动状态
+ * @param  p_obj            上下位机通讯结构体
+ * @param  rc_ctrl          车辆控制控制结构体
+ */
+static void usb_to_rc(protocol_unpack* p_obj, RC_ctrl_t *rc_ctrl)
+{
+    rc_ctrl->rc.ch[0] = p_obj->velocity_message[1];     //y轴速度
+    rc_ctrl->rc.ch[1] = p_obj->velocity_message[0];     //x轴速度
+    rc_ctrl->rc.ch[2] = p_obj->velocity_message[2];     //w轴速度
+    rc_ctrl->rc.ch[3] = 0;                              //击球杆高度
+	rc_ctrl->rc.ch[4] = 0; 						        //	
+    rc_ctrl->rc.s[0] = 0;                   //!< Switch left
+    rc_ctrl->rc.s[1] = 0;                   //!< Switch right
 }
 /**
   * @brief          remote control protocol resolution

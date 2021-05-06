@@ -96,8 +96,7 @@ void protocol_send_task(void const * argument)
     command_message->car_command[1] = 2;
     command_message->car_command[2] = 3;
 
-    /* 等待其他线程初始化 */
-    osDelay(1000);
+
     /* 进行握手 */
 //    usb_printf("Waiting for handshake...");
     while(handshake_flag){}

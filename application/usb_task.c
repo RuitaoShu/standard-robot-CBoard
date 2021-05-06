@@ -43,7 +43,7 @@ void usb_task(void const * argument)
 
     while(1)
     {
-//         osDelay(1000);
+         osDelay(1000);
 //         usb_printf(
 // "******************************\r\n\
 // voltage percentage:%d%% \r\n\

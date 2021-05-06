@@ -7,6 +7,7 @@
         "catch_behaviour.h": "c",
         "servo_task.h": "c",
         "detect_task.h": "c",
+        "ins_task.h": "c",
         "protocol.h": "c",
         "protocol_task.h": "c",
         "usb_task.h": "c",

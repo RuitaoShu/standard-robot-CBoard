@@ -179,7 +179,7 @@ void MX_FREERTOS_Init(void) {
 //    gimbalTaskHandle = osThreadCreate(osThread(gimbalTask), NULL);
 
     //lyd add here
-    osThreadDef(CatchTask, catch_task, osPriorityHigh, 0, 512);
+    osThreadDef(CatchTask, catch_task, osPriorityHigh, 0, 256);
     catchTaskHandle = osThreadCreate(osThread(CatchTask), NULL);
 
     osThreadDef(imuTask, INS_task, osPriorityRealtime, 0, 1024);
@@ -189,7 +189,7 @@ void MX_FREERTOS_Init(void) {
     led_RGB_flow_handle = osThreadCreate(osThread(led), NULL);
 
 
-    osThreadDef(OLED, oled_task, osPriorityLow, 0, 256);
+    osThreadDef(OLED, oled_task, osPriorityNormal, 0, 256);
     oled_handle = osThreadCreate(osThread(OLED), NULL);
 
 
