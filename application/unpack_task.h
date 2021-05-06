@@ -42,8 +42,8 @@ extern void unpack_task(void const * argument);
 
 #define USB_H
 
-
-
+#define HAS_HANDSHAKE 0
+#define NOT_HANDSHAKE 1
 
 
 /**

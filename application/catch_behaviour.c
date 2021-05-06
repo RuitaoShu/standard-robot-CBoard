@@ -115,7 +115,8 @@ void catch_behaviour_mode_set(catch_move_t *catch_move_mode)
     //遥控器设置模式
     if (switch_is_up(catch_move_mode->catch_RC->rc.s[CATCH_MODE_CHANNEL]))
     {
-        catch_behaviour_mode = CATCH_FOLLOW_ANGLE;
+        //catch_behaviour_mode = CATCH_FOLLOW_INVOLUTION;
+				catch_behaviour_mode = CATCH_FOLLOW_ANGLE;
     }
     else if (switch_is_mid(catch_move_mode->catch_RC->rc.s[CATCH_MODE_CHANNEL]))
     {
@@ -152,5 +153,9 @@ void catch_behaviour_mode_set(catch_move_t *catch_move_mode)
     else if(catch_behaviour_mode == CATCH_FOLLOW_CHASSIS_AND_ANGLE)//持球同时又底盘和角度传感器角度环决定
     {
         catch_move_mode->catch_mode = CATCH_VECTOR_FOLLOW_CHASSIS_AND_ANGLE;
+    }
+    else if(catch_behaviour_mode == CATCH_FOLLOW_INVOLUTION)//持续性内卷分量
+    {
+        catch_move_mode->catch_mode = CATCH_VECTOR_FOLLOW_INVOLUTION;
     }
 }

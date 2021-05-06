@@ -189,7 +189,7 @@ void MX_FREERTOS_Init(void) {
     led_RGB_flow_handle = osThreadCreate(osThread(led), NULL);
 
 
-    osThreadDef(OLED, oled_task, osPriorityLow, 0, 256);
+    osThreadDef(OLED, oled_task, osPriorityNormal, 0, 256);
     oled_handle = osThreadCreate(osThread(OLED), NULL);
 
 

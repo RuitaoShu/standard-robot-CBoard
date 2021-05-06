@@ -22,16 +22,29 @@ Dialog DLL:      TCM.DLL V1.48.0.0
  
 <h2>Project:</h2>
 D:\Tools\STM32CubeIDE_1.6.0\workspace_1.6.0\standard_robot\MDK-ARM\standard_robot.uvprojx
-Project File Date:  04/28/2021
+Project File Date:  05/01/2021
 
 <h2>Output:</h2>
 *** Using Compiler 'V5.06 update 7 (build 960)', folder: 'D:\Tools\Keil_v5\ARM\ARMCC\Bin'
 Build target 'standard_robot'
+compiling protocol_send_task.c...
+compiling protocol_receive_task.c...
+..\application\protocol_receive_task.c(31): warning:  #177-D: variable "protocol_obj"  was declared but never referenced
+      protocol_unpack* protocol_obj = &protocol_unpack_obj;
+..\application\protocol_receive_task.c: 1 warning, 0 errors
+compiling usb_task.c...
+..\application\usb_task.c(82): warning:  #177-D: function "usb_printf"  was declared but never referenced
+  static void usb_printf(const char *fmt,...)
+..\application\usb_task.c(34): warning:  #177-D: variable "status"  was declared but never referenced
+  static const char status[2][7] = {"OK", "ERROR!"};
+..\application\usb_task.c: 2 warnings, 0 errors
+compiling unpack_task.c...
+compiling remote_control.c...
 compiling freertos.c...
 linking...
-Program Size: Code=97884 RO-data=13460 RW-data=836 ZI-data=54948  
+Program Size: Code=102468 RO-data=13508 RW-data=1224 ZI-data=59712  
 FromELF: creating hex file...
-"standard_tpye_c\standard_tpye_c.axf" - 0 Error(s), 0 Warning(s).
+"standard_tpye_c\standard_tpye_c.axf" - 0 Error(s), 3 Warning(s).
 
 <h2>Software Packages used:</h2>
 
@@ -54,7 +67,7 @@ Package Vendor: Keil
 <h2>Collection of Component Files used:</h2>
 
    * Component: ARM::CMSIS:CORE:5.4.0
-Build Time Elapsed:  00:00:04
+Build Time Elapsed:  00:00:07
 </pre>
 </body>
 </html>
