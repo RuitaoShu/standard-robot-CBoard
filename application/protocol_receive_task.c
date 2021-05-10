@@ -47,6 +47,7 @@ void protocol_receive_task(void const * argument)
         //         /* 清空接受缓存区 */
 		// 		memset(usb_rcv_buf, 0, 128);
         //     }
+			osDelay(1);
     }
 }
 

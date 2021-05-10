@@ -208,13 +208,13 @@ void MX_FREERTOS_Init(void) {
 
 
     // yzz add here
-	osThreadDef(USBsend, protocol_send_task, osPriorityNormal, 0, 256);
+	osThreadDef(USBsend, protocol_send_task, osPriorityLow, 0, 256);
 	protocol_send_task_handle = osThreadCreate(osThread(USBsend), NULL);
 
-	osThreadDef(USBreceive, protocol_receive_task, osPriorityNormal, 0, 256);
+	osThreadDef(USBreceive, protocol_receive_task, osPriorityLow, 0, 256);
 	protocol_receive_task_handle = osThreadCreate(osThread(USBreceive), NULL);
 
-	osThreadDef(USBunpack, unpack_task, osPriorityNormal, 0, 256);
+	osThreadDef(USBunpack, unpack_task, osPriorityLow, 0, 256);
 	unpack_task_handle = osThreadCreate(osThread(USBunpack), NULL);
   /* USER CODE END RTOS_THREADS */
 

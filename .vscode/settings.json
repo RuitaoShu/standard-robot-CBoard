@@ -23,5 +23,7 @@
         "cmsis_os.h": "c",
         "chassis_task.h": "c",
         "remote_control.h": "c"
-    }
+    },
+    "cortex-debug.armToolchainPath": "D:\\PROGRAMDATA\\STM32CUBE\\GNU-TOOLS-ARM-EMBEDDED\\BIN",
+    "cortex-debug.openocdPath": "D:\\PROGRAMDATA\\STM32CUBE\\OPENOCD\\OPENOCD-20201228-0.10.0\\BIN\\OPENOCD.EXE"
 }
