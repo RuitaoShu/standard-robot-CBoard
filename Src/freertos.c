@@ -25,7 +25,7 @@
 #include "cmsis_os.h"
 
 /* Private includes ----------------------------------------------------------*/
-/* USER CODE BEGIN Includes */     
+/* USER CODE BEGIN Includes */
 
 #include "calibrate_task.h"
 #include "chassis_task.h"
@@ -48,7 +48,7 @@
 
 //lyd add here
 #include "catch_task.h"
-
+#include "read_angle.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -73,6 +73,8 @@ osThreadId unpack_task_handle;
 
 //lyd add here
 osThreadId catchTaskHandle;
+osThreadId AngleTaskHandle;
+
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
@@ -181,6 +183,9 @@ void MX_FREERTOS_Init(void) {
     //lyd add here
     osThreadDef(CatchTask, catch_task, osPriorityHigh, 0, 256);
     catchTaskHandle = osThreadCreate(osThread(CatchTask), NULL);
+		//lyd zyf add here
+		osThreadDef(ANGLE, angle_usart_task, osPriorityNormal, 0, 256);
+		AngleTaskHandle = osThreadCreate(osThread(ANGLE), NULL);
 
     osThreadDef(imuTask, INS_task, osPriorityRealtime, 0, 1024);
     imuTaskHandle = osThreadCreate(osThread(imuTask), NULL);
@@ -231,7 +236,6 @@ __weak void test_task(void const * argument)
 {
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
-
   /* USER CODE BEGIN test_task */
   /* Infinite loop */
   for(;;)
