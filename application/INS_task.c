@@ -279,7 +279,7 @@ void INS_task(void const *pvParameters)
         // 手动修正四元数并获得欧拉角，失败。
 				//quat_correction(INS_quat, corrected_quat);
 				//get_angle(corrected_quat, correccted_angle + INS_YAW_ADDRESS_OFFSET, correccted_angle + INS_PITCH_ADDRESS_OFFSET, correccted_angle + INS_ROLL_ADDRESS_OFFSET);
-		    angle_correction(INS_angle, correccted_angle);
+		    //angle_correction(INS_angle, correccted_angle);
 
         //because no use ist8310 and save time, no use
         if(mag_update_flag &= 1 << IMU_DR_SHFITS)

@@ -25,7 +25,7 @@
 #include "remote_control.h"
 #include "user_lib.h"
 #include "chassis_task.h"
-
+#include "read_angle.h"
 
 
 //the channel num of controlling horizontal speed
@@ -104,6 +104,16 @@
 #define M3505_MOTOR_SPEED_PID_MAX_OUT MAX_MOTOR_CAN_CURRENT
 #define M3505_MOTOR_SPEED_PID_MAX_IOUT 2000.0f
 
+#define ANGLE_TO_MOTOR_SPEED_PID_KP 10.0f
+#define ANGLE_TO_MOTOR_SPEED_PID_KI 10.0f
+#define ANGLE_TO_MOTOR_SPEED_PID_KD 5.0f
+#define ANGLE_TO_MOTOR_PID_MAX_OUT 50.0f
+#define ANGLE_TO_MOTOR_PID_MAX_IOUT 20.0f
+
+//持球时，期望的角度传感器的值
+#define SET_LEFT_AIM_ANGLE 540.0f
+#define SET_RIGHT_AIM_ANGLE 900.0f
+
 
 extern chassis_move_t chassis_move;
 
@@ -114,6 +124,7 @@ typedef enum
   CATCH_VECTOR_FOLLOW_CHASSIS,            //持球会跟随底盘状态
   CATCH_VECTOR_FOLLOW_ANGLE,              //持球会跟随角度传感器状态
   CATCH_VECTOR_FOLLOW_CHASSIS_AND_ANGLE,  //持球会跟随底盘和角度传感器的状态
+  CATCH_VECTOR_FOLLOW_INVOLUTION
 } catch_mode_e;
 
 typedef struct
@@ -129,15 +140,14 @@ typedef struct
 {
    const chassis_move_t * p_chassis_move;
    const RC_ctrl_t *catch_RC;               //持球使用的遥控器指针, the point to remote control
-  // const gimbal_motor_t *catch_left_motor;   //will use the relative angle of yaw gimbal motor to calculate the euler angle.底盘使用到yaw云台电机的相对角度来计算底盘的欧拉角.
-  // const gimbal_motor_t *catch_right_motor; //will use the relative angle of pitch gimbal motor to calculate the euler angle.底盘使用到pitch云台电机的相对角度来计算底盘的欧拉角
-  //const fp32 *catch_INS_angle;             //the point to the euler angle of gyro sensor.获取陀螺仪解算出的欧拉角指针
    catch_mode_e catch_mode;               //state machine. 持球控制状态机
    catch_mode_e last_catch_mode;          //last state machine.持球上次控制状态机
    catch_motor_t motor_catch[2];          //CATCH motor data.持球电机数据
    pid_type_def motor_speed_pid[2];             //motor speed PID.持球电机速度pid
-   //pid_type_def catch_angle_pid;              //follow angle PID.底盘跟随角度pid
+   pid_type_def angle_to_motor_pid[2];              //follow angle PID.底盘跟随角度pid
 
+   const angle_read_t * p_angle_read;
+   fp32 catch_angle[2];             //持球电机左侧和右侧的角度
    //first_order_filter_type_t catch_cmd_slow_set_vx;  //use first order filter to slow set-point.使用一阶低通滤波减缓设定值
    //first_order_filter_type_t catch_cmd_slow_set_vy;  //use first order filter to slow set-point.使用一阶低通滤波减缓设定值
 
@@ -145,29 +155,14 @@ typedef struct
    fp32 vy;                          //CATCH horizontal speed, positive means letf,unit m/s.底盘速度 左右方向 左为正  单位 m/s
    fp32 wz;                          //CATCH rotation speed, positive means counterclockwise,unit rad/s.底盘旋转角速度，逆时针为正 单位 rad/s
 
-   fp32 catch_left_angle;             //持球电机左侧的角度
-   fp32 catch_right_angle;            //持球电机右侧的角度
-
    //并不是拿到底盘各个分量的速度就要直接拿来用的
    //在某些控制模式下，比如持球静止模式，即使我拿到了一个合适的底盘速度，我也要把它当成0去用
    fp32 vx_used;
    fp32 vy_used;
    fp32 wz_used; 
 
-   fp32 vleft_set;                      //CATCH set vertical speed,positive means forward,unit m/s.底盘设定速度 前进方向 前为正，单位 m/s
-   fp32 vright_set;                      //CATCH set horizontal speed,positive means left,unit m/s.底盘设定速度 左右方向 左为正，单位 m/s
-  // fp32 wz_set;                      //CATCH set rotation speed,positive means counterclockwise,unit rad/s.底盘设定旋转角速度，逆时针为正 单位 rad/s
-  // fp32 catch_relative_angle;      //the relative angle between CATCH and gimbal.底盘与云台的相对角度，单位 rad
-  // fp32 catch_relative_angle_set;  //the set relative angle.设置相对云台控制角度
-  // fp32 catch_yaw_set;             
-
-  // fp32 vx_max_speed;  //max forward speed, unit m/s.前进方向最大速度 单位m/s
-  // fp32 vx_min_speed;  //max backward speed, unit m/s.后退方向最大速度 单位m/s
-  // fp32 vy_max_speed;  //max letf speed, unit m/s.左方向最大速度 单位m/s
-  // fp32 vy_min_speed;  //max right speed, unit m/s.右方向最大速度 单位m/s
-  // fp32 catch_yaw;   //the yaw angle calculated by gyro sensor and gimbal motor.陀螺仪和云台电机叠加的yaw角度
-  // fp32 catch_pitch; //the pitch angle calculated by gyro sensor and gimbal motor.陀螺仪和云台电机叠加的pitch角度
-  // fp32 catch_roll;  //the roll angle calculated by gyro sensor and gimbal motor.陀螺仪和云台电机叠加的roll角度
+  //  fp32 vleft_set;                      //CATCH set vertical speed,positive means forward,unit m/s.底盘设定速度 前进方向 前为正，单位 m/s
+  //  fp32 vright_set;                      //CATCH set horizontal speed,positive means left,unit m/s.底盘设定速度 左右方向 左为正，单位 m/s
 
 } catch_move_t;
 

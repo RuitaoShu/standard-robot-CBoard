@@ -98,7 +98,13 @@ void detect_task(void const *pvParameters)
 
     while (1)
     {
-        static uint8_t error_num_display = 0;
+				detect_hook(TRIGGER_MOTOR_TOE);
+				//detect_hook(BOARD_GYRO_TOE);
+			  //detect_hook(BOARD_ACCEL_TOE);
+        //detect_hook(BOARD_MAG_TOE);
+			  detect_hook(REFEREE_TOE);
+			  //detect_hook(RM_IMU_TOE);
+				static uint8_t error_num_display = 0;
         system_time = xTaskGetTickCount();
 
         error_num_display = ERROR_LIST_LENGHT;
@@ -274,9 +280,11 @@ static void detect_init(uint32_t time)
             {100, 100, 5},  //referee
             {10, 10, 7},    //rm imu
             {100, 100, 1},  //oled
+//						{10, 10, 12},   //trigger
+//						{100, 100, 5},  //referee
         };
     //这里本来应该是ERROR_LIST_LENGHT，DETECT_WITHOUT_GIMBAL_MOTOR是为了让它安静一会
-    for (uint8_t i = 0; i < DETECT_WITHOUT_GIMBAL_MOTOR; i++)
+    for (uint8_t i = 0; i < ERROR_LIST_LENGHT; i++)
     {
         error_list[i].set_offline_time = set_item[i][0];
         error_list[i].set_online_time = set_item[i][1];

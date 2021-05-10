@@ -25,7 +25,7 @@
 #include "cmsis_os.h"
 
 /* Private includes ----------------------------------------------------------*/
-/* USER CODE BEGIN Includes */     
+/* USER CODE BEGIN Includes */
 
 #include "calibrate_task.h"
 #include "chassis_task.h"
@@ -48,7 +48,7 @@
 
 //lyd add here
 #include "catch_task.h"
-
+#include "read_angle.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -73,6 +73,8 @@ osThreadId unpack_task_handle;
 
 //lyd add here
 osThreadId catchTaskHandle;
+osThreadId AngleTaskHandle;
+
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
@@ -181,6 +183,9 @@ void MX_FREERTOS_Init(void) {
     //lyd add here
     osThreadDef(CatchTask, catch_task, osPriorityHigh, 0, 256);
     catchTaskHandle = osThreadCreate(osThread(CatchTask), NULL);
+		//lyd zyf add here
+		osThreadDef(ANGLE, angle_usart_task, osPriorityNormal, 0, 256);
+		AngleTaskHandle = osThreadCreate(osThread(ANGLE), NULL);
 
     osThreadDef(imuTask, INS_task, osPriorityRealtime, 0, 1024);
     imuTaskHandle = osThreadCreate(osThread(imuTask), NULL);
@@ -189,7 +194,7 @@ void MX_FREERTOS_Init(void) {
     led_RGB_flow_handle = osThreadCreate(osThread(led), NULL);
 
 
-    osThreadDef(OLED, oled_task, osPriorityLow, 0, 256);
+    osThreadDef(OLED, oled_task, osPriorityNormal, 0, 256);
     oled_handle = osThreadCreate(osThread(OLED), NULL);
 
 
@@ -208,13 +213,13 @@ void MX_FREERTOS_Init(void) {
 
 
     // yzz add here
-	osThreadDef(USBsend, protocol_send_task, osPriorityNormal, 0, 256);
+	osThreadDef(USBsend, protocol_send_task, osPriorityLow, 0, 256);
 	protocol_send_task_handle = osThreadCreate(osThread(USBsend), NULL);
 
-	osThreadDef(USBreceive, protocol_receive_task, osPriorityNormal, 0, 256);
+	osThreadDef(USBreceive, protocol_receive_task, osPriorityLow, 0, 256);
 	protocol_receive_task_handle = osThreadCreate(osThread(USBreceive), NULL);
 
-	osThreadDef(USBunpack, unpack_task, osPriorityNormal, 0, 256);
+	osThreadDef(USBunpack, unpack_task, osPriorityLow, 0, 256);
 	unpack_task_handle = osThreadCreate(osThread(USBunpack), NULL);
   /* USER CODE END RTOS_THREADS */
 
@@ -231,7 +236,6 @@ __weak void test_task(void const * argument)
 {
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
-
   /* USER CODE BEGIN test_task */
   /* Infinite loop */
   for(;;)

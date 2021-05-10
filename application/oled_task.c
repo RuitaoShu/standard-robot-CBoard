@@ -123,8 +123,6 @@ void oled_task(void const * argument)
             }
         }
 
-
-
         last_oled_error = now_oled_errror;
         osDelay(OLED_CONTROL_TIME);
     }

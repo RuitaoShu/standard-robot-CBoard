@@ -85,11 +85,11 @@
 
 typedef enum
 {
-  CATCH_NO_MOVE,                      //catch will be stop,持球保持不动
-  CATCH_FOLLOW_CHASSIS,                 //持球跟随底盘模式
-  CATCH_FOLLOW_ANGLE,                   //持球跟随角度传感器角度环
-  CATCH_FOLLOW_CHASSIS_AND_ANGLE        //持球同时又底盘和角度传感器角度环决定
-                                        // 遥控器的值乘以比例成电流值 直接发送到can总线上
+  CATCH_NO_MOVE,                         //持球保持不动，可更据遥控器手动设置瞬时内卷风量
+  CATCH_FOLLOW_CHASSIS,                  //持球跟随底盘模式
+  CATCH_FOLLOW_ANGLE,                    //持球跟随角度传感器角度环
+  CATCH_FOLLOW_CHASSIS_AND_ANGLE,        //持球同时又底盘和角度传感器角度环决定
+  CATCH_FOLLOW_INVOLUTION                //内卷模式，根据遥控器手动设置施加持续内卷分量
 } catch_behaviour_e;
 
 

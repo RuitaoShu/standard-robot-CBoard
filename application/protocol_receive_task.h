@@ -21,6 +21,8 @@
 
 extern int8_t CDC_Receive_FS(uint8_t* pbuf, uint32_t *Len);
 extern protocol_unpack protocol_unpack_obj;
+extern message_n command_message[1];
+extern message_s car_real_message[1];
 extern void protocol_receive_task(void const * argument);
 
 

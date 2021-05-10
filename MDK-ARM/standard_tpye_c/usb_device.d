@@ -17,9 +17,9 @@ standard_tpye_c\usb_device.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32
 standard_tpye_c\usb_device.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
 standard_tpye_c\usb_device.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
 standard_tpye_c\usb_device.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc_ex.h
-standard_tpye_c\usb_device.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_exti.h
 standard_tpye_c\usb_device.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h
 standard_tpye_c\usb_device.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio_ex.h
+standard_tpye_c\usb_device.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_exti.h
 standard_tpye_c\usb_device.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h
 standard_tpye_c\usb_device.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma_ex.h
 standard_tpye_c\usb_device.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_cortex.h
@@ -57,3 +57,4 @@ standard_tpye_c\usb_device.o: ../Middlewares/ST/STM32_USB_Device_Library/Core/In
 standard_tpye_c\usb_device.o: ../Inc/usbd_desc.h
 standard_tpye_c\usb_device.o: ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc/usbd_cdc.h
 standard_tpye_c\usb_device.o: ../Inc/usbd_cdc_if.h
+standard_tpye_c\usb_device.o: ..\components\support\fifo.h
