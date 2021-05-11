@@ -199,7 +199,7 @@ void catch_task(void const *pvParameters)
     while (1)
     {
 				//vTaskSuspendAll(); 
-				catch_init(&catch_move);
+				//catch_init(&catch_move);
         //set catch control mode
         //设置持球控制模式
         catch_set_mode(&catch_move);
@@ -607,7 +607,7 @@ static void angle_vector_to_catch_wheel_speed(fp32 left_and_right_ahgle[2], fp32
     //遥控器直接过来的数据范围为[-660,660]，这个速度对持球来说太大
     fp32 involution_param =0.01*involution;
     catch_wheel_speed[0] = out[0] + involution_param;
-    catch_wheel_speed[1] = -out[1] - involution_param;  
+    catch_wheel_speed[1] = out[1] - involution_param;  
 }
 /**
  * @brief                     更据遥控器手动施加持续性内卷风量
