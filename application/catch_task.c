@@ -596,11 +596,11 @@ static void chassis_vector_to_catch_wheel_speed(const fp32 vx_used, const fp32 v
  * @param  involution               内卷分量
  * @param  angle_to_catch_pid       角度传感器确认的pid
  */
+fp32 out[2] = {0,0};
 static void angle_vector_to_catch_wheel_speed(fp32 left_and_right_ahgle[2], fp32 catch_wheel_speed[2], int16_t involution,
                                               pid_type_def *angle_to_catch_pid )
 {
-    static fp32 out[2] = {0,0};
-    
+  
 		out[0] = PID_calc(angle_to_catch_pid, left_and_right_ahgle[0], SET_LEFT_AIM_ANGLE);
 		out[1] = PID_calc(angle_to_catch_pid, left_and_right_ahgle[1], SET_RIGHT_AIM_ANGLE);
     
