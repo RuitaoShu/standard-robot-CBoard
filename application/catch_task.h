@@ -144,7 +144,7 @@ typedef struct
    catch_mode_e last_catch_mode;          //last state machine.持球上次控制状态机
    catch_motor_t motor_catch[2];          //CATCH motor data.持球电机数据
    pid_type_def motor_speed_pid[2];             //motor speed PID.持球电机速度pid
-   pid_type_def angle_to_motor_pid[2];              //follow angle PID.底盘跟随角度pid
+   pid_type_def angle_speed_pid[2];              //follow angle PID.底盘跟随角度pid
 
    const angle_read_t * p_angle_read;
    fp32 catch_angle[2];             //持球电机左侧和右侧的角度

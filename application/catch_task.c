@@ -143,13 +143,17 @@ static void chassis_vector_to_catch_wheel_speed(const fp32 vx_used, const fp32 v
 
 /**
  * @brief                           通过角度传感器的值决定持球电机的转速
- * @param  left_and_right_ahgle     左右侧持球电机角度传感器的角度值[0:1]代表左右
+ * @param  catch_angle     左右侧持球电机角度传感器的角度值[0:1]代表左右
  * @param  catch_wheel_speed        持球电机的的期望速度，[0:1]代表左右电机
  * @param  involution               内卷分量
- * @param  angle_to_catch_pid       角度传感器确认的pid
+ * @param  angle_speed_pid       角度传感器确认的pid
  */
-static void angle_vector_to_catch_wheel_speed(fp32 left_and_right_ahgle[2], fp32 catch_wheel_speed[2], int16_t involution,
-                                              pid_type_def *angle_to_catch_pid );
+static void angle_vector_to_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wheel_speed[2], int16_t involution,
+                                              pid_type_def *angle_speed_pid );
+
+static void multi_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wheel_speed[2], 
+                                    pid_type_def *angle_speed_pid,
+                                    fp32 vx, fp32 vy, fp32 vz, int16_t involution);                                      
 /**
  * @brief                     更据遥控器手动施加持续性内卷风量
  * @param  catch_wheel_speed  持球电机的的期望速度，[0:1]代表左右电机
@@ -289,7 +293,7 @@ static void catch_init(catch_move_t *catch_move_init)
     //持球速度环pid值
     const static fp32 motor_speed_pid[3] = {M3505_MOTOR_SPEED_PID_KP, M3505_MOTOR_SPEED_PID_KI, M3505_MOTOR_SPEED_PID_KD};
     //持球角度环pid值,由角度传感器的值确定电机的速度
-    const static fp32 angle_to_motor_speed_pid[3] = {ANGLE_TO_MOTOR_SPEED_PID_KP, ANGLE_TO_MOTOR_SPEED_PID_KI, ANGLE_TO_MOTOR_SPEED_PID_KD};
+    const static fp32 angle_speed_pid[3] = {ANGLE_TO_MOTOR_SPEED_PID_KP, ANGLE_TO_MOTOR_SPEED_PID_KI, ANGLE_TO_MOTOR_SPEED_PID_KD};
 
     //catch angle PID
     //持球角度pid值
@@ -307,7 +311,7 @@ static void catch_init(catch_move_t *catch_move_init)
    {
        catch_move_init->motor_catch[i].catch_motor_measure = get_left_right_motor_measure_point(i);
        PID_init(&catch_move_init->motor_speed_pid[i], PID_POSITION, motor_speed_pid, M3505_MOTOR_SPEED_PID_MAX_OUT, M3505_MOTOR_SPEED_PID_MAX_IOUT);
-       PID_init(&catch_move_init->angle_to_motor_pid[i], PID_POSITION, angle_to_motor_speed_pid, ANGLE_TO_MOTOR_PID_MAX_OUT, ANGLE_TO_MOTOR_PID_MAX_IOUT);
+       PID_init(&catch_move_init->angle_speed_pid[i], PID_POSITION, angle_speed_pid, ANGLE_TO_MOTOR_PID_MAX_OUT, ANGLE_TO_MOTOR_PID_MAX_IOUT);
    } 
 }
 
@@ -470,12 +474,15 @@ static void catch_control_loop(catch_move_t *catch_move_control_loop)
   {
     angle_vector_to_catch_wheel_speed(catch_move_control_loop->catch_angle, 
                                       catch_wheel_speed, catch_move_control_loop->catch_RC->rc.ch[CATCH_INVOLUTION_CHANNEL],
-                                      catch_move_control_loop->angle_to_motor_pid);
+                                      catch_move_control_loop->angle_speed_pid);
   }
   //跟随底盘和角度传感器的状态解算出持球的速度
   else if(catch_move_control_loop->catch_mode == CATCH_VECTOR_FOLLOW_CHASSIS_AND_ANGLE)
   {
-
+    multi_catch_wheel_speed(catch_move_control_loop->catch_angle, catch_wheel_speed, 
+                                    catch_move_control_loop->angle_speed_pid,
+                                    catch_move_control_loop->vx_used, catch_move_control_loop->vy_used, catch_move_control_loop->wz_used, 
+                                    catch_move_control_loop->catch_RC->rc.ch[CATCH_INVOLUTION_CHANNEL]);
   }
   //更据遥控器手动施加持续性内卷分量
   else if(catch_move_control_loop->catch_mode == CATCH_VECTOR_FOLLOW_INVOLUTION)
@@ -591,24 +598,61 @@ static void chassis_vector_to_catch_wheel_speed(const fp32 vx_used, const fp32 v
 
 /**
  * @brief                           通过角度传感器的值决定持球电机的转速
- * @param  left_and_right_ahgle     左右侧持球电机角度传感器的角度值[0:1]代表左右
+ * @param  catch_angle     左右侧持球电机角度传感器的角度值[0:1]代表左右
  * @param  catch_wheel_speed        持球电机的的期望速度，[0:1]代表左右电机
  * @param  involution               内卷分量
- * @param  angle_to_catch_pid       角度传感器确认的pid
+ * @param  angle_speed_pid       角度传感器确认的pid
  */
 fp32 out[2] = {0,0};
-static void angle_vector_to_catch_wheel_speed(fp32 left_and_right_ahgle[2], fp32 catch_wheel_speed[2], int16_t involution,
-                                              pid_type_def *angle_to_catch_pid )
+static void angle_vector_to_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wheel_speed[2], int16_t involution,
+                                              pid_type_def *angle_speed_pid )
 {
   
-		out[0] = PID_calc(angle_to_catch_pid, left_and_right_ahgle[0], SET_LEFT_AIM_ANGLE);
-		out[1] = PID_calc(angle_to_catch_pid, left_and_right_ahgle[1], SET_RIGHT_AIM_ANGLE);
+		out[0] = PID_calc(angle_speed_pid, catch_angle[0], SET_LEFT_AIM_ANGLE);
+		out[1] = PID_calc(angle_speed_pid, catch_angle[1], SET_RIGHT_AIM_ANGLE);
     
     //遥控器直接过来的数据范围为[-660,660]，这个速度对持球来说太大
     fp32 involution_param =0.01*involution;
     catch_wheel_speed[0] = out[0] - involution_param;
     catch_wheel_speed[1] = out[1] + involution_param;  
 }
+
+
+fp32 angle_catch_out[2] = {0,0};
+fp32 chassis_catch_out[2] = {0,0};
+/**
+ * @brief 
+ * @param  catch_angle      My Param doc
+ * @param  catch_wheel_speedMy Param doc
+ * @param  angle_speed_pid  My Param doc
+ * @param  vx               My Param doc
+ * @param  vy               My Param doc
+ * @param  vz               My Param doc
+ * @param  involution       My Param doc
+ */
+static void multi_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wheel_speed[2], 
+                                    pid_type_def *angle_speed_pid,
+                                    fp32 vx, fp32 vy, fp32 vz, int16_t involution)
+{
+    fp32 vx_param=0.4;
+    fp32 vy_param=0.4;
+    fp32 wz_param=0.4;
+		angle_catch_out[0] = PID_calc(angle_speed_pid, catch_angle[0], SET_LEFT_AIM_ANGLE);
+		angle_catch_out[1] = PID_calc(angle_speed_pid, catch_angle[1], SET_RIGHT_AIM_ANGLE);
+    
+    chassis_catch_out[0] = vx*vx_param;
+    chassis_catch_out[1] = vx*vx_param;
+
+    out[0] = angle_catch_out[0]-chassis_catch_out[0];
+    out[1] = angle_catch_out[1]+chassis_catch_out[1];
+
+    //遥控器直接过来的数据范围为[-660,660]，这个速度对持球来说太大
+    fp32 involution_param =0.01*involution;
+    catch_wheel_speed[0] = out[0] - involution_param;
+    catch_wheel_speed[1] = out[1] + involution_param;  
+}
+
+
 /**
  * @brief                     更据遥控器手动施加持续性内卷风量
  * @param  catch_wheel_speed  持球电机的的期望速度，[0:1]代表左右电机
