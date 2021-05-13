@@ -25,7 +25,7 @@
 #include "remote_control.h"
 #include "user_lib.h"
 #include "chassis_task.h"
-
+#include "read_angle.h"
 
 
 //the channel num of controlling horizontal speed
@@ -104,14 +104,16 @@
 #define M3505_MOTOR_SPEED_PID_MAX_OUT MAX_MOTOR_CAN_CURRENT
 #define M3505_MOTOR_SPEED_PID_MAX_IOUT 2000.0f
 
-#define ANGLE_TO_MOTOR_SPEED_PID_KP 10.0f
-#define ANGLE_TO_MOTOR_SPEED_PID_KI 10.0f
-#define ANGLE_TO_MOTOR_SPEED_PID_KD 5.0f
-#define ANGLE_TO_MOTOR_PID_MAX_OUT 50.0f
-#define ANGLE_TO_MOTOR_PID_MAX_IOUT 20.0f
+#define ANGLE_TO_MOTOR_SPEED_PID_KP 0.2f
+#define ANGLE_TO_MOTOR_SPEED_PID_KI 0.0f
+#define ANGLE_TO_MOTOR_SPEED_PID_KD 0.0f
+#define ANGLE_TO_MOTOR_PID_MAX_OUT 0.8f
+#define ANGLE_TO_MOTOR_PID_MAX_IOUT 0.2f
 
 //持球时，期望的角度传感器的值
-#define SET_AIM_ANGLE 0.05f
+#define SET_LEFT_AIM_ANGLE 350.0f
+#define SET_RIGHT_AIM_ANGLE 830.0f
+
 
 extern chassis_move_t chassis_move;
 
@@ -144,8 +146,8 @@ typedef struct
    pid_type_def motor_speed_pid[2];             //motor speed PID.持球电机速度pid
    pid_type_def angle_to_motor_pid[2];              //follow angle PID.底盘跟随角度pid
 
-
-   fp32 catch_left_and_right_angle[2];             //持球电机左侧和右侧的角度
+   const angle_read_t * p_angle_read;
+   fp32 catch_angle[2];             //持球电机左侧和右侧的角度
    //first_order_filter_type_t catch_cmd_slow_set_vx;  //use first order filter to slow set-point.使用一阶低通滤波减缓设定值
    //first_order_filter_type_t catch_cmd_slow_set_vy;  //use first order filter to slow set-point.使用一阶低通滤波减缓设定值
 
@@ -159,8 +161,8 @@ typedef struct
    fp32 vy_used;
    fp32 wz_used; 
 
-   fp32 vleft_set;                      //CATCH set vertical speed,positive means forward,unit m/s.底盘设定速度 前进方向 前为正，单位 m/s
-   fp32 vright_set;                      //CATCH set horizontal speed,positive means left,unit m/s.底盘设定速度 左右方向 左为正，单位 m/s
+  //  fp32 vleft_set;                      //CATCH set vertical speed,positive means forward,unit m/s.底盘设定速度 前进方向 前为正，单位 m/s
+  //  fp32 vright_set;                      //CATCH set horizontal speed,positive means left,unit m/s.底盘设定速度 左右方向 左为正，单位 m/s
 
 } catch_move_t;
 
