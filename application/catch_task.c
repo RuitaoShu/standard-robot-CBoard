@@ -618,8 +618,7 @@ static void angle_vector_to_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wh
 }
 
 
-fp32 angle_catch_out[2] = {0,0};
-fp32 chassis_catch_out[2] = {0,0};
+
 /**
  * @brief 
  * @param  catch_angle      My Param doc
@@ -632,18 +631,59 @@ fp32 chassis_catch_out[2] = {0,0};
  */
 static void multi_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wheel_speed[2], 
                                     pid_type_def *angle_speed_pid,
-                                    fp32 vx, fp32 vy, fp32 vz, int16_t involution)
+                                    fp32 vx, fp32 vy, fp32 wz, int16_t involution)
 {
-    fp32 vx_param=0.4;
-    fp32 vy_param=0.4;
-    fp32 wz_param=0.4;
+		fp32 angle_catch_out[2] = {0,0};
+		fp32 chassis_catch_out[2] = {0,0};
+		
 		angle_catch_out[0] = PID_calc(angle_speed_pid, catch_angle[0], SET_LEFT_AIM_ANGLE);
 		angle_catch_out[1] = PID_calc(angle_speed_pid, catch_angle[1], SET_RIGHT_AIM_ANGLE);
     
-    chassis_catch_out[0] = vx*vx_param;
-    chassis_catch_out[1] = vx*vx_param;
+		static fp32 left_vx_param = 1.1;
+		static fp32 left_vy_param = 0.8;
+		static fp32 left_wz_param = 0.6;
+    static fp32 right_vx_param = 1.1;
+		static fp32 right_vy_param = 0.8;
+		static fp32 right_wz_param = 0.6;
+	  static fp32 increase_param = 1.8;
+    static fp32 decrease_param = 0.5;
+    //补偿参数，补偿电机转速过慢导致的速度损失
+		static fp32 compensate_param = 1.2;
+//		if(vx > 0){
+//      left_vx_param = left_vx_param * decrease_param;
+//      right_vx_param = right_vx_param * decrease_param;
+//    }
+//    else if(vx < 0){
+//      left_vx_param = left_vx_param * increase_param;
+//      right_vx_param = right_vx_param * increase_param;
+//    }
 
-    out[0] = angle_catch_out[0]-chassis_catch_out[0];
+//    //y轴速度分量判断
+//    if(vy > 0){
+//      left_vy_param = left_vy_param * increase_param;
+//      right_vy_param = right_vy_param * decrease_param;
+//    }
+//    else if(vy < 0){
+//      left_vy_param = left_vy_param * decrease_param;
+//      right_vy_param = right_vy_param * increase_param;
+//    }
+
+//    //w轴速度分量判断
+//    if(wz > 0){
+//      left_wz_param = left_wz_param * increase_param;
+//      right_wz_param = -right_wz_param * decrease_param *compensate_param;
+//    }
+//    else if(wz < 0){
+//      left_wz_param = - left_wz_param * decrease_param * compensate_param;
+//      right_wz_param = right_wz_param * increase_param;
+//    }
+    //chassis_catch_out[0] = vx*left_vx_param - vy*left_vy_param + wz*left_wz_param;
+    //chassis_catch_out[1] = -vx*right_vx_param + vy*right_vy_param - wz*right_wz_param;
+   
+		chassis_catch_out[0] = left_vx_param*vx - left_vy_param*vy - left_wz_param*wz;
+    chassis_catch_out[1] = -right_vx_param*vx - right_vy_param*vy - right_wz_param*wz;  
+
+    out[0] = angle_catch_out[0]+chassis_catch_out[0];
     out[1] = angle_catch_out[1]+chassis_catch_out[1];
 
     //遥控器直接过来的数据范围为[-660,660]，这个速度对持球来说太大
