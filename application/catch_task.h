@@ -110,10 +110,10 @@
 #define ANGLE_TO_MOTOR_PID_MAX_OUT 1.9f
 #define ANGLE_TO_MOTOR_PID_MAX_IOUT 0.2f
 
-//持球时，期望的角度传感器的值
-#define SET_LEFT_AIM_ANGLE 350.0f
-#define SET_RIGHT_AIM_ANGLE 830.0f
-
+//持球时，期望的角度传感器的值411-350 942-1005//420
+#define SET_LEFT_AIM_ANGLE 735.0f
+#define SET_RIGHT_AIM_ANGLE 140.0f
+#define CATCH_OFFSET	30.0f
 
 extern chassis_move_t chassis_move;
 
@@ -161,6 +161,7 @@ typedef struct
    fp32 vy_used;
    fp32 wz_used; 
 
+   bool_t is_catched;
   //  fp32 vleft_set;                      //CATCH set vertical speed,positive means forward,unit m/s.底盘设定速度 前进方向 前为正，单位 m/s
   //  fp32 vright_set;                      //CATCH set horizontal speed,positive means left,unit m/s.底盘设定速度 左右方向 左为正，单位 m/s
 
