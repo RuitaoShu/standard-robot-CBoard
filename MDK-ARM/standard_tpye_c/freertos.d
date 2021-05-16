@@ -1,7 +1,7 @@
 standard_tpye_c\freertos.o: ../Src/freertos.c
 standard_tpye_c\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-standard_tpye_c\freertos.o: B:\Download\ARM\ARMCC\Bin\..\include\stddef.h
-standard_tpye_c\freertos.o: B:\Download\ARM\ARMCC\Bin\..\include\stdint.h
+standard_tpye_c\freertos.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
+standard_tpye_c\freertos.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 standard_tpye_c\freertos.o: ../Inc/FreeRTOSConfig.h
 standard_tpye_c\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
 standard_tpye_c\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
@@ -76,11 +76,11 @@ standard_tpye_c\freertos.o: ..\application\usb_task.h
 standard_tpye_c\freertos.o: ..\application\voltage_task.h
 standard_tpye_c\freertos.o: ..\application\servo_task.h
 standard_tpye_c\freertos.o: ..\application\protocol_send_task.h
-standard_tpye_c\freertos.o: B:\Download\ARM\ARMCC\Bin\..\include\string.h
+standard_tpye_c\freertos.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 standard_tpye_c\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 standard_tpye_c\freertos.o: ..\components\support\fifo.h
-standard_tpye_c\freertos.o: B:\Download\ARM\ARMCC\Bin\..\include\stdio.h
-standard_tpye_c\freertos.o: B:\Download\ARM\ARMCC\Bin\..\include\stdlib.h
+standard_tpye_c\freertos.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
+standard_tpye_c\freertos.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 standard_tpye_c\freertos.o: ..\application\protocol\protocol.h
 standard_tpye_c\freertos.o: ..\application\protocol_receive_task.h
 standard_tpye_c\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
@@ -95,7 +95,7 @@ standard_tpye_c\freertos.o: ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/
 standard_tpye_c\freertos.o: ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_ctlreq.h
 standard_tpye_c\freertos.o: ..\application\unpack_task.h
 standard_tpye_c\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
-standard_tpye_c\freertos.o: B:\Download\ARM\ARMCC\Bin\..\include\stdarg.h
+standard_tpye_c\freertos.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
 standard_tpye_c\freertos.o: ..\application\protocol_receive_task.h
 standard_tpye_c\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 standard_tpye_c\freertos.o: ..\application\unpack_task.h

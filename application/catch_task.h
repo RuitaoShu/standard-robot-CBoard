@@ -111,8 +111,8 @@
 #define ANGLE_TO_MOTOR_PID_MAX_IOUT 0.2f
 
 //持球时，期望的角度传感器的值411-350 942-1005//420
-#define SET_LEFT_AIM_ANGLE 735.0f
-#define SET_RIGHT_AIM_ANGLE 140.0f
+#define SET_LEFT_AIM_ANGLE 750.0f
+#define SET_RIGHT_AIM_ANGLE 125.0f
 #define CATCH_OFFSET	30.0f
 
 extern chassis_move_t chassis_move;
@@ -135,6 +135,27 @@ typedef struct
   fp32 speed_set;
   int16_t give_current;
 } catch_motor_t;
+
+typedef struct
+{
+	fp32 left_vx_param;
+	fp32 left_vy_param;
+	fp32 left_wz_param;
+	fp32 right_vx_param;
+	fp32 right_vy_param;
+	fp32 right_wz_param;
+
+	fp32 dynamic_param;
+
+	fp32 vx_decrease;
+	fp32 vx_increase;
+
+	fp32 vy_decrease;
+	fp32 vy_increase;
+
+	fp32 wz_decrease;
+	fp32 wz_increase;
+}dynamic_catch_param_t;
 
 typedef struct
 {
@@ -162,10 +183,11 @@ typedef struct
    fp32 wz_used; 
 
    bool_t is_catched;
-  //  fp32 vleft_set;                      //CATCH set vertical speed,positive means forward,unit m/s.底盘设定速度 前进方向 前为正，单位 m/s
-  //  fp32 vright_set;                      //CATCH set horizontal speed,positive means left,unit m/s.底盘设定速度 左右方向 左为正，单位 m/s
+	 
+	 dynamic_catch_param_t dynamic_catch_param;
 
 } catch_move_t;
+
 
 /**
   * @brief          CATCH task, osDelay CATCH_CONTROL_TIME_MS (2ms) 

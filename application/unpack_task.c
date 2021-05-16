@@ -116,7 +116,7 @@ uint8_t handshake_check(void)
     static uint8_t byte = 0;
 
     /* ½â°ü²½Öè */
-    static int step = 0;
+    int step = 0;
 
     while(fifo_s_used(&protocol_receive_fifo))
     {

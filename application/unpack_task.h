@@ -69,7 +69,7 @@ typedef struct
   int32_t wheel_speed_msg[2];
 
   /* ³ÖÇò»÷ÇòĞÅÏ¢ */
-  uint8_t ball_msg[2];
+  uint16_t ball_msg[2];
 }message_s;
 
 

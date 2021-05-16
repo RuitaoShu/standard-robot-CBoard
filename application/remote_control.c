@@ -283,7 +283,7 @@ void remote_data_dispatch(int ever_reset)
         {
             char switch_right = get_switch_right_value(sbus_rx_buf[ever_reset]);//遥控器右拨杆的值
             //拨杆在最下面，上位机全权控制
-            if(switch_right==3)
+            if(switch_right==2)
             {
                 /**
                  * @brief
@@ -311,7 +311,7 @@ void remote_data_dispatch(int ever_reset)
  */
 char get_switch_right_value(volatile const uint8_t *sbus_buf)
 {
-    return ((sbus_buf[5] >> 4) & 0x000C) >> 2;//遥控器右拨杆的值
+    return ((sbus_buf[5] >> 4) & 0x0003);//遥控器右拨杆的值
 }
 
 //取正函数
@@ -344,13 +344,13 @@ static int16_t RC_abs(int16_t value)
 static void usb_to_rc(protocol_unpack* p_obj,message_n* command_message, RC_ctrl_t *rc_ctrl)
 {
 
-    rc_ctrl->rc.ch[0] = command_message->car_command[1];     //y轴速度
-    rc_ctrl->rc.ch[1] = command_message->car_command[0];     //x轴速度
+    rc_ctrl->rc.ch[0] = command_message->car_command[0];     //y轴速度
+    rc_ctrl->rc.ch[1] = command_message->car_command[1];     //x轴速度
     rc_ctrl->rc.ch[2] = command_message->car_command[2];     //w轴速度
     rc_ctrl->rc.ch[3] = command_message->shoot_command[0];   //击球杆高度
-    rc_ctrl->rc.ch[4] = command_message->shoot_command[1]; 	 //
-    rc_ctrl->rc.s[0] = command_message->status_command[0];   //!< Switch left
-    rc_ctrl->rc.s[1] = command_message->status_command[0];   //!< Switch right
+    rc_ctrl->rc.ch[4] = command_message->shoot_command[1]; 	 //电容充放电
+    rc_ctrl->rc.s[0] = command_message->status_command[0];   //!< Switch right	2:无力3：底盘1：工程
+    rc_ctrl->rc.s[1] = command_message->status_command[0];   //!< Switch left		2:无力3：持球1：射击
 }
 
 /**
