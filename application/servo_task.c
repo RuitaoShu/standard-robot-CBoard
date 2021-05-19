@@ -26,7 +26,7 @@
 //击球角度舵机通道的值
 #define SHOOT_ANGLE_SERVO_CHANNEL 0
 
-#define CAR_TWO
+
 #ifdef CAR_ONE
 #define SERVO_MIN_PWM   650
 #define SERVO_MAX_PWM   1100

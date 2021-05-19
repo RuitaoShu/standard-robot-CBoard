@@ -16,14 +16,14 @@
 #include "remote_control.h"
 #include "unpack_task.h"
 
-DIANCI dianci;
+//DIANCI dianci;
 
 
 const RC_ctrl_t *electronic_rc;
-uint8_t stop_dat[]= {0x01,0x02,0x03,0x04,0x05};
-uint8_t charge_dat[]= {0x74,0xd0,0x02,0x03,0xb8};
-uint8_t shoot_dat[]= {0x74,0x01,0x02,0xe0,0xb8};
-uint8_t discharge_dat[]= {0x74,0x01,0xb0,0x03,0xb8};
+//uint8_t stop_dat[]= {0x01,0x02,0x03,0x04,0x05};
+//uint8_t charge_dat[]= {0x74,0xd0,0x02,0x03,0xb8};
+//uint8_t shoot_dat[]= {0x74,0x01,0x02,0xe0,0xb8};
+//uint8_t discharge_dat[]= {0x74,0x01,0xb0,0x03,0xb8};
 
 
 electronic_t electronic;
@@ -32,35 +32,35 @@ electronic_t electronic;
 //     HAL_UART_Receive_DMA(&huart6,dianci.buf,7);// 启动DMA接收
 // }
 
-void stop_dianci(void)
-{
-    HAL_UART_Transmit_DMA(&huart6,stop_dat,5);// 启动DMA接收
-}
+//void stop_dianci(void)
+//{
+//    HAL_UART_Transmit_DMA(&huart6,stop_dat,5);// 启动DMA接收
+//}
 
-void charge_dianci(void)
-{
-    while(dianci.now_voltage<dianci.expect_voltage) //期望电压由上位机控制
-    {
-        HAL_UART_Transmit_DMA(&huart6,charge_dat,5);// 启动DMA接收
-    }
-    stop_dianci();
-}
+//void charge_dianci(void)
+//{
+//    while(dianci.now_voltage<dianci.expect_voltage) //期望电压由上位机控制
+//    {
+//        HAL_UART_Transmit_DMA(&huart6,charge_dat,5);// 启动DMA接收
+//    }
+//    stop_dianci();
+//}
 
-void shoot_dianci(void)
-{
-    HAL_UART_Transmit_DMA(&huart6,shoot_dat,5);// 启动DMA接收
-    osDelay(1000);//延时1000ms后停止
-    stop_dianci();
-}
+//void shoot_dianci(void)
+//{
+//    HAL_UART_Transmit_DMA(&huart6,shoot_dat,5);// 启动DMA接收
+//    osDelay(1000);//延时1000ms后停止
+//    stop_dianci();
+//}
 
-void discharge_dianci(void)
-{
-    while(dianci.now_voltage<dianci.expect_voltage) //期望电压由上位机控制
-    {
-        HAL_UART_Transmit_DMA(&huart6,discharge_dat,5);// 启动DMA接收
-    }
-    stop_dianci();
-}
+//void discharge_dianci(void)
+//{
+//    while(dianci.now_voltage<dianci.expect_voltage) //期望电压由上位机控制
+//    {
+//        HAL_UART_Transmit_DMA(&huart6,discharge_dat,5);// 启动DMA接收
+//    }
+//    stop_dianci();
+//}
 /**
  * @brief                   初始化电磁弹射
  * @param  electronic       My Param doc
@@ -73,18 +73,16 @@ void electronic_init(electronic_t* electronic);
  */
 void read_exepert_voltage(electronic_t* electronic);
 
-
-/**
- * @brief 读取电磁弹射板子的状态
- */
-void read_actual_electronic_state(void);
-
 /**
  * @brief                   设置期望电压值
  * @param  electronic       My Param doc
  */
 void set_exepert_voltage(electronic_t* electronic);
 
+/**
+ * @brief 读取电磁弹射板子的状态
+ */
+void read_actual_electronic_state(void);
 
 /**
  * @brief                   设置电磁弹射板子的状态

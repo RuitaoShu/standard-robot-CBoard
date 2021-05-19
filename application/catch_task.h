@@ -111,8 +111,15 @@
 #define ANGLE_TO_MOTOR_PID_MAX_IOUT 0.2f
 
 //持球时，期望的角度传感器的值411-350 942-1005//420
+#ifdef CAR_ONE
 #define SET_LEFT_AIM_ANGLE 750.0f
 #define SET_RIGHT_AIM_ANGLE 125.0f
+#endif
+
+#ifdef CAR_TWO
+#define SET_LEFT_AIM_ANGLE 360.0f
+#define SET_RIGHT_AIM_ANGLE 300.0f
+#endif
 #define CATCH_OFFSET	30.0f
 
 extern chassis_move_t chassis_move;

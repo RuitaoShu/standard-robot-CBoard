@@ -155,7 +155,7 @@ static void angle_vector_to_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wh
 static void multi_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wheel_speed[2],
                                     pid_type_def *angle_speed_pid,
                                     fp32 vx, fp32 vy, fp32 vz, dynamic_catch_param_t* dynamic_catch_param,
-																		int16_t involution, bool_t is_catched);
+                                    int16_t involution, bool_t is_catched);
 /**
  * @brief                     更据遥控器手动施加持续性内卷风量
  * @param  catch_wheel_speed  持球电机的的期望速度，[0:1]代表左右电机
@@ -316,7 +316,7 @@ static void catch_init(catch_move_t *catch_move_init)
         PID_init(&catch_move_init->angle_speed_pid[i], PID_POSITION, angle_speed_pid, ANGLE_TO_MOTOR_PID_MAX_OUT, ANGLE_TO_MOTOR_PID_MAX_IOUT);
     }
 
-		catch_move_init->dynamic_catch_param.dynamic_param=10;
+    catch_move_init->dynamic_catch_param.dynamic_param=10;
     catch_move_init->dynamic_catch_param.left_vx_param=2.0;
     catch_move_init->dynamic_catch_param.left_vy_param=1.0;
     catch_move_init->dynamic_catch_param.left_wz_param=0.6;
@@ -508,7 +508,7 @@ static void catch_control_loop(catch_move_t *catch_move_control_loop)
         multi_catch_wheel_speed(catch_move_control_loop->catch_angle, catch_wheel_speed,
                                 catch_move_control_loop->angle_speed_pid,
                                 catch_move_control_loop->vx_used, catch_move_control_loop->vy_used, catch_move_control_loop->wz_used,
-																&(catch_move_control_loop->dynamic_catch_param),
+                                &(catch_move_control_loop->dynamic_catch_param),
                                 catch_move_control_loop->catch_RC->rc.ch[CATCH_INVOLUTION_CHANNEL],
                                 catch_move_control_loop->is_catched);
     }
@@ -641,11 +641,8 @@ static void angle_vector_to_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wh
 
     //遥控器直接过来的数据范围为[-660,660]，这个速度对持球来说太大
     fp32 involution_param =0.01*involution;
-		catch_wheel_speed[0] = out[0];
-    catch_wheel_speed[1] = out[1];
-//如果需要通过遥控器的值手动控制持球轮的转速，请取消下列注释，但是请注意！遥控器此通道同时控制电容的期望电压！	
-//    catch_wheel_speed[0] = out[0] - involution_param;
-//    catch_wheel_speed[1] = out[1] + involution_param;
+    catch_wheel_speed[0] = out[0] - involution_param;
+    catch_wheel_speed[1] = out[1] + involution_param;
 }
 
 
@@ -685,7 +682,7 @@ fp32 wz_increase = 0.6;
 static void multi_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wheel_speed[2],
                                     pid_type_def *angle_speed_pid,
                                     fp32 vx, fp32 vy, fp32 wz, dynamic_catch_param_t* dynamic_catch_param,
-																		int16_t involution,bool_t is_catched)
+                                    int16_t involution,bool_t is_catched)
 {
 
 
@@ -748,7 +745,6 @@ static void multi_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wheel_speed[
     {
         angle_catch_out[0] = PID_calc(angle_speed_pid, catch_angle[0], SET_LEFT_AIM_ANGLE);
         angle_catch_out[1] = PID_calc(angle_speed_pid, catch_angle[1], SET_RIGHT_AIM_ANGLE);
-
         chassis_catch_out[0] = 0;
         chassis_catch_out[1] = 0;
     }
@@ -794,7 +790,9 @@ static void multi_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wheel_speed[
     out[1] = angle_catch_out[1]+chassis_catch_out[1];
 
     //遥控器直接过来的数据范围为[-660,660]，这个速度对持球来说太大
-    fp32 involution_param =0.01*involution;
+		//如果需要通过遥控器的值手动控制持球轮的转速，请修改下列注释，但是请注意！遥控器此通道同时控制电容的期望电压！
+		//fp32 involution_param =0.01*involution;
+		fp32 involution_param = 0;
     catch_wheel_speed[0] = out[0] - involution_param;
     catch_wheel_speed[1] = out[1] + involution_param;
 }
