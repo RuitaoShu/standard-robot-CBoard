@@ -1,0 +1,209 @@
+C51 COMPILER V9.00   MAIN                                                                  05/19/2021 11:43:45 PAGE 1   
+
+
+C51 COMPILER V9.00, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: D:\Tools\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listing
+                    -s\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include<stc8.h>
+   2          #include<intrins.h>
+   3          #include<stdio.h>
+   4          /*
+   5            STC8H1K08 ADC转串口，共计四路ADC，2路串口输出
+   6            产品名：影萌牌ADC转串口V1.0
+   7            作者：何影萌
+   8            晶蓝电子出品，必属精品
+   9            版权所有 侵权必究
+  10            当前已经实现四路ADC扩展，串口2正在研究中
+  11          
+  12            晶振为33.1776MHZ(已经达到STM32F1的一半了，就问你爽不爽)
+  13            波特率为115200
+  14          
+  15            最方便的Printf用法：
+  16            ES=0;
+  17            TI=1;
+  18            printf;
+  19            ES=1;
+  20          */
+  21          
+  22          
+  23          void UartInit(void);    //115200bps@ 33.1776MHz
+  24          void Delay_ms(unsigned int ms);   //@33.1776MHz
+  25          void SendData(unsigned char dat);//发送一个字符
+  26          void Send_Str(unsigned char *str);//发送一个字符串
+  27          void ADC_Init();//ADC初始化
+  28          unsigned int ADC_Change(unsigned char channel);//ADC转换
+  29          
+  30          
+  31          void main()
+  32          {
+  33   1          unsigned int ADC_num[4];
+  34   1          unsigned int ADC_ALL;
+  35   1          unsigned char i;
+  36   1          UartInit();   //115200bps@ 33.1776MHz
+  37   1          ADC_Init();
+  38   1          //Uart2Init();    //115200bps@33.1776MHz  串口2
+  39   1          Delay_ms(50000);    //@11.0592MHz
+  40   1          while(1)
+  41   1          {
+  42   2              /*
+  43   2              检测接收的数据是否正确，成功返回1，失败返回0
+  44   2              * 使用了USART1 4Pin的接口  波特率为115200 BPS
+  45   2              * 通信协议：包头+数据流+包尾+校验 共计12个字节
+  46   2              * 包头：一个字节 0x2d   ADC_Read.Buf[0]
+  47   2              * 数据流：两个字节ADC1 +两个字节ADC2 +两个字节ADC3 +两个字节ADC4传感 1-8
+  48   2              * 校验：整理出四个ADC值相加的值发送到C板端  ADC_Read.Buf[9]   ADC_Read.Buf[10]
+  49   2              * 包尾：一个字节 0x73   ADC_Read.Buf[11]
+  50   2              */
+  51   2              ADC_ALL=0;
+  52   2              for(i=0; i<4; i++)
+  53   2              {
+  54   3                  ADC_num[i]=ADC_Change(1+i);
+C51 COMPILER V9.00   MAIN                                                                  05/19/2021 11:43:45 PAGE 2   
+
+  55   3                  ADC_ALL+=ADC_num[i];
+  56   3                  Delay_ms(50);
+  57   3              }
+  58   2      
+  59   2              SendData(0x2d);
+  60   2              SendData(ADC_num[0]>>8);
+  61   2              SendData(ADC_num[0]%0x00ff);
+  62   2              SendData(ADC_num[1]>>8);
+  63   2              SendData(ADC_num[1]%0x00ff);
+  64   2              SendData(ADC_num[2]>>8);
+  65   2              SendData(ADC_num[2]%0x00ff);
+  66   2              SendData(ADC_num[3]>>8);
+  67   2              SendData(ADC_num[3]%0x00ff);
+  68   2              SendData(0x73);
+  69   2              Delay_ms(500);    //@11.0592MHz
+  70   2          }
+  71   1      }
+  72          
+  73          
+  74          
+  75          
+  76          void UartInit(void)   //115200bps@ 33.1776MHz
+  77          {
+  78   1          SCON = 0x50;    //8位数据,可变波特率
+  79   1          AUXR |= 0x40;   //定时器1时钟为Fosc,即1T
+  80   1          AUXR &= 0xFE;   //串口1选择定时器1为波特率发生器
+  81   1          TMOD &= 0x0F;   //设定定时器1为16位自动重装方式
+  82   1          TL1 = 0xB8;   //设定定时初值
+  83   1          TH1 = 0xFF;   //设定定时初值
+  84   1          ET1 = 0;    //禁止定时器1中断
+  85   1          TR1 = 1;    //启动定时器1
+  86   1          EA=1;
+  87   1          ES=1;
+  88   1      }
+  89          
+  90          void Delay_ms(unsigned int ms)    //@33.1776MHz
+  91          {
+  92   1          unsigned char i, j;
+  93   1          while(ms--)
+  94   1          {
+  95   2              _nop_();
+  96   2              i = 5;
+  97   2              j = 76;
+  98   2              do
+  99   2              {
+ 100   3                  while (--j);
+ 101   3              } while (--i);
+ 102   2          }
+ 103   1      }
+ 104          
+ 105          
+ 106          
+ 107          
+ 108          void SendData(unsigned char dat)
+ 109          {
+ 110   1          SBUF=dat;
+ 111   1          while(TI==0);
+ 112   1          TI=0;
+ 113   1      }
+ 114          
+ 115          void Send_Str(unsigned char *str)
+ 116          {
+C51 COMPILER V9.00   MAIN                                                                  05/19/2021 11:43:45 PAGE 3   
+
+ 117   1          while(*str)
+ 118   1          {
+ 119   2              SendData(*str++);
+ 120   2          }
+ 121   1      }
+ 122          
+ 123          
+ 124          
+ 125          void ADC_Init()
+ 126          {
+ 127   1          P3M0=0x00;
+ 128   1          P3M1=0x78;
+ 129   1          P_SW2 |= 0x80;  //将P_SW2寄存器的最高位EAXFR置1,访问XSFR
+ 130   1      //  ADCTIM=0x3f;
+ 131   1          P_SW2 &=0x7f;
+ 132   1          ADCCFG=0x02;
+ 133   1          ADC_CONTR|=0x80;
+ 134   1      }
+ 135          
+ 136          /*1:ADC11 0X0B 2:ADC12 0X0C 3:ADC13 0X0D 4:ADC14 0X0E*/
+ 137          unsigned int ADC_Change(unsigned char channel)
+ 138          {
+ 139   1          unsigned int ADC_Dat;
+ 140   1          ADC_Dat=0x00;
+ 141   1          ADC_RES   = 0;
+ 142   1          ADC_RESL  = 0;
+ 143   1          ADC_CONTR&=0xf0;//消除掉原有的标志，防止错误读取
+ 144   1          switch(channel)
+ 145   1          {
+ 146   2          case 1:
+ 147   2              ADC_CONTR|=0x4B;
+ 148   2              break;
+ 149   2          case 2:
+ 150   2              ADC_CONTR|=0x4C;
+ 151   2              break;
+ 152   2          case 3:
+ 153   2              ADC_CONTR|=0x4D;
+ 154   2              break;
+ 155   2          case 4:
+ 156   2              ADC_CONTR|=0x4E;
+ 157   2              break;
+ 158   2          }
+ 159   1          _nop_();
+ 160   1          _nop_();
+ 161   1          while(!(ADC_CONTR&0x20));
+ 162   1          ADC_CONTR&=~0x20;
+ 163   1          ADC_CONTR&=~0x40;
+ 164   1          ADC_Dat|=ADC_RES;
+ 165   1          ADC_Dat<<=2;
+ 166   1          ADC_Dat|=(ADC_RESL>>6);
+ 167   1      
+ 168   1          return ADC_Dat;
+ 169   1      }
+ 170          
+ 171          
+ 172          
+ 173          void UART() interrupt 4
+ 174          {
+ 175   1      
+ 176   1      }
+ 177          
+ 178          
+C51 COMPILER V9.00   MAIN                                                                  05/19/2021 11:43:45 PAGE 4   
+
+ 179          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    360    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----      14
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

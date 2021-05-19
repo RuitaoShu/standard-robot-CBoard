@@ -61,7 +61,8 @@
  *  鲁一丹在这里加这么了一行，为的只是让车在没有装持球（云台）电机的时候不要太吵
  */
 #define DETECT_WITHOUT_GIMBAL_MOTOR 5
-#define DETECT_WITHOUT_TRIGGER_MOTOR 7     
+#define DETECT_WITHOUT_TRIGGER_MOTOR 7 
+#define DETECT_WITHOUT_TRIGGER_AND_REFEREE      ERROR_LIST_LENGHT-2 
 //错误码以及对应设备顺序
 enum errorList
 {
@@ -79,7 +80,9 @@ enum errorList
     REFEREE_TOE,
     RM_IMU_TOE,
     OLED_TOE,
-    ERROR_LIST_LENGHT,
+//		TRIGGER_MOTOR_TOE,
+//		REFEREE_TOE,
+	  ERROR_LIST_LENGHT,
 };
 
 typedef __packed struct
