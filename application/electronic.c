@@ -62,7 +62,7 @@ void electronic_task(void const * argument)  //电磁任务
         set_exepert_voltage(&electronic);
         read_actual_electronic_state();
         set_actual_electronic_state(&electronic);
-        osDelay(20);
+        osDelay(100);
     }
 }
 
@@ -72,6 +72,7 @@ void electronic_task(void const * argument)  //电磁任务
  */
 void electronic_init(electronic_t* electronic)
 {
+		HAL_UART_Receive_DMA(&huart6,electronic->received_data,TRANSMIT_DATA_LENGTH);// 启动DMA接收
     //获取遥控器指针
     electronic_rc = get_remote_control_point();
     //初始化要发送的数据报的内容
@@ -85,6 +86,7 @@ void electronic_init(electronic_t* electronic)
  */
 void read_exepert_voltage(electronic_t* electronic)
 {
+		HAL_UART_Receive_DMA(&huart6,electronic->received_data,TRANSMIT_DATA_LENGTH);
 	//读取遥控器的通道值
     electronic->rc_cap_value = electronic_rc->rc.ch[ELECTRONIC_CAP_CHANNEL];
     electronic->rc_shoot_value = electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL];
@@ -138,9 +140,18 @@ void set_actual_electronic_state(electronic_t* electronic)
     electronic->transmit_data[CAP_CHANNEL] = electronic->cap_expert_value;
     electronic->transmit_data[CAP_CHANNEL+1] = (electronic->cap_expert_value)>>8;
     //bcc校验
-    electronic->transmit_data[BCC_CHANNEL] = check_bcc(electronic->transmit_data,END_CHANNEL-1);
+    electronic->transmit_data[BCC_CHANNEL] = check_bcc(electronic->transmit_data,BCC_CHANNEL);
 		//串口发送
-		HAL_UART_Transmit_IT(&huart6,electronic->transmit_data,sizeof(electronic->transmit_data));
+		HAL_UART_Transmit(&huart6,electronic->transmit_data,sizeof(electronic->transmit_data),0xffff);
     //DMA发送
     //HAL_UART_Transmit_DMA(&huart6,electronic->transmit_data,sizeof(electronic->transmit_data));
 }
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+{
+    if(huart == &huart6)
+    {
+			
+    }
+}
+//void USART6_IRQHandler(void);

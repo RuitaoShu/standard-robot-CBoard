@@ -1,6 +1,7 @@
 --cpu Cortex-M0
 "diancitanshev5.0\startup_stm32f030x6.o"
 "diancitanshev5.0\olediic.o"
+"diancitanshev5.0\electronic.o"
 "diancitanshev5.0\main.o"
 "diancitanshev5.0\gpio.o"
 "diancitanshev5.0\adc.o"
@@ -10,7 +11,6 @@
 "diancitanshev5.0\usart.o"
 "diancitanshev5.0\stm32f0xx_it.o"
 "diancitanshev5.0\stm32f0xx_hal_msp.o"
-"diancitanshev5.0\electronic.o"
 "diancitanshev5.0\stm32f0xx_hal_adc.o"
 "diancitanshev5.0\stm32f0xx_hal_adc_ex.o"
 "diancitanshev5.0\stm32f0xx_hal_rcc.o"

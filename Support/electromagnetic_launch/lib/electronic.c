@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-18 17:29:54
- * @LastEditTime: 2021-05-18 20:52:29
+ * @LastEditTime: 2021-05-19 15:49:18
  * @LastEditors: Please set LastEditors
  * @Description: In User Settings Edit
  * @FilePath: \electromagnetic_launch\lib\diancitanshe.c
@@ -51,34 +51,38 @@ void STOP_SHOOTING(void)
 	OLED_ShowString(80,6,"N",16);
 }
 
+void set_actual_cap_value()
+{
+	if(actual_cap_value<expert_cap_value-5 && actual_cap_value < MAX_CAP_VALUE)
+	{
+		START_CHARGING();
+		STOP_DISCHARGING();
+	}
+	else if(actual_cap_value > expert_cap_value-5 && actual_cap_value < expert_cap_value+5)
+	{
+		STOP_CHARGING();
+		STOP_DISCHARGING();
+	}
+	else if(actual_cap_value  > expert_cap_value+5  && actual_cap_value > MIN_CAP_VALUE)
+	{
+		STOP_CHARGING();
+		START_DISCHARGING();
+	}
+}
+
 void mcu_control()
 {
-			if(received_data[1]==0xd0)
-			{
-				START_CHARGING();
-			}
-			else
-			{
-				STOP_CHARGING();
-			}
-			
-			if(received_data[2]==0xb0)
-			{
-				START_DISCHARGING();
-			}
-			else
-			{
-				STOP_DISCHARGING();
-			}
-			
-			if(received_data[3]==0xe0)
-			{
-				START_SHOOTING();
-			}
-			else
-			{
-				STOP_SHOOTING();
-			}
+		set_actual_cap_value();
+		HAL_Delay(5);
+		if(received_data[1]==0x01)
+		{
+			START_SHOOTING();
+		}
+		else
+		{
+			STOP_SHOOTING();
+		}
+		HAL_Delay(5);
 }
 
 void exti_control()
@@ -124,37 +128,3 @@ void electronic_dispatch()
       exti_control();
 		}		
 }
-/*
-			if(shoot_data[1]==1)
-		{
-		greenlight=1;
-		shoot=1;
-		}
-		else
-		{
-		greenlight=0;
-		shoot=0;
-		}
-
-
-		if(button2==0)//按键2被按下
-		{
-		chongdian=1;
-		} 
-		if(button2==1)//按键2未被按下
-		{
-		chongdian=0;
-		}
-
-		if(button1==0)//按键1被按下
-		{
-		fangdian=1;
-		bluelight=1;
-		} 
-		if(button1==1)//按键1未被按下
-		{
-		fangdian=0;
-		bluelight=0;
-		}
-		
-*/

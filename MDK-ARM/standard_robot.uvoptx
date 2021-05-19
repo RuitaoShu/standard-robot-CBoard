@@ -265,6 +265,16 @@
           <WinNumber>1</WinNumber>
           <ItemText>shoot_angle_servo,0x0A</ItemText>
         </Ww>
+        <Ww>
+          <count>23</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>bmi088_real_data,0x10</ItemText>
+        </Ww>
+        <Ww>
+          <count>24</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>\\standard_tpye_c\../application/electronic.c\electronic</ItemText>
+        </Ww>
       </WatchWindow1>
       <Tracepoint>
         <THDelay>0</THDelay>
