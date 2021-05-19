@@ -3,7 +3,7 @@
 <title>Static Call Graph - [DIANCITANSHEV5.0\DIANCITANSHEV5.0]</title></head>
 <body><HR>
 <H1>Static Call Graph for image DIANCITANSHEV5.0\DIANCITANSHEV5.0</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060960: Last Updated: Wed May 19 17:23:02 2021
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060960: Last Updated: Thu May 20 00:22:59 2021
 <BR><P>
 <H3>Maximum Stack Usage =        272 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -859,6 +859,7 @@ Global Symbols
 <LI><a href="#[89]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;OLED_ShowString
 </UL>
 <BR>[Called By]<UL><LI><a href="#[9e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;set_actual_cap_value
+<LI><a href="#[98]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;mcu_control
 <LI><a href="#[97]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;exti_control
 </UL>
 
@@ -869,6 +870,7 @@ Global Symbols
 <LI><a href="#[89]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;OLED_ShowString
 </UL>
 <BR>[Called By]<UL><LI><a href="#[9e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;set_actual_cap_value
+<LI><a href="#[98]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;mcu_control
 <LI><a href="#[97]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;exti_control
 </UL>
 
@@ -1032,7 +1034,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;electronic_dispatch
 </UL>
 
-<P><STRONG><a name="[9a]"></a>get_actual_value_tx</STRONG> (Thumb, 86 bytes, Stack size 8 bytes, main.o(i.get_actual_value_tx))
+<P><STRONG><a name="[9a]"></a>get_actual_value_tx</STRONG> (Thumb, 92 bytes, Stack size 8 bytes, main.o(i.get_actual_value_tx))
 <BR><BR>[Stack]<UL><LI>Max Depth = 96<LI>Call Chain = get_actual_value_tx &rArr; HAL_UART_Transmit &rArr; UART_WaitOnFlagUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[72]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_Transmit
@@ -1050,7 +1052,7 @@ Global Symbols
 <BR><BR>[Called By]<UL><LI><a href="#[6f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_RxCpltCallback
 </UL>
 
-<P><STRONG><a name="[1a]"></a>main</STRONG> (Thumb, 150 bytes, Stack size 8 bytes, main.o(i.main))
+<P><STRONG><a name="[1a]"></a>main</STRONG> (Thumb, 152 bytes, Stack size 8 bytes, main.o(i.main))
 <BR><BR>[Stack]<UL><LI>Max Depth = 272<LI>Call Chain = main &rArr; electronic_dispatch &rArr; mcu_control &rArr; set_actual_cap_value &rArr; STOP_DISCHARGING &rArr; OLED_ShowString &rArr; OLED_ShowChar &rArr; OLED_Set_Pos &rArr; OLED_WR_CMD &rArr; HAL_I2C_Mem_Write &rArr; I2C_RequestMemoryWrite &rArr; I2C_WaitOnTXISFlagUntilTimeout &rArr; I2C_IsAcknowledgeFailed
 </UL>
 <BR>[Calls]<UL><LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;MX_USART1_UART_Init
@@ -1073,11 +1075,13 @@ Global Symbols
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> entry9a.o(.ARM.Collect$$$$0000000B)
 </UL>
-<P><STRONG><a name="[98]"></a>mcu_control</STRONG> (Thumb, 38 bytes, Stack size 8 bytes, electronic.o(i.mcu_control))
+<P><STRONG><a name="[98]"></a>mcu_control</STRONG> (Thumb, 50 bytes, Stack size 8 bytes, electronic.o(i.mcu_control))
 <BR><BR>[Stack]<UL><LI>Max Depth = 256<LI>Call Chain = mcu_control &rArr; set_actual_cap_value &rArr; STOP_DISCHARGING &rArr; OLED_ShowString &rArr; OLED_ShowChar &rArr; OLED_Set_Pos &rArr; OLED_WR_CMD &rArr; HAL_I2C_Mem_Write &rArr; I2C_RequestMemoryWrite &rArr; I2C_WaitOnTXISFlagUntilTimeout &rArr; I2C_IsAcknowledgeFailed
 </UL>
 <BR>[Calls]<UL><LI><a href="#[9e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;set_actual_cap_value
 <LI><a href="#[8f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;STOP_SHOOTING
+<LI><a href="#[8e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;STOP_DISCHARGING
+<LI><a href="#[8d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;STOP_CHARGING
 <LI><a href="#[8c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;START_SHOOTING
 <LI><a href="#[3b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_Delay
 </UL>
@@ -1088,7 +1092,7 @@ Global Symbols
 <BR><BR>[Called By]<UL><LI><a href="#[87]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;OLED_ShowNum
 </UL>
 
-<P><STRONG><a name="[9e]"></a>set_actual_cap_value</STRONG> (Thumb, 78 bytes, Stack size 8 bytes, electronic.o(i.set_actual_cap_value))
+<P><STRONG><a name="[9e]"></a>set_actual_cap_value</STRONG> (Thumb, 74 bytes, Stack size 8 bytes, electronic.o(i.set_actual_cap_value))
 <BR><BR>[Stack]<UL><LI>Max Depth = 248<LI>Call Chain = set_actual_cap_value &rArr; STOP_DISCHARGING &rArr; OLED_ShowString &rArr; OLED_ShowChar &rArr; OLED_Set_Pos &rArr; OLED_WR_CMD &rArr; HAL_I2C_Mem_Write &rArr; I2C_RequestMemoryWrite &rArr; I2C_WaitOnTXISFlagUntilTimeout &rArr; I2C_IsAcknowledgeFailed
 </UL>
 <BR>[Calls]<UL><LI><a href="#[8e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;STOP_DISCHARGING

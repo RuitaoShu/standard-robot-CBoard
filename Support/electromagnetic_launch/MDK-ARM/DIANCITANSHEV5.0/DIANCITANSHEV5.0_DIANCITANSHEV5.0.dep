@@ -39,8 +39,8 @@ I (../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal_uart_ex.h)(0x60A38AA4)
 I (../Core/Inc/i2c.h)(0x60A4B720)
 I (..\lib\codetab.h)(0x6050EC30)
 I (..\lib\olediic.h)(0x6050EC2A)
-F (..\lib\electronic.c)(0x60A4C2FF)(--c99 -c --cpu Cortex-M0 -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F0xx_HAL_Driver/Inc -I ../Drivers/STM32F0xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F0xx/Include -I ../Drivers/CMSIS/Include -I ..\lib-I.\RTE\_DIANCITANSHEV5.0-ID:\Tools\Keil_v5\Packs\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\Tools\Keil_v5\Packs\Keil\STM32F0xx_DFP\2.1.0\Drivers\CMSIS\Device\ST\STM32F0xx\Include-D__UVISION_VERSION="533" -D_RTE_ -DSTM32F030x6 -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F030x6-o diancitanshev5.0\electronic.o --omf_browse diancitanshev5.0\electronic.crf --depend diancitanshev5.0\electronic.d)
-I (..\lib\electronic.h)(0x60A4D8F4)
+F (..\lib\electronic.c)(0x60A53B61)(--c99 -c --cpu Cortex-M0 -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F0xx_HAL_Driver/Inc -I ../Drivers/STM32F0xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F0xx/Include -I ../Drivers/CMSIS/Include -I ..\lib-I.\RTE\_DIANCITANSHEV5.0-ID:\Tools\Keil_v5\Packs\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\Tools\Keil_v5\Packs\Keil\STM32F0xx_DFP\2.1.0\Drivers\CMSIS\Device\ST\STM32F0xx\Include-D__UVISION_VERSION="533" -D_RTE_ -DSTM32F030x6 -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F030x6-o diancitanshev5.0\electronic.o --omf_browse diancitanshev5.0\electronic.crf --depend diancitanshev5.0\electronic.d)
+I (..\lib\electronic.h)(0x60A535F1)
 I (../Core/Inc/main.h)(0x60A4B721)
 I (../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal.h)(0x60A38AA4)
 I (../Core/Inc/stm32f0xx_hal_conf.h)(0x60A4B721)
@@ -76,7 +76,7 @@ I (../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal_tim_ex.h)(0x60A38AA4)
 I (../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal_uart.h)(0x60A38AA4)
 I (../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal_uart_ex.h)(0x60A38AA4)
 I (..\lib\olediic.h)(0x6050EC2A)
-F (../Core/Src/main.c)(0x60A4D8F4)(--c99 -c --cpu Cortex-M0 -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F0xx_HAL_Driver/Inc -I ../Drivers/STM32F0xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F0xx/Include -I ../Drivers/CMSIS/Include -I ..\lib-I.\RTE\_DIANCITANSHEV5.0-ID:\Tools\Keil_v5\Packs\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\Tools\Keil_v5\Packs\Keil\STM32F0xx_DFP\2.1.0\Drivers\CMSIS\Device\ST\STM32F0xx\Include-D__UVISION_VERSION="533" -D_RTE_ -DSTM32F030x6 -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F030x6-o diancitanshev5.0\main.o --omf_browse diancitanshev5.0\main.crf --depend diancitanshev5.0\main.d)
+F (../Core/Src/main.c)(0x60A53322)(--c99 -c --cpu Cortex-M0 -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F0xx_HAL_Driver/Inc -I ../Drivers/STM32F0xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F0xx/Include -I ../Drivers/CMSIS/Include -I ..\lib-I.\RTE\_DIANCITANSHEV5.0-ID:\Tools\Keil_v5\Packs\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\Tools\Keil_v5\Packs\Keil\STM32F0xx_DFP\2.1.0\Drivers\CMSIS\Device\ST\STM32F0xx\Include-D__UVISION_VERSION="533" -D_RTE_ -DSTM32F030x6 -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F030x6-o diancitanshev5.0\main.o --omf_browse diancitanshev5.0\main.crf --depend diancitanshev5.0\main.d)
 I (../Core/Inc/main.h)(0x60A4B721)
 I (../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal.h)(0x60A38AA4)
 I (../Core/Inc/stm32f0xx_hal_conf.h)(0x60A4B721)
@@ -118,7 +118,7 @@ I (../Core/Inc/tim.h)(0x60A4B720)
 I (../Core/Inc/usart.h)(0x60A4B720)
 I (../Core/Inc/gpio.h)(0x60A4B71F)
 I (..\lib\olediic.h)(0x6050EC2A)
-I (..\lib\electronic.h)(0x60A4D8F4)
+I (..\lib\electronic.h)(0x60A535F1)
 F (../Core/Src/gpio.c)(0x60A4B71F)(--c99 -c --cpu Cortex-M0 -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F0xx_HAL_Driver/Inc -I ../Drivers/STM32F0xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F0xx/Include -I ../Drivers/CMSIS/Include -I ..\lib-I.\RTE\_DIANCITANSHEV5.0-ID:\Tools\Keil_v5\Packs\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\Tools\Keil_v5\Packs\Keil\STM32F0xx_DFP\2.1.0\Drivers\CMSIS\Device\ST\STM32F0xx\Include-D__UVISION_VERSION="533" -D_RTE_ -DSTM32F030x6 -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F030x6-o diancitanshev5.0\gpio.o --omf_browse diancitanshev5.0\gpio.crf --depend diancitanshev5.0\gpio.d)
 I (../Core/Inc/gpio.h)(0x60A4B71F)
 I (../Core/Inc/main.h)(0x60A4B721)

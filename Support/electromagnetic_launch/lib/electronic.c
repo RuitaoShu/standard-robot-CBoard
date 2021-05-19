@@ -53,17 +53,17 @@ void STOP_SHOOTING(void)
 
 void set_actual_cap_value()
 {
-	if(actual_cap_value<expert_cap_value-5 && actual_cap_value < MAX_CAP_VALUE)
+	if(actual_cap_value<expert_cap_value-8 && actual_cap_value < MAX_CAP_VALUE)
 	{
 		START_CHARGING();
 		STOP_DISCHARGING();
 	}
-	else if(actual_cap_value > expert_cap_value-5 && actual_cap_value < expert_cap_value+5)
+	else if(actual_cap_value > expert_cap_value-8 && actual_cap_value < expert_cap_value+8)
 	{
 		STOP_CHARGING();
 		STOP_DISCHARGING();
 	}
-	else if(actual_cap_value  > expert_cap_value+5  && actual_cap_value > MIN_CAP_VALUE)
+	else if(actual_cap_value  > expert_cap_value+8  && actual_cap_value > MIN_CAP_VALUE)
 	{
 		STOP_CHARGING();
 		START_DISCHARGING();
@@ -75,8 +75,12 @@ void mcu_control()
 		set_actual_cap_value();
 		HAL_Delay(5);
 		if(received_data[1]==0x01)
-		{
+		{	
+			STOP_CHARGING();
+			STOP_DISCHARGING();
 			START_SHOOTING();
+			HAL_Delay(100);
+			STOP_SHOOTING();
 		}
 		else
 		{

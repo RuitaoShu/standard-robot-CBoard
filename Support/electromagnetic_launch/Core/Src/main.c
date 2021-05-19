@@ -217,14 +217,13 @@ void get_actual_value_tx()
     {
         ADC_VALUE=HAL_ADC_GetValue(&hadc);
     }
-    actual_cap_value = ADC_VALUE/7;
+    actual_cap_value = ADC_VALUE*6/35;
     transmit_data[TX_HEAD_CHANNEL] = HEAD;
     transmit_data[TX_END_CHANNEL] = END;
     transmit_data[TX_VOLTAGE_CHANNEL] = actual_cap_value;
     transmit_data[TX_VOLTAGE_CHANNEL+1] = (actual_cap_value>>8);
     transmit_data[TX_BCC_CHANNEL] = check_bcc(transmit_data,RX_BCC_CHANNEL);
     HAL_UART_Transmit(&huart1,transmit_data,sizeof(transmit_data),0xffff);
-
 }
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
