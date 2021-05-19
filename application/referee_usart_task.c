@@ -183,8 +183,8 @@ void referee_unpack_fifo_data(void)
 }
 
 
-void USART6_IRQHandler(void)
-{
+//void USART6_IRQHandler(void)
+//{
 //    static volatile uint8_t res;
 //    if(USART6->SR & UART_FLAG_IDLE)
 //    {
@@ -213,6 +213,6 @@ void USART6_IRQHandler(void)
 //            detect_hook(REFEREE_TOE);
 //        }
 //    }
-}
+//}
 
 

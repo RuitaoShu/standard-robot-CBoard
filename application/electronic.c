@@ -16,51 +16,10 @@
 #include "remote_control.h"
 #include "unpack_task.h"
 
-//DIANCI dianci;
-
-
 const RC_ctrl_t *electronic_rc;
-//uint8_t stop_dat[]= {0x01,0x02,0x03,0x04,0x05};
-//uint8_t charge_dat[]= {0x74,0xd0,0x02,0x03,0xb8};
-//uint8_t shoot_dat[]= {0x74,0x01,0x02,0xe0,0xb8};
-//uint8_t discharge_dat[]= {0x74,0x01,0xb0,0x03,0xb8};
 
 
 electronic_t electronic;
-// void electronic_read_init(void)
-// {
-//     HAL_UART_Receive_DMA(&huart6,dianci.buf,7);// 启动DMA接收
-// }
-
-//void stop_dianci(void)
-//{
-//    HAL_UART_Transmit_DMA(&huart6,stop_dat,5);// 启动DMA接收
-//}
-
-//void charge_dianci(void)
-//{
-//    while(dianci.now_voltage<dianci.expect_voltage) //期望电压由上位机控制
-//    {
-//        HAL_UART_Transmit_DMA(&huart6,charge_dat,5);// 启动DMA接收
-//    }
-//    stop_dianci();
-//}
-
-//void shoot_dianci(void)
-//{
-//    HAL_UART_Transmit_DMA(&huart6,shoot_dat,5);// 启动DMA接收
-//    osDelay(1000);//延时1000ms后停止
-//    stop_dianci();
-//}
-
-//void discharge_dianci(void)
-//{
-//    while(dianci.now_voltage<dianci.expect_voltage) //期望电压由上位机控制
-//    {
-//        HAL_UART_Transmit_DMA(&huart6,discharge_dat,5);// 启动DMA接收
-//    }
-//    stop_dianci();
-//}
 /**
  * @brief                   初始化电磁弹射
  * @param  electronic       My Param doc
@@ -95,9 +54,7 @@ void electronic_task(void const * argument)  //电磁任务
     //wait a time
     //空闲一段时间
     vTaskDelay(500);
-    //电磁弹射dma初始化
-    //electronic_read_init();
-    //stop_dianci();
+    //电磁弹射初始化
     electronic_init(&electronic);
     while(1)
     {
@@ -106,21 +63,6 @@ void electronic_task(void const * argument)  //电磁任务
         read_actual_electronic_state();
         set_actual_electronic_state(&electronic);
         osDelay(20);
-        // switch(dianci.state)//state和expect_voltage由上位机来控制
-        // {
-        // case 0:
-        //     stop_dianci();
-        //     break;
-        // case 1:
-        //     charge_dianci();
-        //     break;
-        // case 2:
-        //     discharge_dianci();
-        //     break;
-        // case 3:
-        //     shoot_dianci();
-        //     break;
-        // }
     }
 }
 
@@ -197,6 +139,8 @@ void set_actual_electronic_state(electronic_t* electronic)
     electronic->transmit_data[CAP_CHANNEL+1] = (electronic->cap_expert_value)>>8;
     //bcc校验
     electronic->transmit_data[BCC_CHANNEL] = check_bcc(electronic->transmit_data,END_CHANNEL-1);
+		//串口发送
+		HAL_UART_Transmit_IT(&huart6,electronic->transmit_data,sizeof(electronic->transmit_data));
     //DMA发送
     //HAL_UART_Transmit_DMA(&huart6,electronic->transmit_data,sizeof(electronic->transmit_data));
 }
