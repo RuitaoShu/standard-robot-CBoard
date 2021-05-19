@@ -137,7 +137,7 @@ int main(void)
     OLED_ShowString(0,4,"Discharg:",16);
     OLED_ShowString(0,6,"Shooting:",16);
     HAL_TIM_Base_Start_IT(&htim3);
-		HAL_Delay(800);
+		HAL_Delay(2000);
     
 
     /* USER CODE END 2 */
@@ -150,7 +150,7 @@ int main(void)
 
         /* USER CODE BEGIN 3 */
 
-        OLED_ShowNum(36,0,ADC_VALUE,5,16);
+        OLED_ShowNum(36,0,actual_cap_value,5,16);
         //strcat(transmit_data,HYM);
         //HAL_UART_Transmit_DMA(&huart1,LYH,16);
         HAL_Delay(10);
@@ -221,7 +221,7 @@ void get_actual_value_tx()
     transmit_data[TX_HEAD_CHANNEL] = HEAD;
     transmit_data[TX_END_CHANNEL] = END;
     transmit_data[TX_VOLTAGE_CHANNEL] = actual_cap_value;
-    transmit_data[TX_VOLTAGE_CHANNEL] = (actual_cap_value>>8);
+    transmit_data[TX_VOLTAGE_CHANNEL+1] = (actual_cap_value>>8);
     transmit_data[TX_BCC_CHANNEL] = check_bcc(transmit_data,RX_BCC_CHANNEL);
     HAL_UART_Transmit(&huart1,transmit_data,sizeof(transmit_data),0xffff);
 
