@@ -26,7 +26,7 @@
 
    车体控制信息	int16 * 3
    击球高度信息	int16
-   击球充电放点	int16
+   击球力度信息	int16
    底盘模式		char（和下一个数据并起来存在一个Int类型数据中）
    持球模式		char
 
@@ -103,11 +103,11 @@
 | real_velocity_msg[1]:  int32_t            |                   | vy                   |
 | real_velocity_msg[2]:  int32_t            |                   | wz                   |
 | ## 轮速信息包头，长度。(down->up)         | 22 08             |                      |
-| wheel_speed_msg[0]:  int32_t              |                   |                      |
-| wheel_speed_msg[1]:  int32_t              |                   |                      |
+| wheel_speed_msg[0]:  int32_t              |                   | 未定义               |
+| wheel_speed_msg[1]:  int32_t              |                   | 未定义               |
 | ## 击球杆高度信息包头，长度。(down->up)   | 31 04             |                      |
-| ball_msg[0]:  int16_t                     |                   |                      |
-| ball_msg[1]:  int16_t                     |                   |                      |
+| ball_msg[0]:  int16_t                     |                   | 1代表持球            |
+| ball_msg[1]:  int16_t                     |                   | 未定义               |
 | ## bcc校验                                | F6                |                      |
 | ## 包尾                                   | 6D                |                      |
 |                                           |                   |                      |

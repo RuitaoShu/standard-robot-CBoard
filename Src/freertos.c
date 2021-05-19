@@ -48,7 +48,10 @@
 
 //lyd add here
 #include "catch_task.h"
+
+//lyd zyf add here
 #include "read_angle.h"
+#include "electronic.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -73,7 +76,10 @@ osThreadId unpack_task_handle;
 
 //lyd add here
 osThreadId catchTaskHandle;
+
+//lyd zyf add here
 osThreadId AngleTaskHandle;
+osThreadId ElectronicHandle;
 
 /* USER CODE END PTD */
 
@@ -186,6 +192,9 @@ void MX_FREERTOS_Init(void) {
 		//lyd zyf add here
 		osThreadDef(ANGLE, angle_usart_task, osPriorityNormal, 0, 256);
 		AngleTaskHandle = osThreadCreate(osThread(ANGLE), NULL);
+		
+		osThreadDef(ELECTRONIC, electronic_task, osPriorityNormal, 0, 256);
+		AngleTaskHandle = osThreadCreate(osThread(ELECTRONIC), NULL);
 
     osThreadDef(imuTask, INS_task, osPriorityRealtime, 0, 1024);
     imuTaskHandle = osThreadCreate(osThread(imuTask), NULL);
@@ -198,8 +207,8 @@ void MX_FREERTOS_Init(void) {
     oled_handle = osThreadCreate(osThread(OLED), NULL);
 
 
-    osThreadDef(REFEREE, referee_usart_task, osPriorityNormal, 0, 128);
-    referee_usart_task_handle = osThreadCreate(osThread(REFEREE), NULL);
+//    osThreadDef(REFEREE, referee_usart_task, osPriorityNormal, 0, 128);
+//    referee_usart_task_handle = osThreadCreate(osThread(REFEREE), NULL);
 
 
     osThreadDef(USBTask, usb_task, osPriorityNormal, 0, 128);

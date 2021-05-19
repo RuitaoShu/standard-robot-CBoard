@@ -641,8 +641,11 @@ static void angle_vector_to_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wh
 
     //遥控器直接过来的数据范围为[-660,660]，这个速度对持球来说太大
     fp32 involution_param =0.01*involution;
-    catch_wheel_speed[0] = out[0] - involution_param;
-    catch_wheel_speed[1] = out[1] + involution_param;
+		catch_wheel_speed[0] = out[0];
+    catch_wheel_speed[1] = out[1];
+//如果需要通过遥控器的值手动控制持球轮的转速，请取消下列注释，但是请注意！遥控器此通道同时控制电容的期望电压！	
+//    catch_wheel_speed[0] = out[0] - involution_param;
+//    catch_wheel_speed[1] = out[1] + involution_param;
 }
 
 

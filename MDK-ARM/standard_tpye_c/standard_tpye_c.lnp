@@ -62,6 +62,7 @@
 "standard_tpye_c\protocol_receive_task.o"
 "standard_tpye_c\unpack_task.o"
 "standard_tpye_c\read_angle.o"
+"standard_tpye_c\electronic.o"
 "standard_tpye_c\oled.o"
 "standard_tpye_c\bmi088driver.o"
 "standard_tpye_c\bmi088middleware.o"

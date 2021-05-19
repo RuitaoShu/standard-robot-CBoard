@@ -26,8 +26,16 @@
 //击球角度舵机通道的值
 #define SHOOT_ANGLE_SERVO_CHANNEL 0
 
+#define CAR_TWO
+#ifdef CAR_ONE
 #define SERVO_MIN_PWM   650
 #define SERVO_MAX_PWM   1100
+#endif
+
+#ifdef CAR_TWO
+#define SERVO_MIN_PWM   1070
+#define SERVO_MAX_PWM   1400
+#endif
 
 #define PWM_DETAL_VALUE 10
 
@@ -56,7 +64,7 @@ servo_t shoot_angle_servo;
  */
 void servo_init()
 {
-    shoot_angle_servo.pwm_value = 1100;
+    shoot_angle_servo.pwm_value = (SERVO_MIN_PWM +SERVO_MAX_PWM)/2;
     shoot_angle_servo.RC_value = 0;
 }
 
@@ -70,7 +78,7 @@ void rc_to_servo_caluate(servo_t* servo ,const RC_ctrl_t *servo_rc)
 {
     servo->RC_value = servo_rc->rc.ch[SERVO_ANGLE_CHANNEL];
     servo->pwm_change_value = servo->RC_value >> 4; //原来遥控器此通道的范围是-660到660，的此时它的范围为-20 到20
-    servo->pwm_value += servo->pwm_change_value;
+    servo->pwm_value -= servo->pwm_change_value;
     if(servo->pwm_value < SERVO_MIN_PWM)
     {
         servo->pwm_value = SERVO_MIN_PWM;

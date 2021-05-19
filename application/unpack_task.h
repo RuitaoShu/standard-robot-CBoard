@@ -131,3 +131,5 @@ typedef struct
 extern const message_n *get_command_message_point(void);
 extern const message_s *get_car_real_message_point(void);
 
+extern unsigned int check_bcc(unsigned char * data,unsigned int sum);
+
