@@ -56,6 +56,7 @@ void electronic_task(void const * argument)  //电磁任务
     vTaskDelay(500);
     //电磁弹射初始化
     electronic_init(&electronic);
+		electronic.Rc_Flag=0;
     while(1)
     {
         read_exepert_voltage(&electronic);
@@ -90,6 +91,7 @@ void read_exepert_voltage(electronic_t* electronic)
 	//读取遥控器的通道值
     electronic->rc_cap_value = electronic_rc->rc.ch[ELECTRONIC_CAP_CHANNEL];
     electronic->rc_shoot_value = electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL];
+		electronic->Rc_Flag=1;
 }
 
 /**
@@ -127,8 +129,9 @@ void read_actual_electronic_state()
  */
 void set_actual_electronic_state(electronic_t* electronic)
 {
+		if(electronic->Rc_Flag==0) return ;
     //控制射击状态
-    if(electronic->rc_shoot_value == SHOOT)
+    else if(electronic->rc_shoot_value == SHOOT)
     {
         electronic->transmit_data[STATE_CHANNEL] = SHOOT;
     }
@@ -145,6 +148,7 @@ void set_actual_electronic_state(electronic_t* electronic)
 		HAL_UART_Transmit(&huart6,electronic->transmit_data,sizeof(electronic->transmit_data),0xffff);
     //DMA发送
     //HAL_UART_Transmit_DMA(&huart6,electronic->transmit_data,sizeof(electronic->transmit_data));
+		electronic->Rc_Flag=0;
 }
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)

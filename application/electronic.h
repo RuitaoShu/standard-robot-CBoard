@@ -21,6 +21,7 @@
 #ifndef __ELECTRONIC_H__
 #define __ELECTRONIC_H__
 #include "main.h"
+#include "struct_typedef.h"
 
 #define ELECTRONIC_CAP_CHANNEL 4
 #define ELECTRONIC_SHOOT_CHANNEL 1
@@ -60,7 +61,7 @@ typedef struct
 	uint8_t transmit_data[TRANSMIT_DATA_LENGTH];
 	uint8_t received_data[7];
 	uint8_t state;
-
+	bool_t Rc_Flag;
 	int16_t rc_cap_value;//遥控器的值(控制电容电量)
 	int8_t rc_shoot_value;//遥控器的值(控制电磁弹射状态)
 	int16_t cap_expert_value;//电磁弹射的期望电压值
