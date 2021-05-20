@@ -56,7 +56,7 @@ void electronic_task(void const * argument)  //电磁任务
     vTaskDelay(500);
     //电磁弹射初始化
     electronic_init(&electronic);
-		electronic.Rc_Flag=0;
+		//electronic.Rc_Flag=0;
     while(1)
     {
         read_exepert_voltage(&electronic);
@@ -73,7 +73,7 @@ void electronic_task(void const * argument)  //电磁任务
  */
 void electronic_init(electronic_t* electronic)
 {
-		HAL_UART_Receive_DMA(&huart6,electronic->received_data,TRANSMIT_DATA_LENGTH);// 启动DMA接收
+		//HAL_UART_Receive_DMA(&huart6,electronic->received_data,TRANSMIT_DATA_LENGTH);// 启动DMA接收
     //获取遥控器指针
     electronic_rc = get_remote_control_point();
     //初始化要发送的数据报的内容
@@ -87,11 +87,11 @@ void electronic_init(electronic_t* electronic)
  */
 void read_exepert_voltage(electronic_t* electronic)
 {
-		HAL_UART_Receive_DMA(&huart6,electronic->received_data,TRANSMIT_DATA_LENGTH);
+		//HAL_UART_Receive_DMA(&huart6,electronic->received_data,TRANSMIT_DATA_LENGTH);
 	//读取遥控器的通道值
     electronic->rc_cap_value = electronic_rc->rc.ch[ELECTRONIC_CAP_CHANNEL];
     electronic->rc_shoot_value = electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL];
-		electronic->Rc_Flag=1;
+		//electronic->Rc_Flag=1;
 }
 
 /**
@@ -101,7 +101,7 @@ void read_exepert_voltage(electronic_t* electronic)
 void set_exepert_voltage(electronic_t* electronic)
 {
 		//更据遥控器的值改变期望的电磁弹射电压值
-    electronic->cap_change_value = electronic->rc_cap_value>>4;
+    electronic->cap_change_value = electronic->rc_cap_value>>8;
     electronic->cap_expert_value += electronic->cap_change_value;
 		//电磁弹射电压限幅
     if(electronic->cap_expert_value<MIN_ELECTRONIC_VALUE)
@@ -129,9 +129,9 @@ void read_actual_electronic_state()
  */
 void set_actual_electronic_state(electronic_t* electronic)
 {
-		if(electronic->Rc_Flag==0) return ;
+		//if(electronic->Rc_Flag==0) return ;
     //控制射击状态
-    else if(electronic->rc_shoot_value == SHOOT)
+    if(electronic->rc_shoot_value == SHOOT)
     {
         electronic->transmit_data[STATE_CHANNEL] = SHOOT;
     }
@@ -148,7 +148,7 @@ void set_actual_electronic_state(electronic_t* electronic)
 		HAL_UART_Transmit(&huart6,electronic->transmit_data,sizeof(electronic->transmit_data),0xffff);
     //DMA发送
     //HAL_UART_Transmit_DMA(&huart6,electronic->transmit_data,sizeof(electronic->transmit_data));
-		electronic->Rc_Flag=0;
+		//electronic->Rc_Flag=0;
 }
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
