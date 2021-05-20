@@ -101,7 +101,7 @@ void read_exepert_voltage(electronic_t* electronic)
 void set_exepert_voltage(electronic_t* electronic)
 {
 		//更据遥控器的值改变期望的电磁弹射电压值
-    electronic->cap_change_value = electronic->rc_cap_value>>8;
+    electronic->cap_change_value = electronic->rc_cap_value>>5;
     electronic->cap_expert_value += electronic->cap_change_value;
 		//电磁弹射电压限幅
     if(electronic->cap_expert_value<MIN_ELECTRONIC_VALUE)
@@ -151,11 +151,4 @@ void set_actual_electronic_state(electronic_t* electronic)
 		//electronic->Rc_Flag=0;
 }
 
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
-{
-    if(huart == &huart6)
-    {
-			
-    }
-}
 //void USART6_IRQHandler(void);

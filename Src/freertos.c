@@ -193,8 +193,8 @@ void MX_FREERTOS_Init(void) {
 		osThreadDef(ANGLE, angle_usart_task, osPriorityNormal, 0, 256);
 		AngleTaskHandle = osThreadCreate(osThread(ANGLE), NULL);
 		
-		osThreadDef(ELECTRONIC, electronic_task, osPriorityNormal, 0, 256);
-		AngleTaskHandle = osThreadCreate(osThread(ELECTRONIC), NULL);
+//		osThreadDef(ELECTRONIC, electronic_task, osPriorityNormal, 0, 256);
+//		AngleTaskHandle = osThreadCreate(osThread(ELECTRONIC), NULL);
 
     osThreadDef(imuTask, INS_task, osPriorityRealtime, 0, 1024);
     imuTaskHandle = osThreadCreate(osThread(imuTask), NULL);

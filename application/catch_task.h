@@ -117,8 +117,8 @@
 #endif
 
 #ifdef CAR_TWO
-#define SET_LEFT_AIM_ANGLE 350.0f
-#define SET_RIGHT_AIM_ANGLE 30
+#define SET_LEFT_AIM_ANGLE 380.0f
+#define SET_RIGHT_AIM_ANGLE 305.0f
 #endif
 #define CATCH_OFFSET	30.0f
 

@@ -78,9 +78,11 @@ void mcu_control()
 		{	
 			STOP_CHARGING();
 			STOP_DISCHARGING();
+			HAL_Delay(100);
 			START_SHOOTING();
 			HAL_Delay(100);
 			STOP_SHOOTING();
+			HAL_Delay(1000);
 		}
 		else
 		{
