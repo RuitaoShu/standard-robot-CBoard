@@ -112,7 +112,7 @@
 
 //持球时，期望的角度传感器的值411-350 942-1005//420
 #ifdef CAR_ONE
-#define SET_LEFT_AIM_ANGLE 750.0f
+#define SET_LEFT_AIM_ANGLE 645.0f
 #define SET_RIGHT_AIM_ANGLE 125.0f
 #endif
 

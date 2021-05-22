@@ -101,8 +101,9 @@ void read_exepert_voltage(electronic_t* electronic)
 void set_exepert_voltage(electronic_t* electronic)
 {
 		//更据遥控器的值改变期望的电磁弹射电压值
-    electronic->cap_change_value = electronic->rc_cap_value>>5;
-    electronic->cap_expert_value += electronic->cap_change_value;
+    //electronic->cap_change_value = electronic->rc_cap_value>>5;
+    //electronic->cap_expert_value += electronic->cap_change_value;
+		electronic->cap_expert_value =electronic->rc_cap_value>>1;//0-330
 		//电磁弹射电压限幅
     if(electronic->cap_expert_value<MIN_ELECTRONIC_VALUE)
     {
