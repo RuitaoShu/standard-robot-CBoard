@@ -112,7 +112,7 @@ void HAL_UART_RxCpltCallBack(UART_HandleTypeDef *huart)
     }
 }
 
-void HAL_UART_TxCpltCallBack(UART_HandleTypeDef *huart)
-{
+//void HAL_UART_TxCpltCallBack(UART_HandleTypeDef *huart)
+//{
 
-}
+//}

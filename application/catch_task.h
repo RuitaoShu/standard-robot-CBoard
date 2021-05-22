@@ -104,16 +104,23 @@
 #define M3505_MOTOR_SPEED_PID_MAX_OUT MAX_MOTOR_CAN_CURRENT
 #define M3505_MOTOR_SPEED_PID_MAX_IOUT 2000.0f
 
-#define ANGLE_TO_MOTOR_SPEED_PID_KP 0.2f
+#define ANGLE_TO_MOTOR_SPEED_PID_KP 0.03f
 #define ANGLE_TO_MOTOR_SPEED_PID_KI 0.0f
-#define ANGLE_TO_MOTOR_SPEED_PID_KD 0.0f
-#define ANGLE_TO_MOTOR_PID_MAX_OUT 0.8f
+#define ANGLE_TO_MOTOR_SPEED_PID_KD 0.00015f
+#define ANGLE_TO_MOTOR_PID_MAX_OUT 1.9f
 #define ANGLE_TO_MOTOR_PID_MAX_IOUT 0.2f
 
-//持球时，期望的角度传感器的值
-#define SET_LEFT_AIM_ANGLE 350.0f
-#define SET_RIGHT_AIM_ANGLE 830.0f
+//持球时，期望的角度传感器的值411-350 942-1005//420
+#ifdef CAR_ONE
+#define SET_LEFT_AIM_ANGLE 645.0f
+#define SET_RIGHT_AIM_ANGLE 125.0f
+#endif
 
+#ifdef CAR_TWO
+#define SET_LEFT_AIM_ANGLE 380.0f
+#define SET_RIGHT_AIM_ANGLE 305.0f
+#endif
+#define CATCH_OFFSET	30.0f
 
 extern chassis_move_t chassis_move;
 
@@ -138,13 +145,34 @@ typedef struct
 
 typedef struct
 {
+	fp32 left_vx_param;
+	fp32 left_vy_param;
+	fp32 left_wz_param;
+	fp32 right_vx_param;
+	fp32 right_vy_param;
+	fp32 right_wz_param;
+
+	fp32 dynamic_param;
+
+	fp32 vx_decrease;
+	fp32 vx_increase;
+
+	fp32 vy_decrease;
+	fp32 vy_increase;
+
+	fp32 wz_decrease;
+	fp32 wz_increase;
+}dynamic_catch_param_t;
+
+typedef struct
+{
    const chassis_move_t * p_chassis_move;
    const RC_ctrl_t *catch_RC;               //持球使用的遥控器指针, the point to remote control
    catch_mode_e catch_mode;               //state machine. 持球控制状态机
    catch_mode_e last_catch_mode;          //last state machine.持球上次控制状态机
    catch_motor_t motor_catch[2];          //CATCH motor data.持球电机数据
    pid_type_def motor_speed_pid[2];             //motor speed PID.持球电机速度pid
-   pid_type_def angle_to_motor_pid[2];              //follow angle PID.底盘跟随角度pid
+   pid_type_def angle_speed_pid[2];              //follow angle PID.底盘跟随角度pid
 
    const angle_read_t * p_angle_read;
    fp32 catch_angle[2];             //持球电机左侧和右侧的角度
@@ -161,10 +189,12 @@ typedef struct
    fp32 vy_used;
    fp32 wz_used; 
 
-  //  fp32 vleft_set;                      //CATCH set vertical speed,positive means forward,unit m/s.底盘设定速度 前进方向 前为正，单位 m/s
-  //  fp32 vright_set;                      //CATCH set horizontal speed,positive means left,unit m/s.底盘设定速度 左右方向 左为正，单位 m/s
+   bool_t is_catched;
+	 
+	 dynamic_catch_param_t dynamic_catch_param;
 
 } catch_move_t;
+
 
 /**
   * @brief          CATCH task, osDelay CATCH_CONTROL_TIME_MS (2ms) 

@@ -86,3 +86,10 @@ standard_tpye_c\remote_control.o: ../Middlewares/ST/STM32_USB_Device_Library/Cor
 standard_tpye_c\remote_control.o: ..\application\unpack_task.h
 standard_tpye_c\remote_control.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 standard_tpye_c\remote_control.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
+standard_tpye_c\remote_control.o: ..\application\chassis_task.h
+standard_tpye_c\remote_control.o: ..\application\CAN_receive.h
+standard_tpye_c\remote_control.o: ..\application\gimbal_task.h
+standard_tpye_c\remote_control.o: ..\components\controller\pid.h
+standard_tpye_c\remote_control.o: ..\components\algorithm\user_lib.h
+standard_tpye_c\remote_control.o: ..\application\catch_task.h
+standard_tpye_c\remote_control.o: ..\application\read_angle.h
