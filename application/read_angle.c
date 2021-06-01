@@ -98,7 +98,7 @@ void angle_usart_task(void const * argument)
         angle_read.adc4=(uint16_t)angle_read.Buf[1+2*3];
         angle_read.adc4<<=8;
         angle_read.adc4|=(uint16_t)angle_read.Buf[2+2*3];
-        osDelay(100);
+        osDelay(5);
     }
 }
 
