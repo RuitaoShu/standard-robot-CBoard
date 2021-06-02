@@ -66,7 +66,7 @@ void main()
         SendData(ADC_num[3]>>8);
         SendData(ADC_num[3]%0x00ff);
         SendData(0x73);
-        Delay_ms(500);		//@11.0592MHz
+        Delay_ms(5);		//@11.0592MHz
     }
 }
 
