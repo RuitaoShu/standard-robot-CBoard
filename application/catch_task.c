@@ -71,6 +71,27 @@ const angle_read_t * get_angle_point(void);
 static void catch_init(catch_move_t *catch_move_init);
 
 /**
+ * @brief                   车辆在不同的运动状态下，仅仅凭借角度环pid是不能可靠持球的
+ *                          需要在车辆的不同速度下动态的匹配持球轮的速度
+ * @param  catch_move_init  My Param doc
+ */
+static void init_dynamtic_catch_param(catch_move_t *catch_move_init);
+
+/**
+ * @brief  读取adc的值，类型转换后放入持球结构体
+ * @param  catch_move_init  持球结构体
+ */
+static void angle_sampling(catch_move_t *catch_move_init);
+
+/**
+ * @brief                   初始化角传的目标值，（可能会由于采样率过低导致初始化时读到的数据一样，或者是角传离线导致读到的值为0，
+ *                          你可以在本工程的read_angle.c文件下，设置C板采样的数据；和adc_to_uart工程里，设置adc转串板的发送数据）
+ *                          思路就是默认车是不持球的，初始化时 角传读到的值 与 持球时的角传的值 做差，得到目标值
+ * @param  catch_move_init  My Param doc
+ */
+static void init_aim_catch_angle(catch_move_t *catch_move_init);
+
+/**
   * @brief          set catch control mode, mainly call 'catch_behaviour_mode_set' function
   * @param[out]     catch_move_mode: "catch_move" valiable point
   * @retval         none
@@ -92,7 +113,7 @@ static void catch_set_mode(catch_move_t *catch_move_mode);
   * @param[out]     catch_move_transit:"catch_move"变量指针.
   * @retval         none
   */
-void catch_mode_change_control_transit(catch_move_t *catch_move_transit);
+static void catch_mode_change_control_transit(catch_move_t *catch_move_transit);
 /**
   * @brief          catch some measure data updata, such as motor speed, euler angle， robot speed
   * @param[out]     catch_move_update: "catch_move" valiable point
@@ -153,9 +174,13 @@ static void angle_vector_to_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wh
         pid_type_def *angle_speed_pid );
 
 static void multi_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wheel_speed[2],
-                                    pid_type_def *angle_speed_pid,
-                                    fp32 vx, fp32 vy, fp32 vz, dynamic_catch_param_t* dynamic_catch_param,
-                                    int16_t involution, bool_t is_catched);
+                                    pid_type_def *angle_speed_pid, catch_move_t *catch_state,                        
+                                    int16_t involution);
+// static void multi_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wheel_speed[2],
+//                                     pid_type_def *angle_speed_pid,
+//                                     catch_move_t *catch_state,
+//                                     fp32 vx, fp32 vy, fp32 vz, dynamic_catch_param_t* dynamic_catch_param,
+//                                     int16_t involution, bool_t is_catched);
 /**
  * @brief                     更据遥控器手动施加持续性内卷风量
  * @param  catch_wheel_speed  持球电机的的期望速度，[0:1]代表左右电机
@@ -205,7 +230,6 @@ void catch_task(void const *pvParameters)
     while (1)
     {
         //vTaskSuspendAll();
-        //catch_init(&catch_move);
         //set catch control mode
         //设置持球控制模式
         catch_set_mode(&catch_move);
@@ -297,10 +321,6 @@ static void catch_init(catch_move_t *catch_move_init)
     //持球角度环pid值,由角度传感器的值确定电机的速度
     const static fp32 angle_speed_pid[3] = {ANGLE_TO_MOTOR_SPEED_PID_KP, ANGLE_TO_MOTOR_SPEED_PID_KI, ANGLE_TO_MOTOR_SPEED_PID_KD};
 
-    //catch angle PID
-    //持球角度pid值
-    //const static fp32 catch_yaw_pid[3] = {CHASSIS_FOLLOW_GIMBAL_PID_KP, CHASSIS_FOLLOW_GIMBAL_PID_KI, CHASSIS_FOLLOW_GIMBAL_PID_KD};
-
     catch_move_init->vx=get_vx();
     catch_move_init->vy=get_vy();
     catch_move_init->wz=get_wz();
@@ -316,6 +336,18 @@ static void catch_init(catch_move_t *catch_move_init)
         PID_init(&catch_move_init->angle_speed_pid[i], PID_POSITION, angle_speed_pid, ANGLE_TO_MOTOR_PID_MAX_OUT, ANGLE_TO_MOTOR_PID_MAX_IOUT);
     }
 
+    init_dynamtic_catch_param(catch_move_init);
+
+    init_aim_catch_angle(catch_move_init);
+}
+
+/**
+ * @brief                   车辆在不同的运动状态下，仅仅凭借角度环pid是不能可靠持球的
+ *                          需要在车辆的不同速度下动态的匹配持球轮的速度
+ * @param  catch_move_init  My Param doc
+ */
+static void init_dynamtic_catch_param(catch_move_t *catch_move_init)
+{
     catch_move_init->dynamic_catch_param.dynamic_param=10;
     catch_move_init->dynamic_catch_param.left_vx_param=2.0;
     catch_move_init->dynamic_catch_param.left_vy_param=1.0;
@@ -329,7 +361,52 @@ static void catch_init(catch_move_t *catch_move_init)
     catch_move_init->dynamic_catch_param.vy_increase=1.0;
     catch_move_init->dynamic_catch_param.wz_decrease=0.6;
     catch_move_init->dynamic_catch_param.wz_increase=0.6;
+}
 
+/**
+ * @brief  读取adc的值，类型转换后放入持球结构体
+ * @param  catch_move_init  持球结构体
+ */
+static void angle_sampling(catch_move_t *catch_move_init)
+{
+    if(catch_move_init == NULL)
+    {
+        return;
+    }
+    if(catch_move_init->p_angle_read == NULL)
+    {
+        return;
+    }
+    uint32_t catch_angle[2]= {0,0};
+    //将采样到的uint16_t转换为uint32_t
+    catch_angle[0] = catch_move_init->p_angle_read->adc1;
+    catch_angle[1] = catch_move_init->p_angle_read->adc2;
+    //将uint32_t转换为fp32，存入结构体
+    catch_move_init->catch_angle[0] = 1.0 * catch_angle[0];
+    catch_move_init->catch_angle[1] = 1.0 * catch_angle[1];
+}
+
+/**
+ * @brief                   初始化角传的目标值，（可能会由于采样率过低导致初始化时读到的数据一样，或者是角传离线导致读到的值为0，
+ *                          你可以在本工程的read_angle.c文件下，设置C板采样的数据；和adc_to_uart工程里，设置adc转串板的发送数据）
+ *                          思路就是默认车是不持球的，初始化时 角传读到的值 与 持球时的角传的值 做差，得到目标值
+ * @param  catch_move_init  My Param doc
+ */
+static void init_aim_catch_angle(catch_move_t *catch_move_init)
+{
+	int i=0;
+    for(i=0;i<SAMPLING_TIME;i++)
+    {
+        angle_sampling(catch_move_init);
+        catch_move_init->left_aim_angle += catch_move_init->catch_angle[0];
+        catch_move_init->right_aim_angle += catch_move_init->catch_angle[1];
+        osDelay(10);
+    }
+    catch_move_init->left_aim_angle = catch_move_init->left_aim_angle/SAMPLING_TIME;
+    catch_move_init->right_aim_angle = catch_move_init->right_aim_angle/SAMPLING_TIME;
+    
+    catch_move_init->left_aim_angle = catch_move_init->left_aim_angle - NO_CATCH_TO_AIM_CATCH_OFFSET;
+    catch_move_init->right_aim_angle = catch_move_init->right_aim_angle + NO_CATCH_TO_AIM_CATCH_OFFSET;
 }
 
 /**
@@ -410,20 +487,18 @@ static void catch_feedback_update(catch_move_t *catch_move_update)
     {
         return;
     }
-    static uint32_t catch_angle[2]= {0,0};
-    catch_angle[0] = catch_move_update->p_angle_read->adc1;
-    catch_angle[1] = catch_move_update->p_angle_read->adc2;
     //更新底盘的运动状态
     catch_move_update->vx=get_vx();
     catch_move_update->vy=get_vy();
     catch_move_update->wz=get_wz();
 
-    //获得持球的角度值
-    catch_move_update->catch_angle[0] = 1.0 * catch_angle[0];
-    catch_move_update->catch_angle[1] = 1.0 * catch_angle[1];
+    //更新持球的角度值   
+    angle_sampling(catch_move_update);
 
     //判断是否持球
-    if(catch_angle[0]<SET_LEFT_AIM_ANGLE+CATCH_OFFSET && catch_angle[1]>SET_RIGHT_AIM_ANGLE-CATCH_OFFSET)
+    // if(catch_angle[0]<SET_LEFT_AIM_ANGLE+CATCH_OFFSET && catch_angle[1]>SET_RIGHT_AIM_ANGLE-CATCH_OFFSET)
+    if(catch_move_update->catch_angle[0]<catch_move_update->left_aim_angle + CATCH_OFFSET &&
+       catch_move_update->catch_angle[1]>catch_move_update->right_aim_angle - CATCH_OFFSET)
     {
         catch_move_update->is_catched = 1;
     } else {
@@ -506,11 +581,8 @@ static void catch_control_loop(catch_move_t *catch_move_control_loop)
     else if(catch_move_control_loop->catch_mode == CATCH_VECTOR_FOLLOW_CHASSIS_AND_ANGLE)
     {
         multi_catch_wheel_speed(catch_move_control_loop->catch_angle, catch_wheel_speed,
-                                catch_move_control_loop->angle_speed_pid,
-                                catch_move_control_loop->vx_used, catch_move_control_loop->vy_used, catch_move_control_loop->wz_used,
-                                &(catch_move_control_loop->dynamic_catch_param),
-                                catch_move_control_loop->catch_RC->rc.ch[CATCH_INVOLUTION_CHANNEL],
-                                catch_move_control_loop->is_catched);
+                                catch_move_control_loop->angle_speed_pid,catch_move_control_loop,
+                                catch_move_control_loop->catch_RC->rc.ch[CATCH_INVOLUTION_CHANNEL]);
     }
     //更据遥控器手动施加持续性内卷分量
     else if(catch_move_control_loop->catch_mode == CATCH_VECTOR_FOLLOW_INVOLUTION)
@@ -658,133 +730,89 @@ static void angle_vector_to_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wh
  * @param  involution       My Param doc
  */
 
-fp32 angle_catch_out[2] = {0,0};
-fp32 chassis_catch_out[2] = {0,0};
 
-fp32 left_vx_param = 2.0;
-fp32 left_vy_param = 1.0;
-fp32 left_wz_param = 0.6;
-fp32 right_vx_param = 2.0;
-fp32 right_vy_param = 1.0;
-fp32 right_wz_param = 0.6;
 
-fp32 dynamic_param = 10;
+// fp32 left_vx_param = 2.0;
+// fp32 left_vy_param = 1.0;
+// fp32 left_wz_param = 0.6;
+// fp32 right_vx_param = 2.0;
+// fp32 right_vy_param = 1.0;
+// fp32 right_wz_param = 0.6;
 
-fp32 vx_decrease = 0.5;
-fp32 vx_increase = 2.0;
+// fp32 dynamic_param = 10;
 
-fp32 vy_decrease = 1.0;
-fp32 vy_increase = 1.0;
+// fp32 vx_decrease = 0.5;
+// fp32 vx_increase = 2.0;
 
-fp32 wz_decrease = 0.6;
-fp32 wz_increase = 0.6;
+// fp32 vy_decrease = 1.0;
+// fp32 vy_increase = 1.0;
 
+// fp32 wz_decrease = 0.6;
+// fp32 wz_increase = 0.6;
+/**
+ * @brief                   
+ * @param  catch_angle      My Param doc
+ * @param  catch_wheel_speedMy Param doc
+ * @param  angle_speed_pid  My Param doc
+ * @param  catch_state      My Param doc
+ * @param  involution       My Param doc
+ */
 static void multi_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wheel_speed[2],
-                                    pid_type_def *angle_speed_pid,
-                                    fp32 vx, fp32 vy, fp32 wz, dynamic_catch_param_t* dynamic_catch_param,
-                                    int16_t involution,bool_t is_catched)
+                                    pid_type_def *angle_speed_pid, catch_move_t *catch_state,                        
+                                    int16_t involution)
 {
-
-
-//	  static fp32 increase_param = 1.8;
-//    static fp32 decrease_param = 0.5;
-    //补偿参数，补偿电机转速过慢导致的速度损失
-//		static fp32 compensate_param = 1.2;
-
-    if(is_catched)
+    if(catch_state == NULL)
     {
-        if(vx>0)//前进
-        {
-            dynamic_catch_param->left_vx_param = dynamic_catch_param->vx_decrease;
-            dynamic_catch_param->right_vx_param = dynamic_catch_param->vx_decrease;
-            left_vx_param = vx_decrease;
-            right_vx_param = vx_decrease;
-        }
-        else if(vx<0)//后退
-        {
-            dynamic_catch_param->left_vy_param = dynamic_catch_param->vx_increase;
-            dynamic_catch_param->right_vy_param = dynamic_catch_param->vx_increase;
-            left_vx_param = vx_increase;
-            right_vx_param = vx_increase;
-        }
-        if(vy>0)//右平移
-        {
-            dynamic_catch_param->left_vy_param = dynamic_catch_param->vy_decrease;
-            dynamic_catch_param->right_vy_param = dynamic_catch_param->vy_increase;
-            left_vy_param = vy_decrease;
-            right_vy_param = vy_increase;
-        }
-        else if(vy<0)//左平移
-        {
-            dynamic_catch_param->left_vy_param = dynamic_catch_param->vy_increase;
-            dynamic_catch_param->right_vy_param = dynamic_catch_param->vy_decrease;
-            left_vy_param = vy_increase;
-            right_vy_param = vy_decrease;
-        }
-        if(wz>0)//右旋转
-        {
-            dynamic_catch_param->left_wz_param = dynamic_catch_param->wz_decrease;
-            dynamic_catch_param->right_wz_param = dynamic_catch_param->wz_increase;
-            left_wz_param = wz_decrease;
-            right_wz_param = wz_increase;
-        }
-        else if(wz<0)//左旋转
-        {
-            dynamic_catch_param->left_wz_param = dynamic_catch_param->wz_increase;
-            dynamic_catch_param->right_wz_param = dynamic_catch_param->wz_decrease;
-            left_wz_param = wz_increase;
-            right_wz_param = wz_decrease;
-        }
-        angle_catch_out[0] = PID_calc(angle_speed_pid, catch_angle[0], SET_LEFT_AIM_ANGLE-dynamic_param*vx);
-        angle_catch_out[1] = PID_calc(angle_speed_pid, catch_angle[1], SET_RIGHT_AIM_ANGLE-dynamic_param*vx);
-
-        chassis_catch_out[0] = left_vx_param*vx - left_vy_param*vy - left_wz_param*wz;
-        chassis_catch_out[1] = -right_vx_param*vx - right_vy_param*vy - right_wz_param*wz;
+        return;
     }
-    else if (!is_catched)
+    static fp32 angle_catch_out[2] = {0,0};
+    static fp32 chassis_catch_out[2] = {0,0};
+    dynamic_catch_param_t dynamic_catch_param = catch_state->dynamic_catch_param;
+    if(catch_state->is_catched)
     {
-        angle_catch_out[0] = PID_calc(angle_speed_pid, catch_angle[0], SET_LEFT_AIM_ANGLE);
-        angle_catch_out[1] = PID_calc(angle_speed_pid, catch_angle[1], SET_RIGHT_AIM_ANGLE);
+        if(catch_state->vx > 0)//前进
+        {
+            dynamic_catch_param.left_vx_param = dynamic_catch_param.vx_decrease;
+            dynamic_catch_param.right_vx_param = dynamic_catch_param.vx_decrease;
+        }
+        else if(catch_state->vx < 0)//后退
+        {
+            dynamic_catch_param.left_vx_param = dynamic_catch_param.vx_increase;
+            dynamic_catch_param.right_vx_param = dynamic_catch_param.vx_increase;
+        }
+        if(catch_state->vy > 0)//右平移
+        {
+            dynamic_catch_param.left_vy_param = dynamic_catch_param.vy_decrease;
+            dynamic_catch_param.right_vy_param = dynamic_catch_param.vy_increase;
+        }
+        else if(catch_state->vy < 0)//左平移
+        {
+            dynamic_catch_param.left_vy_param = dynamic_catch_param.vy_increase;
+            dynamic_catch_param.right_vy_param = dynamic_catch_param.vy_decrease;
+        }
+        if(catch_state->wz > 0)//右旋转
+        {
+            dynamic_catch_param.left_wz_param = dynamic_catch_param.wz_decrease;
+            dynamic_catch_param.right_wz_param = dynamic_catch_param.wz_increase;
+        }
+        else if(catch_state->wz < 0)//左旋转
+        {
+            dynamic_catch_param.left_wz_param = dynamic_catch_param.wz_increase;
+            dynamic_catch_param.right_wz_param = dynamic_catch_param.wz_decrease;
+        }
+        angle_catch_out[0] = PID_calc(angle_speed_pid, catch_angle[0], catch_state->left_aim_angle + dynamic_catch_param.dynamic_param*catch_state->vx);
+        angle_catch_out[1] = PID_calc(angle_speed_pid, catch_angle[1], catch_state->right_aim_angle -dynamic_catch_param.dynamic_param*catch_state->vx);
+
+        chassis_catch_out[0] = dynamic_catch_param.left_vx_param*catch_state->vx - dynamic_catch_param.left_vy_param*catch_state->vy - dynamic_catch_param.left_wz_param*catch_state->wz;
+        chassis_catch_out[1] = -dynamic_catch_param.right_vx_param*catch_state->vx - dynamic_catch_param.right_vy_param*catch_state->vy - dynamic_catch_param.right_wz_param*catch_state->wz;
+    }
+    else if (!catch_state->is_catched)
+    {
+        angle_catch_out[0] = PID_calc(angle_speed_pid, catch_angle[0], catch_state->left_aim_angle);
+        angle_catch_out[1] = PID_calc(angle_speed_pid, catch_angle[1], catch_state->right_aim_angle);
         chassis_catch_out[0] = 0;
         chassis_catch_out[1] = 0;
     }
-
-
-
-
-
-//		if(vx > 0){
-//      left_vx_param = left_vx_param * decrease_param;
-//      right_vx_param = right_vx_param * decrease_param;
-//    }
-//    else if(vx < 0){
-//      left_vx_param = left_vx_param * increase_param;
-//      right_vx_param = right_vx_param * increase_param;
-//    }
-
-//    //y轴速度分量判断
-//    if(vy > 0){
-//      left_vy_param = left_vy_param * increase_param;
-//      right_vy_param = right_vy_param * decrease_param;
-//    }
-//    else if(vy < 0){
-//      left_vy_param = left_vy_param * decrease_param;
-//      right_vy_param = right_vy_param * increase_param;
-//    }
-
-//    //w轴速度分量判断
-//    if(wz > 0){
-//      left_wz_param = left_wz_param * increase_param;
-//      right_wz_param = -right_wz_param * decrease_param *compensate_param;
-//    }
-//    else if(wz < 0){
-//      left_wz_param = - left_wz_param * decrease_param * compensate_param;
-//      right_wz_param = right_wz_param * increase_param;
-//    }
-    //chassis_catch_out[0] = vx*left_vx_param - vy*left_vy_param + wz*left_wz_param;
-    //chassis_catch_out[1] = -vx*right_vx_param + vy*right_vy_param - wz*right_wz_param;
-
-
 
     out[0] = angle_catch_out[0]+chassis_catch_out[0];
     out[1] = angle_catch_out[1]+chassis_catch_out[1];

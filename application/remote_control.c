@@ -364,7 +364,7 @@ static void rc_to_usb(message_s* car_real_message, chassis_move_t* chassis_move,
     car_real_message->real_velocity_msg[0]=chassis_move->vx;
     car_real_message->real_velocity_msg[1]=chassis_move->vy;
     car_real_message->real_velocity_msg[2]=chassis_move->wz;
-    car_real_message->ball_msg[0] = catch_move->is_catched;
+    car_real_message->ball_msg[1] = (catch_move->is_catched)<<8;
 }
 /**
   * @brief          remote control protocol resolution

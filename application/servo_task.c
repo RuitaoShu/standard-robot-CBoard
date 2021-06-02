@@ -20,6 +20,7 @@
 #include "cmsis_os.h"
 #include "bsp_servo_pwm.h"
 #include "remote_control.h"
+#include "car_id.h"
 
 //遥控器控制舵机的通道
 #define SERVO_ANGLE_CHANNEL 3
