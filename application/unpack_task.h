@@ -68,8 +68,8 @@ typedef struct
   /* 轮速信息 */
   int32_t wheel_speed_msg[2];
 
-  /* 持球击球信息 */
-  uint8_t ball_msg[2];
+  /* 电量和持球击球信息 */
+  uint16_t ball_msg[2];
 }message_s;
 
 

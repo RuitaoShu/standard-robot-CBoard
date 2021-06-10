@@ -232,7 +232,7 @@ I (../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc/usbd_cdc.h)(0x607156
 I (../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_ioreq.h)(0x6071568D)
 I (../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_core.h)(0x6071568D)
 I (../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_ctlreq.h)(0x6071568D)
-I (..\application\unpack_task.h)(0x6093EE49)
+I (..\application\unpack_task.h)(0x60A0FF2E)
 I (B:\Download\ARM\ARMCC\include\stdarg.h)(0x5E8E2EB2)
 I (..\application\catch_task.h)(0x609D0A73)
 I (..\application\read_angle.h)(0x609D0A73)
@@ -2110,7 +2110,7 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h)(0x6071568C)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pcd.h)(0x6071568C)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_ll_usb.h)(0x6071568C)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pcd_ex.h)(0x6071568C)
-F (..\application\detect_task.c)(0x609D0A73)(--c99 -c --cpu Cortex-M4.fp -g -O0 --apcs=interwork --split_sections -I../Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I../Middlewares/Third_Party/FreeRTOS/Source/include -I../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I../Drivers/CMSIS/Include -I..\application -I..\bsp\boards -I..\components\devices -I..\components\algorithm -I..\components\algorithm\Include -I..\components\support -I..\application\protocol -I..\components\controller -I../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc-I "B:\Download\hawking car\master Lu\generation 4£¨git branch-yzz£©\MDK-ARM\RTE"-I B:\Download\ARM\PACK\ARM\CMSIS\4.2.0\CMSIS\Include-I B:\Download\ARM\PACK\Keil\STM32F4xx_DFP\2.15.0-D__UVISION_VERSION="514" -D_RTE_ -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING -DDEBUG_ENABLE_SEMIHOST-o standard_tpye_c\detect_task.o --omf_browse standard_tpye_c\detect_task.crf --depend standard_tpye_c\detect_task.d)
+F (..\application\detect_task.c)(0x60A0FC19)(--c99 -c --cpu Cortex-M4.fp -g -O0 --apcs=interwork --split_sections -I../Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I../Middlewares/Third_Party/FreeRTOS/Source/include -I../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I../Drivers/CMSIS/Include -I..\application -I..\bsp\boards -I..\components\devices -I..\components\algorithm -I..\components\algorithm\Include -I..\components\support -I..\application\protocol -I..\components\controller -I../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc-I "B:\Download\hawking car\master Lu\generation 4£¨git branch-yzz£©\MDK-ARM\RTE"-I B:\Download\ARM\PACK\ARM\CMSIS\4.2.0\CMSIS\Include-I B:\Download\ARM\PACK\Keil\STM32F4xx_DFP\2.15.0-D__UVISION_VERSION="514" -D_RTE_ -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING -DDEBUG_ENABLE_SEMIHOST-o standard_tpye_c\detect_task.o --omf_browse standard_tpye_c\detect_task.crf --depend standard_tpye_c\detect_task.d)
 I (..\application\detect_task.h)(0x609D0A73)
 I (..\application\struct_typedef.h)(0x6071568D)
 I (../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h)(0x6071568D)
@@ -2531,7 +2531,7 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pcd_ex.h)(0x6071568C)
 I (..\bsp\boards\bsp_usart.h)(0x6071568D)
 I (B:\Download\ARM\ARMCC\include\string.h)(0x5E8E2EB2)
 I (..\application\detect_task.h)(0x609D0A73)
-I (..\application\unpack_task.h)(0x6093EE49)
+I (..\application\unpack_task.h)(0x60A0FF2E)
 I (../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h)(0x6071568D)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h)(0x6071568D)
 I (../Inc/FreeRTOSConfig.h)(0x609D0A72)
@@ -3193,7 +3193,7 @@ I (../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc/usbd_cdc.h)(0x607156
 I (../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_ioreq.h)(0x6071568D)
 I (../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_core.h)(0x6071568D)
 I (../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_ctlreq.h)(0x6071568D)
-I (..\application\unpack_task.h)(0x6093EE49)
+I (..\application\unpack_task.h)(0x60A0FF2E)
 I (B:\Download\ARM\ARMCC\include\stdarg.h)(0x5E8E2EB2)
 F (..\application\protocol_receive_task.c)(0x609D0A73)(--c99 -c --cpu Cortex-M4.fp -g -O0 --apcs=interwork --split_sections -I../Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I../Middlewares/Third_Party/FreeRTOS/Source/include -I../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I../Drivers/CMSIS/Include -I..\application -I..\bsp\boards -I..\components\devices -I..\components\algorithm -I..\components\algorithm\Include -I..\components\support -I..\application\protocol -I..\components\controller -I../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc-I "B:\Download\hawking car\master Lu\generation 4£¨git branch-yzz£©\MDK-ARM\RTE"-I B:\Download\ARM\PACK\ARM\CMSIS\4.2.0\CMSIS\Include-I B:\Download\ARM\PACK\Keil\STM32F4xx_DFP\2.15.0-D__UVISION_VERSION="514" -D_RTE_ -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING -DDEBUG_ENABLE_SEMIHOST-o standard_tpye_c\protocol_receive_task.o --omf_browse standard_tpye_c\protocol_receive_task.crf --depend standard_tpye_c\protocol_receive_task.d)
 I (..\application\protocol_receive_task.h)(0x60925F9B)
@@ -3271,10 +3271,10 @@ I (../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc/usbd_cdc.h)(0x607156
 I (../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_ioreq.h)(0x6071568D)
 I (../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_core.h)(0x6071568D)
 I (../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_ctlreq.h)(0x6071568D)
-I (..\application\unpack_task.h)(0x6093EE49)
+I (..\application\unpack_task.h)(0x60A0FF2E)
 I (B:\Download\ARM\ARMCC\include\stdarg.h)(0x5E8E2EB2)
-F (..\application\unpack_task.c)(0x609269D5)(--c99 -c --cpu Cortex-M4.fp -g -O0 --apcs=interwork --split_sections -I../Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I../Middlewares/Third_Party/FreeRTOS/Source/include -I../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I../Drivers/CMSIS/Include -I..\application -I..\bsp\boards -I..\components\devices -I..\components\algorithm -I..\components\algorithm\Include -I..\components\support -I..\application\protocol -I..\components\controller -I../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc-I "B:\Download\hawking car\master Lu\generation 4£¨git branch-yzz£©\MDK-ARM\RTE"-I B:\Download\ARM\PACK\ARM\CMSIS\4.2.0\CMSIS\Include-I B:\Download\ARM\PACK\Keil\STM32F4xx_DFP\2.15.0-D__UVISION_VERSION="514" -D_RTE_ -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING -DDEBUG_ENABLE_SEMIHOST-o standard_tpye_c\unpack_task.o --omf_browse standard_tpye_c\unpack_task.crf --depend standard_tpye_c\unpack_task.d)
-I (..\application\unpack_task.h)(0x6093EE49)
+F (..\application\unpack_task.c)(0x60A10F87)(--c99 -c --cpu Cortex-M4.fp -g -O0 --apcs=interwork --split_sections -I../Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I../Middlewares/Third_Party/FreeRTOS/Source/include -I../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I../Drivers/CMSIS/Include -I..\application -I..\bsp\boards -I..\components\devices -I..\components\algorithm -I..\components\algorithm\Include -I..\components\support -I..\application\protocol -I..\components\controller -I../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc-I "B:\Download\hawking car\master Lu\generation 4£¨git branch-yzz£©\MDK-ARM\RTE"-I B:\Download\ARM\PACK\ARM\CMSIS\4.2.0\CMSIS\Include-I B:\Download\ARM\PACK\Keil\STM32F4xx_DFP\2.15.0-D__UVISION_VERSION="514" -D_RTE_ -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING -DDEBUG_ENABLE_SEMIHOST-o standard_tpye_c\unpack_task.o --omf_browse standard_tpye_c\unpack_task.crf --depend standard_tpye_c\unpack_task.d)
+I (..\application\unpack_task.h)(0x60A0FF2E)
 I (../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h)(0x6071568D)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h)(0x6071568D)
 I (B:\Download\ARM\ARMCC\include\stddef.h)(0x5E8E2EB2)
