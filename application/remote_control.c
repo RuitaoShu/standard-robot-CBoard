@@ -25,6 +25,9 @@
 #include "detect_task.h"
 
 #include "unpack_task.h"
+#include "chassis_task.h"
+#include "catch_task.h"
+
 
 //遥控器出错数据上限
 #define RC_CHANNAL_ERROR_VALUE 700
@@ -33,10 +36,16 @@ extern UART_HandleTypeDef huart3;
 extern DMA_HandleTypeDef hdma_usart3_rx;
 
 
+/* 实际储存信息的位置 */
+extern message_n command_message[1];
+extern message_s car_real_message[1];
 //上下位机通信过程使用的结构体
 extern protocol_unpack protocol_unpack_obj;
 //握手标志位
 extern uint8_t handshake_flag;
+//底盘，持球结构体
+extern chassis_move_t chassis_move;
+extern catch_move_t catch_move;
 
 /**
  * @brief                   取正函数
@@ -69,10 +78,15 @@ char get_switch_right_value(volatile const uint8_t *sbus_buf);
 
 /**
  * @brief                   又上位机的数据决定车辆的运动状态
- * @param  p_obj            上下位机通讯结构体
+ * @param  p_obj            My Param doc
+ * @param  command_message  My Param doc
+ * @param  car_real_message 上下位机通讯结构体
  * @param  rc_ctrl          车辆控制控制结构体
  */
-static void usb_to_rc(protocol_unpack* p_obj, RC_ctrl_t *rc_ctrl);
+static void usb_to_rc(protocol_unpack* p_obj,message_n* command_message, RC_ctrl_t *rc_ctrl);
+
+
+static void rc_to_usb(message_s* car_real_message, chassis_move_t* chassis_move, catch_move_t* catch_move);
 
 //remote control data
 //遥控器控制变量
@@ -269,12 +283,16 @@ void remote_data_dispatch(int ever_reset)
         {
             char switch_right = get_switch_right_value(sbus_rx_buf[ever_reset]);//遥控器右拨杆的值
             //拨杆在最下面，上位机全权控制
-            if(switch_right==3)
+            if(switch_right==2)
             {
                 /**
                  * @brief
                  */
-                usb_to_rc(&protocol_unpack_obj, &rc_ctrl);
+                if(protocol_unpack_obj.command_message != NULL && protocol_unpack_obj.car_real_message != NULL)
+                {
+                    usb_to_rc(&protocol_unpack_obj,command_message,&rc_ctrl);
+                    rc_to_usb(car_real_message, &chassis_move, &catch_move);
+                }
             }
             //否则，遥控器全权控制
             else {
@@ -293,7 +311,7 @@ void remote_data_dispatch(int ever_reset)
  */
 char get_switch_right_value(volatile const uint8_t *sbus_buf)
 {
-    return ((sbus_buf[5] >> 4) & 0x000C) >> 2;//遥控器右拨杆的值
+    return ((sbus_buf[5] >> 4) & 0x0003);//遥控器右拨杆的值
 }
 
 //取正函数
@@ -307,21 +325,46 @@ static int16_t RC_abs(int16_t value)
     {
         return -value;
     }
-}
+}/* 实际储存信息的位置 */
+
 /**
  * @brief                   又上位机的数据决定车辆的运动状态
  * @param  p_obj            上下位机通讯结构体
  * @param  rc_ctrl          车辆控制控制结构体
  */
-static void usb_to_rc(protocol_unpack* p_obj, RC_ctrl_t *rc_ctrl)
+
+
+/**
+ * @brief                   又上位机的数据决定车辆的运动状态
+ * @param  p_obj            My Param doc
+ * @param  command_message  My Param doc
+ * @param  car_real_message 上下位机通讯结构体
+ * @param  rc_ctrl          车辆控制控制结构体
+ */
+static void usb_to_rc(protocol_unpack* p_obj,message_n* command_message, RC_ctrl_t *rc_ctrl)
 {
-    rc_ctrl->rc.ch[0] = p_obj->velocity_message[1];     //y轴速度
-    rc_ctrl->rc.ch[1] = p_obj->velocity_message[0];     //x轴速度
-    rc_ctrl->rc.ch[2] = p_obj->velocity_message[2];     //w轴速度
-    rc_ctrl->rc.ch[3] = 0;                              //击球杆高度
-	rc_ctrl->rc.ch[4] = 0; 						        //	
-    rc_ctrl->rc.s[0] = 0;                   //!< Switch left
-    rc_ctrl->rc.s[1] = 0;                   //!< Switch right
+
+    rc_ctrl->rc.ch[0] = command_message->car_command[0];     //y轴速度
+    rc_ctrl->rc.ch[1] = command_message->car_command[1];     //x轴速度
+    rc_ctrl->rc.ch[2] = command_message->car_command[2];     //w轴速度
+    rc_ctrl->rc.ch[3] = command_message->shoot_command[0];   //击球杆高度
+    rc_ctrl->rc.ch[4] = command_message->shoot_command[1]; 	 //电容充放电
+    rc_ctrl->rc.s[0] = command_message->status_command[0];   //!< Switch right	2:无力3：底盘1：工程
+    rc_ctrl->rc.s[1] = command_message->status_command[0];   //!< Switch left		2:无力3：持球1：射击
+}
+
+/**
+ * @brief
+ * @param  car_real_message My Param doc
+ * @param  chassis_move     My Param doc
+ * @param  catch_move       My Param doc
+ */
+static void rc_to_usb(message_s* car_real_message, chassis_move_t* chassis_move, catch_move_t* catch_move)
+{
+    car_real_message->real_velocity_msg[0]=chassis_move->vx;
+    car_real_message->real_velocity_msg[1]=chassis_move->vy;
+    car_real_message->real_velocity_msg[2]=chassis_move->wz;
+    car_real_message->ball_msg[1] = (catch_move->is_catched)<<8;
 }
 /**
   * @brief          remote control protocol resolution

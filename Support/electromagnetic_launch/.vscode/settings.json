@@ -1,0 +1,8 @@
+{
+    "cortex-debug.armToolchainPath": "D:\\PROGRAMDATA\\STM32CUBE\\GNU-TOOLS-ARM-EMBEDDED\\BIN",
+    "cortex-debug.openocdPath": "D:\\PROGRAMDATA\\STM32CUBE\\OPENOCD\\OPENOCD-20201228-0.10.0\\BIN\\OPENOCD.EXE",
+    "files.associations": {
+        "diancitanshe.h": "c",
+        "electronic.h": "c"
+    }
+}

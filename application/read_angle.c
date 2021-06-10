@@ -35,14 +35,8 @@ uint8_t check_buf(void)
     * 数据流：两个字节ADC1 +两个字节ADC2 +两个字节ADC3 +两个字节ADC4传感 1-8
     * 包尾：一个字节 0x73   angle_read.Buf[9]
     */
-//    uint8_t i;
-//    uint16_t Checking[4];  //前四个分别为读取到的
     angle_read.flag=0;
     angle_read.num=0;
-//    Checking[0]=0x0000;
-//    Checking[1]=0x0000;
-//    Checking[2]=0x0000;
-//    Checking[3]=0x0000;
 
     __HAL_DMA_DISABLE(huart1.hdmarx);
 
@@ -98,7 +92,7 @@ void angle_usart_task(void const * argument)
         angle_read.adc4=(uint16_t)angle_read.Buf[1+2*3];
         angle_read.adc4<<=8;
         angle_read.adc4|=(uint16_t)angle_read.Buf[2+2*3];
-        osDelay(100);
+        osDelay(5);
     }
 }
 
@@ -112,7 +106,7 @@ void HAL_UART_RxCpltCallBack(UART_HandleTypeDef *huart)
     }
 }
 
-void HAL_UART_TxCpltCallBack(UART_HandleTypeDef *huart)
-{
+//void HAL_UART_TxCpltCallBack(UART_HandleTypeDef *huart)
+//{
 
-}
+//}

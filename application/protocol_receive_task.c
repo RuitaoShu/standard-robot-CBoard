@@ -1,3 +1,11 @@
+/*
+ * @Author: your name
+ * @Date: 2021-05-06 21:09:19
+ * @LastEditTime: 2021-05-15 08:34:38
+ * @LastEditors: your name
+ * @Description: In User Settings Edit
+ * @FilePath: \standard_robot\application\protocol_receive_task.c
+ */
 /**
  * @file protocol_receive_task.c
  * @author yzz 
@@ -47,7 +55,7 @@ void protocol_receive_task(void const * argument)
         //         /* 清空接受缓存区 */
 		// 		memset(usb_rcv_buf, 0, 128);
         //     }
-			osDelay(1);
+		//osDelay(1);
     }
 }
 

@@ -116,7 +116,8 @@ void catch_behaviour_mode_set(catch_move_t *catch_move_mode)
     if (switch_is_up(catch_move_mode->catch_RC->rc.s[CATCH_MODE_CHANNEL]))
     {
         //catch_behaviour_mode = CATCH_FOLLOW_INVOLUTION;
-				catch_behaviour_mode = CATCH_FOLLOW_ANGLE;
+		//catch_behaviour_mode = CATCH_FOLLOW_ANGLE;
+        catch_behaviour_mode=CATCH_FOLLOW_CHASSIS_AND_ANGLE;
     }
     else if (switch_is_mid(catch_move_mode->catch_RC->rc.s[CATCH_MODE_CHANNEL]))
     {
@@ -124,7 +125,8 @@ void catch_behaviour_mode_set(catch_move_t *catch_move_mode)
         //CATCH_ENGINEER_FOLLOW_CATCH_YAW,CATCH_NO_FOLLOW_YAW,CATCH_OPEN
         
         //catch_behaviour_mode =  CATCH_FOLLOW_CHASSIS;
-        catch_behaviour_mode = CATCH_FOLLOW_CHASSIS;
+        catch_behaviour_mode=CATCH_FOLLOW_CHASSIS_AND_ANGLE;
+        //catch_behaviour_mode = CATCH_FOLLOW_CHASSIS;
     }
     else if (switch_is_down(catch_move_mode->catch_RC->rc.s[CATCH_MODE_CHANNEL]))
     {

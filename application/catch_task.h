@@ -26,7 +26,7 @@
 #include "user_lib.h"
 #include "chassis_task.h"
 #include "read_angle.h"
-
+#include "car_id.h"
 
 //the channel num of controlling horizontal speed
 //左右的遥控器通道号码
@@ -52,31 +52,9 @@
 //选择持球状态 开关通道号
 #define CATCH_MODE_CHANNEL 1
 
-
-//不跟随云台的时候 遥控器的yaw遥杆（max 660）转化成车体旋转速度的比例
-#define CHASSIS_WZ_RC_SEN 0.01f
-
 //CATCH task control time  2ms
 //底盘任务控制间隔 2ms
 #define CATCH_CONTROL_TIME_MS 2
-//CATCH task control time 0.002s
-//底盘任务控制间隔 0.002s
-#define CATCH_CONTROL_TIME 0.002f
-//CATCH control frequence, no use now.
-//底盘任务控制频率，尚未使用这个宏
-#define CATCH_CONTROL_FREQUENCE 500.0f
-//CATCH 3508 max motor control current
-//底盘3508最大can发送电流值
-#define MAX_MOTOR_CAN_CURRENT 16000.0f
-//press the key, chassis will swing
-//底盘摇摆按键
-#define SWING_KEY KEY_PRESSED_OFFSET_CTRL
-//chassi forward, back, left, right key
-//底盘前后左右控制按键
-#define CATCH_FRONT_KEY KEY_PRESSED_OFFSET_W
-#define CATCH_BACK_KEY KEY_PRESSED_OFFSET_S
-#define CATCH_LEFT_KEY KEY_PRESSED_OFFSET_A
-#define CATCH_RIGHT_KEY KEY_PRESSED_OFFSET_D
 
 
 //m3508 rmp change to CATCH speed,
@@ -87,14 +65,6 @@
 //single CATCH motor max speed
 //单个底盘电机最大速度
 #define MAX_WHEEL_SPEED 4.0f
-//CATCH forward or back max speed
-//底盘运动过程最大前进速度
-#define NORMAL_MAX_CATCH_SPEED_X 2.0f
-//CATCH left or right max speed
-//底盘运动过程最大平移速度
-#define NORMAL_MAX_CATCH_SPEED_Y 1.5f
-
-#define CATCH_WZ_SET_SCALE 0.1f
 
 //CATCH motor speed PID
 //持球电机速度环PID
@@ -104,16 +74,28 @@
 #define M3505_MOTOR_SPEED_PID_MAX_OUT MAX_MOTOR_CAN_CURRENT
 #define M3505_MOTOR_SPEED_PID_MAX_IOUT 2000.0f
 
-#define ANGLE_TO_MOTOR_SPEED_PID_KP 0.2f
+//角度传感器角度环PID
+#define ANGLE_TO_MOTOR_SPEED_PID_KP 0.03f
 #define ANGLE_TO_MOTOR_SPEED_PID_KI 0.0f
-#define ANGLE_TO_MOTOR_SPEED_PID_KD 0.0f
-#define ANGLE_TO_MOTOR_PID_MAX_OUT 0.8f
+#define ANGLE_TO_MOTOR_SPEED_PID_KD 0.00015f
+#define ANGLE_TO_MOTOR_PID_MAX_OUT 1.9f
 #define ANGLE_TO_MOTOR_PID_MAX_IOUT 0.2f
 
-//持球时，期望的角度传感器的值
-#define SET_LEFT_AIM_ANGLE 350.0f
-#define SET_RIGHT_AIM_ANGLE 830.0f
+//初始化持球角度时采样的次数
+#define SAMPLING_TIME 10
+//完全无力和达到期望角度的角传之差
+#define NO_CATCH_TO_AIM_CATCH_OFFSET 50.0f
+//持球时，期望的角度传感器的值411-350 942-1005//420
+#ifdef CAR_ONE
+#define SET_LEFT_AIM_ANGLE 645.0f
+#define SET_RIGHT_AIM_ANGLE 125.0f
+#endif
 
+#ifdef CAR_TWO
+#define SET_LEFT_AIM_ANGLE 380.0f
+#define SET_RIGHT_AIM_ANGLE 305.0f
+#endif
+#define CATCH_OFFSET	30.0f
 
 extern chassis_move_t chassis_move;
 
@@ -138,18 +120,37 @@ typedef struct
 
 typedef struct
 {
+	fp32 left_vx_param;
+	fp32 left_vy_param;
+	fp32 left_wz_param;
+	fp32 right_vx_param;
+	fp32 right_vy_param;
+	fp32 right_wz_param;
+
+	fp32 dynamic_param;
+
+	fp32 vx_decrease;
+	fp32 vx_increase;
+
+	fp32 vy_decrease;
+	fp32 vy_increase;
+
+	fp32 wz_decrease;
+	fp32 wz_increase;
+}dynamic_catch_param_t;
+
+typedef struct
+{
    const chassis_move_t * p_chassis_move;
    const RC_ctrl_t *catch_RC;               //持球使用的遥控器指针, the point to remote control
    catch_mode_e catch_mode;               //state machine. 持球控制状态机
    catch_mode_e last_catch_mode;          //last state machine.持球上次控制状态机
    catch_motor_t motor_catch[2];          //CATCH motor data.持球电机数据
    pid_type_def motor_speed_pid[2];             //motor speed PID.持球电机速度pid
-   pid_type_def angle_to_motor_pid[2];              //follow angle PID.底盘跟随角度pid
+   pid_type_def angle_speed_pid[2];              //follow angle PID.底盘跟随角度pid
 
    const angle_read_t * p_angle_read;
    fp32 catch_angle[2];             //持球电机左侧和右侧的角度
-   //first_order_filter_type_t catch_cmd_slow_set_vx;  //use first order filter to slow set-point.使用一阶低通滤波减缓设定值
-   //first_order_filter_type_t catch_cmd_slow_set_vy;  //use first order filter to slow set-point.使用一阶低通滤波减缓设定值
 
    fp32 vx;                          //CATCH vertical speed, positive means forward,unit m/s. 底盘速度 前进方向 前为正，单位 m/s
    fp32 vy;                          //CATCH horizontal speed, positive means letf,unit m/s.底盘速度 左右方向 左为正  单位 m/s
@@ -161,10 +162,15 @@ typedef struct
    fp32 vy_used;
    fp32 wz_used; 
 
-  //  fp32 vleft_set;                      //CATCH set vertical speed,positive means forward,unit m/s.底盘设定速度 前进方向 前为正，单位 m/s
-  //  fp32 vright_set;                      //CATCH set horizontal speed,positive means left,unit m/s.底盘设定速度 左右方向 左为正，单位 m/s
+   bool_t is_catched;
+	 
+	 dynamic_catch_param_t dynamic_catch_param;
+
+   fp32 left_aim_angle;
+   fp32 right_aim_angle;
 
 } catch_move_t;
+
 
 /**
   * @brief          CATCH task, osDelay CATCH_CONTROL_TIME_MS (2ms) 

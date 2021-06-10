@@ -143,8 +143,8 @@ void protocol_send_task(void const * argument)
 
         
 
-        /* 调试中，当前发送频率2Hz */
-        osDelay(500);
+        /* 调试中，当前发送频率100Hz */
+        osDelay(10);
     }
 }
 

@@ -68,9 +68,8 @@ typedef struct
   /* 轮速信息 */
   int32_t wheel_speed_msg[2];
 
-  /* 电量和持球击球信息 */
-  uint16_t ball_msg[2];
-}message_s;
+  /* 持球击球信息 */
+  uint16_t ball_msg[2];}message_s;
 
 
 
@@ -130,4 +129,6 @@ typedef struct
 
 extern const message_n *get_command_message_point(void);
 extern const message_s *get_car_real_message_point(void);
+
+extern unsigned int check_bcc(unsigned char * data,unsigned int sum);
 
