@@ -31,7 +31,7 @@ typedef struct
   uint16_t adc2;  //ADC2值
   uint16_t adc3;  //ADC3值
   uint16_t adc4;  //ADC4值
-  uint8_t Buf[18];//缓存
+  uint8_t Buf[30];//缓存
   uint8_t num;//当前记录的数据位
   uint8_t flag;//接收完成数据位
 }angle_read_t;

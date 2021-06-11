@@ -88,7 +88,7 @@ void mcu_control()
     {
         STOP_SHOOTING();
     }
-    HAL_Delay(100);
+    HAL_Delay(10);
 }
 
 void exti_control()

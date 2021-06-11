@@ -150,7 +150,7 @@ static void catch_set_contorl(catch_move_t *catch_move_control);
   */
 static void catch_control_loop(catch_move_t *catch_move_control_loop);
 
-
+static void catch_tmp_move(fp32 catch_wheel_speed[2],catch_move_t *catch_state);
 //lyd add here
 /**
  * @brief  在这里，我希望可以通过底盘的速度解算出持球电机的速度，底盘的速度大概不会超过3米每秒
@@ -304,6 +304,7 @@ const angle_read_t * get_angle_point(void)
   * @param[out]     catch_move_init:"catch_move"变量指针.
   * @retval         none
   */
+
 static void catch_init(catch_move_t *catch_move_init)
 {
     if (catch_move_init == NULL)
@@ -394,19 +395,22 @@ static void angle_sampling(catch_move_t *catch_move_init)
  */
 static void init_aim_catch_angle(catch_move_t *catch_move_init)
 {
-	int i=0;
-    for(i=0;i<SAMPLING_TIME;i++)
-    {
-        angle_sampling(catch_move_init);
-        catch_move_init->left_aim_angle += catch_move_init->catch_angle[0];
-        catch_move_init->right_aim_angle += catch_move_init->catch_angle[1];
-        osDelay(10);
-    }
-    catch_move_init->left_aim_angle = catch_move_init->left_aim_angle/SAMPLING_TIME;
-    catch_move_init->right_aim_angle = catch_move_init->right_aim_angle/SAMPLING_TIME;
+	// int i=0;
+    // for(i=0;i<SAMPLING_TIME;i++)
+    // {
+    //     angle_sampling(catch_move_init);
+    //     catch_move_init->left_aim_angle += catch_move_init->catch_angle[0];
+    //     catch_move_init->right_aim_angle += catch_move_init->catch_angle[1];
+    //     osDelay(10);
+    // }
+    // catch_move_init->left_aim_angle = catch_move_init->left_aim_angle/SAMPLING_TIME;
+    // catch_move_init->right_aim_angle = catch_move_init->right_aim_angle/SAMPLING_TIME;
     
-    catch_move_init->left_aim_angle = catch_move_init->left_aim_angle - NO_CATCH_TO_AIM_CATCH_OFFSET;
-    catch_move_init->right_aim_angle = catch_move_init->right_aim_angle + NO_CATCH_TO_AIM_CATCH_OFFSET;
+    // catch_move_init->left_aim_angle = catch_move_init->left_aim_angle - NO_CATCH_TO_AIM_CATCH_OFFSET;
+    // catch_move_init->right_aim_angle = catch_move_init->right_aim_angle + NO_CATCH_TO_AIM_CATCH_OFFSET;
+		//由于read_angle.c 的问题，暂时这么操作
+	catch_move_init->left_aim_angle = SET_LEFT_AIM_ANGLE;
+    catch_move_init->right_aim_angle = SET_RIGHT_AIM_ANGLE;
 }
 
 /**
@@ -580,9 +584,11 @@ static void catch_control_loop(catch_move_t *catch_move_control_loop)
     //跟随底盘和角度传感器的状态解算出持球的速度
     else if(catch_move_control_loop->catch_mode == CATCH_VECTOR_FOLLOW_CHASSIS_AND_ANGLE)
     {
-        multi_catch_wheel_speed(catch_move_control_loop->catch_angle, catch_wheel_speed,
-                                catch_move_control_loop->angle_speed_pid,catch_move_control_loop,
-                                catch_move_control_loop->catch_RC->rc.ch[CATCH_INVOLUTION_CHANNEL]);
+			  //catch_tmp_move(catch_wheel_speed,catch_move_control_loop);
+			  //catch_no_move(catch_wheel_speed);
+       multi_catch_wheel_speed(catch_move_control_loop->catch_angle, catch_wheel_speed,
+                               catch_move_control_loop->angle_speed_pid,catch_move_control_loop,
+                               catch_move_control_loop->catch_RC->rc.ch[CATCH_INVOLUTION_CHANNEL]);
     }
     //更据遥控器手动施加持续性内卷分量
     else if(catch_move_control_loop->catch_mode == CATCH_VECTOR_FOLLOW_INVOLUTION)
@@ -730,25 +736,6 @@ static void angle_vector_to_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wh
  * @param  involution       My Param doc
  */
 
-
-
-// fp32 left_vx_param = 2.0;
-// fp32 left_vy_param = 1.0;
-// fp32 left_wz_param = 0.6;
-// fp32 right_vx_param = 2.0;
-// fp32 right_vy_param = 1.0;
-// fp32 right_wz_param = 0.6;
-
-// fp32 dynamic_param = 10;
-
-// fp32 vx_decrease = 0.5;
-// fp32 vx_increase = 2.0;
-
-// fp32 vy_decrease = 1.0;
-// fp32 vy_increase = 1.0;
-
-// fp32 wz_decrease = 0.6;
-// fp32 wz_increase = 0.6;
 /**
  * @brief                   
  * @param  catch_angle      My Param doc
@@ -839,6 +826,12 @@ static void rc_involution_to_catch_wheel_speed(fp32 catch_wheel_speed[2], int16_
     catch_wheel_speed[1] = involution_param;
 }
 
+static void catch_tmp_move(fp32 catch_wheel_speed[2],catch_move_t *catch_state)
+{
+    catch_wheel_speed[0] = -0.5 + catch_state->vx;
+    catch_wheel_speed[1] = 0.5 - catch_state->vx;
+	
+}
 
 /**
  * @brief   Get the vx object, 返回x轴方向的速度

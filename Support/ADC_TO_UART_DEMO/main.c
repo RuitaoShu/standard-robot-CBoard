@@ -36,7 +36,7 @@ void main()
     UartInit();		//115200bps@ 33.1776MHz
     ADC_Init();
     //Uart2Init();		//115200bps@33.1776MHz  ´®¿Ú2
-    Delay_ms(50000);		//@11.0592MHz
+    Delay_ms(100);		//@11.0592MHz
     while(1)
     {
         /*
@@ -53,7 +53,6 @@ void main()
         {
             ADC_num[i]=ADC_Change(1+i);
             ADC_ALL+=ADC_num[i];
-            Delay_ms(50);
         }
 
         SendData(0x2d);
