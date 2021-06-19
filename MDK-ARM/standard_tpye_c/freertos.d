@@ -104,4 +104,5 @@ standard_tpye_c\freertos.o: ..\application\unpack_task.h
 standard_tpye_c\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 standard_tpye_c\freertos.o: ..\application\catch_task.h
 standard_tpye_c\freertos.o: ..\application\read_angle.h
+standard_tpye_c\freertos.o: ..\application\car_id.h
 standard_tpye_c\freertos.o: ..\application\electronic.h

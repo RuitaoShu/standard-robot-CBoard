@@ -1,4 +1,4 @@
-BL51 BANKED LINKER/LOCATER V6.22                                                        05/19/2021  11:43:45  PAGE 1
+BL51 BANKED LINKER/LOCATER V6.22                                                        06/11/2021  17:19:43  PAGE 1
 
 
 BL51 BANKED LINKER/LOCATER V6.22, INVOKED BY:
@@ -34,14 +34,14 @@ LINK MAP OF MODULE:  .\Objects\STC8H1K08 (MAIN)
             CODE    001EH     0001H     UNIT         ?PR?UART?MAIN
                     001FH     0004H                  *** GAP ***
             CODE    0023H     0003H     ABSOLUTE     
-            CODE    0026H     0093H     UNIT         ?PR?MAIN?MAIN
-            CODE    00B9H     006EH     UNIT         ?C?LIB_CODE
-            CODE    0127H     005AH     UNIT         ?PR?_ADC_CHANGE?MAIN
-            CODE    0181H     0025H     UNIT         ?PR?_SEND_STR?MAIN
-            CODE    01A6H     0016H     UNIT         ?PR?_DELAY_MS?MAIN
-            CODE    01BCH     0013H     UNIT         ?PR?ADC_INIT?MAIN
-            CODE    01CFH     0011H     UNIT         ?PR?_SENDDATA?MAIN
-            CODE    01E0H     000CH     UNIT         ?C_C51STARTUP
+            CODE    0026H     008CH     UNIT         ?PR?MAIN?MAIN
+            CODE    00B2H     006EH     UNIT         ?C?LIB_CODE
+            CODE    0120H     005AH     UNIT         ?PR?_ADC_CHANGE?MAIN
+            CODE    017AH     0025H     UNIT         ?PR?_SEND_STR?MAIN
+            CODE    019FH     0016H     UNIT         ?PR?_DELAY_MS?MAIN
+            CODE    01B5H     0013H     UNIT         ?PR?ADC_INIT?MAIN
+            CODE    01C8H     0011H     UNIT         ?PR?_SENDDATA?MAIN
+            CODE    01D9H     000CH     UNIT         ?C_C51STARTUP
 
 
 
@@ -59,7 +59,7 @@ SEGMENT                          DATA_GROUP
   +--> ?PR?ADC_INIT?MAIN
   +--> ?PR?_DELAY_MS?MAIN
   +--> ?PR?_ADC_CHANGE?MAIN
-BL51 BANKED LINKER/LOCATER V6.22                                                      05/19/2021  11:43:45  PAGE 2
+BL51 BANKED LINKER/LOCATER V6.22                                                      06/11/2021  17:19:43  PAGE 2
 
 
   +--> ?PR?_SENDDATA?MAIN
@@ -82,7 +82,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\STC8H1K08 (MAIN)
   D:00C0H         PUBLIC        P4
   D:00C8H         PUBLIC        P5
   B:00A8H.7       PUBLIC        EA
-  C:01D8H         PUBLIC        _SendData
+  C:01D1H         PUBLIC        _SendData
   D:00BAH         PUBLIC        P_SW2
   D:00A8H         PUBLIC        IE
   D:00BDH         PUBLIC        ADC_RES
@@ -91,23 +91,23 @@ SYMBOL TABLE OF MODULE:  .\Objects\STC8H1K08 (MAIN)
   D:00DEH         PUBLIC        ADCCFG
   B:0098H.1       PUBLIC        TI
   C:0026H         PUBLIC        main
-  C:0181H         PUBLIC        _Send_Str
+  C:017AH         PUBLIC        _Send_Str
   D:00BCH         PUBLIC        ADC_CONTR
   D:0099H         PUBLIC        SBUF
-  C:01A6H         PUBLIC        _Delay_ms
+  C:019FH         PUBLIC        _Delay_ms
   D:0098H         PUBLIC        SCON
   C:0003H         PUBLIC        UartInit
   D:0089H         PUBLIC        TMOD
   D:0088H         PUBLIC        TCON
   C:001EH         PUBLIC        UART
-  C:01BCH         PUBLIC        ADC_Init
+  C:01B5H         PUBLIC        ADC_Init
   D:008EH         PUBLIC        AUXR
   B:00A8H.3       PUBLIC        ET1
   D:008DH         PUBLIC        TH1
   D:008BH         PUBLIC        TL1
   B:0088H.6       PUBLIC        TR1
   D:00BEH         PUBLIC        ADC_RESL
-  C:0127H         PUBLIC        _ADC_Change
+  C:0120H         PUBLIC        _ADC_Change
   D:00D0H         PUBLIC        PSW
   -------         PROC          MAIN
   -------         DO            
@@ -119,7 +119,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\STC8H1K08 (MAIN)
   C:0026H         LINE#         32
   C:0026H         LINE#         36
   C:0029H         LINE#         37
-BL51 BANKED LINKER/LOCATER V6.22                                                      05/19/2021  11:43:45  PAGE 3
+BL51 BANKED LINKER/LOCATER V6.22                                                      06/11/2021  17:19:43  PAGE 3
 
 
   C:002CH         LINE#         39
@@ -131,34 +131,33 @@ SYMBOL TABLE OF MODULE:  .\Objects\STC8H1K08 (MAIN)
   C:003AH         LINE#         54
   C:004DH         LINE#         55
   C:0061H         LINE#         56
-  C:0068H         LINE#         57
-  C:0071H         LINE#         59
-  C:0076H         LINE#         60
+  C:006AH         LINE#         58
+  C:006FH         LINE#         59
+  C:0075H         LINE#         60
   C:007CH         LINE#         61
-  C:0083H         LINE#         62
+  C:0082H         LINE#         62
   C:0089H         LINE#         63
-  C:0090H         LINE#         64
+  C:008FH         LINE#         64
   C:0096H         LINE#         65
-  C:009DH         LINE#         66
+  C:009CH         LINE#         66
   C:00A3H         LINE#         67
-  C:00AAH         LINE#         68
+  C:00A8H         LINE#         68
   C:00AFH         LINE#         69
-  C:00B6H         LINE#         70
   -------         ENDPROC       MAIN
   -------         PROC          UARTINIT
+  C:0003H         LINE#         75
   C:0003H         LINE#         76
   C:0003H         LINE#         77
-  C:0003H         LINE#         78
-  C:0006H         LINE#         79
-  C:0009H         LINE#         80
-  C:000CH         LINE#         81
-  C:000FH         LINE#         82
-  C:0012H         LINE#         83
-  C:0015H         LINE#         84
-  C:0017H         LINE#         85
-  C:0019H         LINE#         86
-  C:001BH         LINE#         87
-  C:001DH         LINE#         88
+  C:0006H         LINE#         78
+  C:0009H         LINE#         79
+  C:000CH         LINE#         80
+  C:000FH         LINE#         81
+  C:0012H         LINE#         82
+  C:0015H         LINE#         83
+  C:0017H         LINE#         84
+  C:0019H         LINE#         85
+  C:001BH         LINE#         86
+  C:001DH         LINE#         87
   -------         ENDPROC       UARTINIT
   -------         PROC          _DELAY_MS
   D:0006H         SYMBOL        ms
@@ -166,112 +165,112 @@ SYMBOL TABLE OF MODULE:  .\Objects\STC8H1K08 (MAIN)
   D:0005H         SYMBOL        i
   D:0004H         SYMBOL        j
   -------         ENDDO         
-  C:01A6H         LINE#         90
-  C:01A6H         LINE#         91
-  C:01A6H         LINE#         93
-  C:01B0H         LINE#         94
-  C:01B0H         LINE#         95
-  C:01B1H         LINE#         96
-  C:01B3H         LINE#         97
-  C:01B5H         LINE#         99
-  C:01B5H         LINE#         100
-  C:01B7H         LINE#         101
-  C:01B9H         LINE#         102
-  C:01BBH         LINE#         103
+  C:019FH         LINE#         89
+  C:019FH         LINE#         90
+  C:019FH         LINE#         92
+  C:01A9H         LINE#         93
+  C:01A9H         LINE#         94
+  C:01AAH         LINE#         95
+  C:01ACH         LINE#         96
+  C:01AEH         LINE#         98
+  C:01AEH         LINE#         99
+  C:01B0H         LINE#         100
+  C:01B2H         LINE#         101
+  C:01B4H         LINE#         102
   -------         ENDPROC       _DELAY_MS
-BL51 BANKED LINKER/LOCATER V6.22                                                      05/19/2021  11:43:45  PAGE 4
+  C:01C8H         SYMBOL        L?0036
+BL51 BANKED LINKER/LOCATER V6.22                                                      06/11/2021  17:19:43  PAGE 4
 
 
-  C:01CFH         SYMBOL        L?0036
   -------         PROC          L?0035
   -------         ENDPROC       L?0035
-  C:01CFH         SYMBOL        L?0036
+  C:01C8H         SYMBOL        L?0036
   -------         PROC          _SENDDATA
   D:0007H         SYMBOL        dat
-  C:01D8H         LINE#         108
-  C:01D8H         LINE#         109
-  C:01D8H         LINE#         110
-  C:01DAH         LINE#         111
-  C:01DDH         LINE#         112
-  C:01DFH         LINE#         113
+  C:01D1H         LINE#         107
+  C:01D1H         LINE#         108
+  C:01D1H         LINE#         109
+  C:01D3H         LINE#         110
+  C:01D6H         LINE#         111
+  C:01D8H         LINE#         112
   -------         ENDPROC       _SENDDATA
   -------         PROC          _SEND_STR
   D:0013H         SYMBOL        str
-  C:0181H         LINE#         115
-  C:0187H         LINE#         116
-  C:0187H         LINE#         117
-  C:0192H         LINE#         118
-  C:0192H         LINE#         119
-  C:01A3H         LINE#         120
-  C:01A5H         LINE#         121
+  C:017AH         LINE#         114
+  C:0180H         LINE#         115
+  C:0180H         LINE#         116
+  C:018BH         LINE#         117
+  C:018BH         LINE#         118
+  C:019CH         LINE#         119
+  C:019EH         LINE#         120
   -------         ENDPROC       _SEND_STR
   -------         PROC          ADC_INIT
-  C:01BCH         LINE#         125
-  C:01BCH         LINE#         126
-  C:01BCH         LINE#         127
-  C:01BFH         LINE#         128
-  C:01C2H         LINE#         129
-  C:01C5H         LINE#         131
-  C:01C8H         LINE#         132
-  C:01CBH         LINE#         133
-  C:01CEH         LINE#         134
+  C:01B5H         LINE#         124
+  C:01B5H         LINE#         125
+  C:01B5H         LINE#         126
+  C:01B8H         LINE#         127
+  C:01BBH         LINE#         128
+  C:01BEH         LINE#         130
+  C:01C1H         LINE#         131
+  C:01C4H         LINE#         132
+  C:01C7H         LINE#         133
   -------         ENDPROC       ADC_INIT
   -------         PROC          _ADC_CHANGE
   D:0007H         SYMBOL        channel
   -------         DO            
   D:0004H         SYMBOL        ADC_Dat
   -------         ENDDO         
-  C:0127H         LINE#         137
-  C:0127H         LINE#         138
-  C:0127H         LINE#         140
-  C:012AH         LINE#         141
-  C:012CH         LINE#         142
-  C:012EH         LINE#         143
-  C:0131H         LINE#         144
-  C:0140H         LINE#         145
-  C:0140H         LINE#         146
-  C:0140H         LINE#         147
-  C:0143H         LINE#         148
-  C:0145H         LINE#         149
-  C:0145H         LINE#         150
-  C:0148H         LINE#         151
-  C:014AH         LINE#         152
-  C:014AH         LINE#         153
-  C:014DH         LINE#         154
-  C:014FH         LINE#         155
-BL51 BANKED LINKER/LOCATER V6.22                                                      05/19/2021  11:43:45  PAGE 5
+  C:0120H         LINE#         136
+  C:0120H         LINE#         137
+  C:0120H         LINE#         139
+  C:0123H         LINE#         140
+  C:0125H         LINE#         141
+  C:0127H         LINE#         142
+  C:012AH         LINE#         143
+  C:0139H         LINE#         144
+  C:0139H         LINE#         145
+  C:0139H         LINE#         146
+  C:013CH         LINE#         147
+  C:013EH         LINE#         148
+  C:013EH         LINE#         149
+  C:0141H         LINE#         150
+  C:0143H         LINE#         151
+  C:0143H         LINE#         152
+  C:0146H         LINE#         153
+  C:0148H         LINE#         154
+  C:0148H         LINE#         155
+BL51 BANKED LINKER/LOCATER V6.22                                                      06/11/2021  17:19:43  PAGE 5
 
 
-  C:014FH         LINE#         156
-  C:0152H         LINE#         157
-  C:0152H         LINE#         158
-  C:0152H         LINE#         159
-  C:0153H         LINE#         160
-  C:0154H         LINE#         161
-  C:0159H         LINE#         162
-  C:015CH         LINE#         163
-  C:015FH         LINE#         164
-  C:0164H         LINE#         165
-  C:0173H         LINE#         166
-  C:017CH         LINE#         168
-  C:0180H         LINE#         169
+  C:014BH         LINE#         156
+  C:014BH         LINE#         157
+  C:014BH         LINE#         158
+  C:014CH         LINE#         159
+  C:014DH         LINE#         160
+  C:0152H         LINE#         161
+  C:0155H         LINE#         162
+  C:0158H         LINE#         163
+  C:015DH         LINE#         164
+  C:016CH         LINE#         165
+  C:0175H         LINE#         167
+  C:0179H         LINE#         168
   -------         ENDPROC       _ADC_CHANGE
   -------         PROC          UART
-  C:001EH         LINE#         173
-  C:001EH         LINE#         176
+  C:001EH         LINE#         172
+  C:001EH         LINE#         175
   -------         ENDPROC       UART
   -------         ENDMOD        MAIN
 
   -------         MODULE        ?C?CLDPTR
-  C:00B9H         PUBLIC        ?C?CLDPTR
+  C:00B2H         PUBLIC        ?C?CLDPTR
   -------         ENDMOD        ?C?CLDPTR
 
   -------         MODULE        ?C?UIDIV
-  C:00D2H         PUBLIC        ?C?UIDIV
+  C:00CBH         PUBLIC        ?C?UIDIV
   -------         ENDMOD        ?C?UIDIV
 
 *** WARNING L16: UNCALLED SEGMENT, IGNORED FOR OVERLAY PROCESS
     SEGMENT: ?PR?_SEND_STR?MAIN
 
-Program Size: data=23.0 xdata=0 code=488
+Program Size: data=23.0 xdata=0 code=481
 LINK/LOCATE RUN COMPLETE.  1 WARNING(S),  0 ERROR(S)

@@ -101,7 +101,7 @@ osThreadId testHandle;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
-   
+
 /* USER CODE END FunctionPrototypes */
 
 void test_task(void const * argument);
@@ -118,27 +118,27 @@ void vApplicationGetTimerTaskMemory( StaticTask_t **ppxTimerTaskTCBBuffer, Stack
 /* USER CODE BEGIN GET_IDLE_TASK_MEMORY */
 static StaticTask_t xIdleTaskTCBBuffer;
 static StackType_t xIdleStack[configMINIMAL_STACK_SIZE];
-  
+
 void vApplicationGetIdleTaskMemory( StaticTask_t **ppxIdleTaskTCBBuffer, StackType_t **ppxIdleTaskStackBuffer, uint32_t *pulIdleTaskStackSize )
 {
-  *ppxIdleTaskTCBBuffer = &xIdleTaskTCBBuffer;
-  *ppxIdleTaskStackBuffer = &xIdleStack[0];
-  *pulIdleTaskStackSize = configMINIMAL_STACK_SIZE;
-  /* place for user code */
-}                   
+    *ppxIdleTaskTCBBuffer = &xIdleTaskTCBBuffer;
+    *ppxIdleTaskStackBuffer = &xIdleStack[0];
+    *pulIdleTaskStackSize = configMINIMAL_STACK_SIZE;
+    /* place for user code */
+}
 /* USER CODE END GET_IDLE_TASK_MEMORY */
 
 /* USER CODE BEGIN GET_TIMER_TASK_MEMORY */
 static StaticTask_t xTimerTaskTCBBuffer;
 static StackType_t xTimerStack[configTIMER_TASK_STACK_DEPTH];
-  
-void vApplicationGetTimerTaskMemory( StaticTask_t **ppxTimerTaskTCBBuffer, StackType_t **ppxTimerTaskStackBuffer, uint32_t *pulTimerTaskStackSize )  
+
+void vApplicationGetTimerTaskMemory( StaticTask_t **ppxTimerTaskTCBBuffer, StackType_t **ppxTimerTaskStackBuffer, uint32_t *pulTimerTaskStackSize )
 {
-  *ppxTimerTaskTCBBuffer = &xTimerTaskTCBBuffer;
-  *ppxTimerTaskStackBuffer = &xTimerStack[0];
-  *pulTimerTaskStackSize = configTIMER_TASK_STACK_DEPTH;
-  /* place for user code */
-}                   
+    *ppxTimerTaskTCBBuffer = &xTimerTaskTCBBuffer;
+    *ppxTimerTaskStackBuffer = &xTimerStack[0];
+    *pulTimerTaskStackSize = configTIMER_TASK_STACK_DEPTH;
+    /* place for user code */
+}
 /* USER CODE END GET_TIMER_TASK_MEMORY */
 
 /**
@@ -147,33 +147,33 @@ void vApplicationGetTimerTaskMemory( StaticTask_t **ppxTimerTaskTCBBuffer, Stack
   * @retval None
   */
 void MX_FREERTOS_Init(void) {
-  /* USER CODE BEGIN Init */
-       
-  /* USER CODE END Init */
+    /* USER CODE BEGIN Init */
 
-  /* USER CODE BEGIN RTOS_MUTEX */
-  /* add mutexes, ... */
-  /* USER CODE END RTOS_MUTEX */
+    /* USER CODE END Init */
 
-  /* USER CODE BEGIN RTOS_SEMAPHORES */
-  /* add semaphores, ... */
-  /* USER CODE END RTOS_SEMAPHORES */
+    /* USER CODE BEGIN RTOS_MUTEX */
+    /* add mutexes, ... */
+    /* USER CODE END RTOS_MUTEX */
 
-  /* USER CODE BEGIN RTOS_TIMERS */
-  /* start timers, add new ones, ... */
-  /* USER CODE END RTOS_TIMERS */
+    /* USER CODE BEGIN RTOS_SEMAPHORES */
+    /* add semaphores, ... */
+    /* USER CODE END RTOS_SEMAPHORES */
 
-  /* USER CODE BEGIN RTOS_QUEUES */
-  /* add queues, ... */
-  /* USER CODE END RTOS_QUEUES */
+    /* USER CODE BEGIN RTOS_TIMERS */
+    /* start timers, add new ones, ... */
+    /* USER CODE END RTOS_TIMERS */
 
-  /* Create the thread(s) */
-  /* definition and creation of test */
-  osThreadDef(test, test_task, osPriorityNormal, 0, 128);
-  testHandle = osThreadCreate(osThread(test), NULL);
+    /* USER CODE BEGIN RTOS_QUEUES */
+    /* add queues, ... */
+    /* USER CODE END RTOS_QUEUES */
 
-  /* USER CODE BEGIN RTOS_THREADS */
-  /* add threads, ... */
+    /* Create the thread(s) */
+    /* definition and creation of test */
+    osThreadDef(test, test_task, osPriorityNormal, 0, 128);
+    testHandle = osThreadCreate(osThread(test), NULL);
+
+    /* USER CODE BEGIN RTOS_THREADS */
+    /* add threads, ... */
     osThreadDef(cali, calibrate_task, osPriorityNormal, 0, 512);
     calibrate_tast_handle = osThreadCreate(osThread(cali), NULL);
 
@@ -185,16 +185,6 @@ void MX_FREERTOS_Init(void) {
 
 //    osThreadDef(gimbalTask, gimbal_task, osPriorityHigh, 0, 512);
 //    gimbalTaskHandle = osThreadCreate(osThread(gimbalTask), NULL);
-
-    //lyd add here
-    osThreadDef(CatchTask, catch_task, osPriorityHigh, 0, 256);
-    catchTaskHandle = osThreadCreate(osThread(CatchTask), NULL);
-		//lyd zyf add here
-		osThreadDef(ANGLE, angle_usart_task, osPriorityNormal, 0, 256);
-		AngleTaskHandle = osThreadCreate(osThread(ANGLE), NULL);
-		
-//		osThreadDef(ELECTRONIC, electronic_task, osPriorityNormal, 0, 256);
-//		AngleTaskHandle = osThreadCreate(osThread(ELECTRONIC), NULL);
 
     osThreadDef(imuTask, INS_task, osPriorityRealtime, 0, 1024);
     imuTaskHandle = osThreadCreate(osThread(imuTask), NULL);
@@ -220,43 +210,51 @@ void MX_FREERTOS_Init(void) {
     osThreadDef(SERVO, servo_task, osPriorityNormal, 0, 128);
     servo_task_handle = osThreadCreate(osThread(SERVO), NULL);
 
+    //lyd add here
+    osThreadDef(CatchTask, catch_task, osPriorityAboveNormal, 0, 256);
+    catchTaskHandle = osThreadCreate(osThread(CatchTask), NULL);
+    //lyd zyf add here
+    osThreadDef(ANGLE, angle_usart_task, osPriorityAboveNormal, 0, 256);
+    AngleTaskHandle = osThreadCreate(osThread(ANGLE), NULL);
 
+    osThreadDef(ELECTRONIC, electronic_task, osPriorityNormal, 0, 256);
+    AngleTaskHandle = osThreadCreate(osThread(ELECTRONIC), NULL);
     // yzz add here
-	osThreadDef(USBsend, protocol_send_task, osPriorityLow, 0, 256);
-	protocol_send_task_handle = osThreadCreate(osThread(USBsend), NULL);
+    osThreadDef(USBsend, protocol_send_task, osPriorityLow, 0, 256);
+    protocol_send_task_handle = osThreadCreate(osThread(USBsend), NULL);
 
-	osThreadDef(USBreceive, protocol_receive_task, osPriorityLow, 0, 256);
-	protocol_receive_task_handle = osThreadCreate(osThread(USBreceive), NULL);
+    osThreadDef(USBreceive, protocol_receive_task, osPriorityLow, 0, 256);
+    protocol_receive_task_handle = osThreadCreate(osThread(USBreceive), NULL);
 
-	osThreadDef(USBunpack, unpack_task, osPriorityLow, 0, 256);
-	unpack_task_handle = osThreadCreate(osThread(USBunpack), NULL);
-  /* USER CODE END RTOS_THREADS */
+    osThreadDef(USBunpack, unpack_task, osPriorityLow, 0, 256);
+    unpack_task_handle = osThreadCreate(osThread(USBunpack), NULL);
+    /* USER CODE END RTOS_THREADS */
 
 }
 
 /* USER CODE BEGIN Header_test_task */
 /**
   * @brief  Function implementing the test thread.
-  * @param  argument: Not used 
+  * @param  argument: Not used
   * @retval None
   */
 /* USER CODE END Header_test_task */
 __weak void test_task(void const * argument)
 {
-  /* init code for USB_DEVICE */
-  MX_USB_DEVICE_Init();
-  /* USER CODE BEGIN test_task */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END test_task */
+    /* init code for USB_DEVICE */
+    MX_USB_DEVICE_Init();
+    /* USER CODE BEGIN test_task */
+    /* Infinite loop */
+    for(;;)
+    {
+        osDelay(1);
+    }
+    /* USER CODE END test_task */
 }
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
-     
+
 /* USER CODE END Application */
 
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

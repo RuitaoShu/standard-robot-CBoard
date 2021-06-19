@@ -48,7 +48,7 @@ void read_actual_electronic_state(void);
  * @param  electronic       My Param doc
  */
 void set_actual_electronic_state(electronic_t* electronic);
-	
+
 void electronic_task(void const * argument)  //电磁任务
 {
     //wait a time
@@ -56,14 +56,14 @@ void electronic_task(void const * argument)  //电磁任务
     vTaskDelay(500);
     //电磁弹射初始化
     electronic_init(&electronic);
-		//electronic.Rc_Flag=0;
+    //electronic.Rc_Flag=0;
     while(1)
     {
         read_exepert_voltage(&electronic);
         set_exepert_voltage(&electronic);
         read_actual_electronic_state();
         set_actual_electronic_state(&electronic);
-        osDelay(100);
+        osDelay(20);
     }
 }
 
@@ -73,7 +73,7 @@ void electronic_task(void const * argument)  //电磁任务
  */
 void electronic_init(electronic_t* electronic)
 {
-		//HAL_UART_Receive_DMA(&huart6,electronic->received_data,TRANSMIT_DATA_LENGTH);// 启动DMA接收
+    //HAL_UART_Receive_DMA(&huart6,electronic->received_data,TRANSMIT_DATA_LENGTH);// 启动DMA接收
     //获取遥控器指针
     electronic_rc = get_remote_control_point();
     //初始化要发送的数据报的内容
@@ -87,24 +87,27 @@ void electronic_init(electronic_t* electronic)
  */
 void read_exepert_voltage(electronic_t* electronic)
 {
-		//HAL_UART_Receive_DMA(&huart6,electronic->received_data,TRANSMIT_DATA_LENGTH);
-	//读取遥控器的通道值
-    electronic->rc_cap_value = electronic_rc->rc.ch[ELECTRONIC_CAP_CHANNEL];
-    electronic->rc_shoot_value = electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL];
-		//electronic->Rc_Flag=1;
-}
+    //HAL_UART_Receive_DMA(&huart6,electronic->received_data,TRANSMIT_DATA_LENGTH);
+    //读取遥控器的通道值
+//    if(electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL] == 3 || electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL] == 1)
+//    {
+        electronic->rc_cap_value = electronic_rc->rc.ch[ELECTRONIC_CAP_CHANNEL];
+        electronic->rc_shoot_value = electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL];
+        //electronic->Rc_Flag=1;
 
+    //}
+}
 /**
  * @brief                   设置期望电压值
  * @param  electronic       My Param doc
  */
 void set_exepert_voltage(electronic_t* electronic)
 {
-		//更据遥控器的值改变期望的电磁弹射电压值
+    //更据遥控器的值改变期望的电磁弹射电压值
     //electronic->cap_change_value = electronic->rc_cap_value>>5;
     //electronic->cap_expert_value += electronic->cap_change_value;
-		electronic->cap_expert_value =electronic->rc_cap_value>>1;//0-330
-		//电磁弹射电压限幅
+    electronic->cap_expert_value =electronic->rc_cap_value>>1;//0-330
+    //电磁弹射电压限幅
     if(electronic->cap_expert_value<MIN_ELECTRONIC_VALUE)
     {
         electronic->cap_expert_value = MIN_ELECTRONIC_VALUE;
@@ -120,7 +123,7 @@ void set_exepert_voltage(electronic_t* electronic)
  */
 void read_actual_electronic_state()
 {
-    //启动电磁弹射板子的DMA接收	
+    //启动电磁弹射板子的DMA接收
     //HAL_UART_Receive_DMA(&huart6,dianci.buf,7);// 启动DMA接收
 }
 
@@ -130,7 +133,7 @@ void read_actual_electronic_state()
  */
 void set_actual_electronic_state(electronic_t* electronic)
 {
-		//if(electronic->Rc_Flag==0) return ;
+    //if(electronic->Rc_Flag==0) return ;
     //控制射击状态
     if(electronic->rc_shoot_value == SHOOT)
     {
@@ -145,11 +148,11 @@ void set_actual_electronic_state(electronic_t* electronic)
     electronic->transmit_data[CAP_CHANNEL+1] = (electronic->cap_expert_value)>>8;
     //bcc校验
     electronic->transmit_data[BCC_CHANNEL] = check_bcc(electronic->transmit_data,BCC_CHANNEL);
-		//串口发送
-		HAL_UART_Transmit(&huart6,electronic->transmit_data,sizeof(electronic->transmit_data),0xffff);
+    //串口发送
+    HAL_UART_Transmit(&huart6,electronic->transmit_data,sizeof(electronic->transmit_data),0xffff);
     //DMA发送
     //HAL_UART_Transmit_DMA(&huart6,electronic->transmit_data,sizeof(electronic->transmit_data));
-		//electronic->Rc_Flag=0;
+    //electronic->Rc_Flag=0;
 }
 
 //void USART6_IRQHandler(void);

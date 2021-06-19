@@ -63,3 +63,4 @@ standard_tpye_c\servo_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include
 standard_tpye_c\servo_task.o: ..\bsp\boards\bsp_servo_pwm.h
 standard_tpye_c\servo_task.o: ..\application\remote_control.h
 standard_tpye_c\servo_task.o: ..\bsp\boards\bsp_rc.h
+standard_tpye_c\servo_task.o: ..\application\car_id.h
