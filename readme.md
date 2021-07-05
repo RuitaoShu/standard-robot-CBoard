@@ -5,8 +5,7 @@
 - “ [Development-Board-C-Examples-20](https://github.com/RoboMaster/Development-Board-C-Examples/tree/master/20.standard_robot )”中找到它的原型。
 - 可以说，笔者所做的事情就是如何把一辆 ”大疆步兵车“ 改造成 ”RoboCup中型组足球机器人“。
 - 毫不夸张的说，没有大疆的开源步兵，就没有今天的中型组足球机器人。
-- 你看到的这份文档基于 ”[RoboRTS-Firemare](https://github.com/RoboMaster/RoboRTS-Firmware)“
-- 还有一部分文档来源于 ”[RoboMaster 竞赛机器人 2020自组装版A型](https://www.robomaster.com/zh-CN/products/components/detail/2711)“
+- 参考资料（1）：”[RoboRTS-Firemare](https://github.com/RoboMaster/RoboRTS-Firmware)“；（2）：”[RoboMaster 竞赛机器人 2020自组装版A型](https://www.robomaster.com/zh-CN/products/components/detail/2711)“
 - en doc   [readme](doc/en/readme.md)
 
 ### 软件环境
@@ -28,9 +27,6 @@
 
 2.车辆正前方是x轴，俯视图下，x轴逆时针旋转90°为y轴，左前，左后，右后，右前，左持球，右持球分别代表1~6号电机。
 
-### 兼容2019年车体结构
-打开 appcfg.h 文件的宏 ICRA2019 可以使用2019年车体结构参数，包括轮距轴距，云台轴向等。
-
 ### 车辆校准方法
 
 - 使用遥控器进行开始校准
@@ -39,9 +35,9 @@
 
 - 第二步:两个摇杆打成\../,保存两秒.\.代表左摇杆向右下打.
 
-- 第三步:摇杆打成./\. 开始陀螺仪校准
+- 第三步:摇杆打成./\. 开始陀螺仪校准（其实并没有卵用）
 
-- 或者摇杆打成'\/' 开始云台校准
+- 或者摇杆打成'\/' 开始云台校准（其实并没有卵用）
 
 - 或者摇杆打成/''\ 开始底盘校准
 
@@ -69,14 +65,9 @@
 5. 持球 LEFT 电机掉线
 6. 持球 RIGHT 电机掉线
 
-#### 妙算心跳离线
-
-当右上角拨杆开关打下时，若没有收到妙算心跳，此时蓝灯常亮
-
 ### 文档
 
 - 协议文档  [protocol](doc/ch/protocol.md)
-- protocol [document](doc/en/protocol.md)
 
 ## 快速开始
 
@@ -86,12 +77,31 @@
 
 ![](doc/image/hardware.png)
 
-**云台接口**
-17: pwm pin
-18: trigger pin
+**所需接口**
 
-**底盘接口**
-19: firmware config pin.
+4：USB接口，用于上下位机通信
+
+6：swd接口，用于烧录，调试
+
+8：xt30供电接口
+
+10：oled显示模块
+
+11：uart1（cubeMX中实际是uart6）电磁弹射通信接口
+
+13：can1（底盘，持球控制总线接口）
+
+14：uart2（cubeMX中实际是uart1）adc转串通信接口
+
+### 恼人的线序
+
+**swd接口**：
+
+![](doc/image/swd.png)
+
+**uart接口**：
+
+![](doc/image/uart.png)
 
 ### 功能模块
 
@@ -107,21 +117,27 @@
 
 ##### 手动档
 
-遥控器控制（底盘跟随云台）：右拨杆上
-遥控器控制（云台跟随地盘）：右拨杆中
+​	**底盘部分：**
 
-- 开、关摩擦轮（左拨杆上拨）
-- 单发、连发射击（左拨杆下拨）
+​	右杆拨下：无力模式
+
+​	右杆拨中：底盘模式
+
+​	右杆拨上：工程模式
+
+​	**持球部分：**
+
+​	左杆拨下：无力模式，通过左滚轮控制内卷风量来手动持球
+
+​	左杆拨中：持球模式，通过左滚轮控制期望电压来设置击球力度
+
+​	左杆拨上：射击！！！
 
 ##### 自动档
 
 正常比赛时使用（拨杆右下）
 
-左拨杆位置对应功能：
-
-- 上：摩擦轮打开，其他全接管
-- 中：摩擦轮关闭，其他全接管
-- 下：只具有单发功能
+握手成功时，车辆控制权交给上位机，可以拨动右杆来临时手动接管车辆控制权
 
 ## 程序说明
 
@@ -156,7 +172,6 @@
 1. 主控 MCU：STM32F407IGHx，配置运行频率180MHz
 2. 模块通信方式：CAN；CAN设备：电机电调、陀螺仪模块
 3. 上下层通信方式：USB虚拟串口
-4. 麦轮安装方式：O型
 
 ### 协议数据
 
