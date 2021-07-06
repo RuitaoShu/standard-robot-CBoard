@@ -191,7 +191,7 @@ extern fp32 get_vx(void);
 //返回y轴方向的速度
 extern fp32 get_vy(void);
 
-//返回z轴方向的速度
+//返回z轴方向的角速度
 extern fp32 get_wz(void);
 
 //extern const chassis_move_t *get_remote_chassis_point(void);

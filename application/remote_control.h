@@ -59,6 +59,7 @@ typedef __packed struct
 {
         __packed struct
         {
+                /* 依次为滚轮、右摇杆横向、右摇杆纵向、左摇杆横向、左摇杆纵向 （此为lyd模糊的记忆，yzz觉得并不是十分靠谱） */
                 int16_t ch[5];
                 char s[2];
         } rc;
