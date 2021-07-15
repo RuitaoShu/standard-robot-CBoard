@@ -6,6 +6,7 @@
 - 可以说，笔者所做的事情就是如何把一辆 ”大疆步兵车“ 改造成 ”RoboCup中型组足球机器人“。
 - 毫不夸张的说，没有大疆的开源步兵，就没有今天的中型组足球机器人。
 - 参考资料（1）：”[RoboRTS-Firemare](https://github.com/RoboMaster/RoboRTS-Firmware)“；（2）：”[RoboMaster 竞赛机器人 2020自组装版A型](https://www.robomaster.com/zh-CN/products/components/detail/2711)“
+- doc：大疆相关教程和说明文档；Support：中型组相关支持代码和控制板
 - en doc   [readme](doc/en/readme.md)
 
 ### 软件环境
