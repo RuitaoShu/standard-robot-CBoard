@@ -34,7 +34,7 @@
 #define HEAD 0x74
 #define END 0xb8
 
-#define MAX_CAP_VALUE 200
+#define MAX_CAP_VALUE 400
 #define MIN_CAP_VALUE 0
 
 void START_CHARGING(void);

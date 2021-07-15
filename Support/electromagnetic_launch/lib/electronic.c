@@ -78,7 +78,7 @@ void mcu_control()
     {
         STOP_CHARGING();
         STOP_DISCHARGING();
-        HAL_Delay(100);
+        HAL_Delay(10);
         START_SHOOTING();
         HAL_Delay(100);
         STOP_SHOOTING();
@@ -88,7 +88,7 @@ void mcu_control()
     {
         STOP_SHOOTING();
     }
-    HAL_Delay(10);
+    HAL_Delay(20);
 }
 
 void exti_control()
@@ -126,11 +126,15 @@ void electronic_dispatch()
 {
     if(control_source==CONTROLED_BY_MCU)
     {
+				OLED_ShowString(100,6," ",16);
+				OLED_ShowString(100,6,"M",16);
         mcu_control();
     }
 
     else if(control_source==CONTROLED_BY_EXTI)
     {
+				OLED_ShowString(100,6," ",16);
+				OLED_ShowString(100,6,"E",16);
         exti_control();
     }
 }

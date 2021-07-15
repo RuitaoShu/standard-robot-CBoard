@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-18 21:40:58
- * @LastEditTime: 2021-05-19 07:52:43
+ * @LastEditTime: 2021-07-14 16:17:27
  * @LastEditors: Please set LastEditors
  * @Description: In User Settings Edit
  * @FilePath: \standard_robot\application\electronic.c
@@ -87,15 +87,15 @@ void electronic_init(electronic_t* electronic)
  */
 void read_exepert_voltage(electronic_t* electronic)
 {
-    //HAL_UART_Receive_DMA(&huart6,electronic->received_data,TRANSMIT_DATA_LENGTH);
-    //读取遥控器的通道值
-//    if(electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL] == 3 || electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL] == 1)
+//读取遥控器的通道值
+//！！！这里的注释千万不能取消！！！
+//我的本意是电磁弹射电容值和射击值只有在右拨杆在中上时才可以设置，但是我发现这样写会产生致命bug	
+//    if(electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL] == RC_CAP_CHANNEL || 
+//			 electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL] == RC_SHOOT_CHANNEL)
 //    {
         electronic->rc_cap_value = electronic_rc->rc.ch[ELECTRONIC_CAP_CHANNEL];
         electronic->rc_shoot_value = electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL];
-        //electronic->Rc_Flag=1;
-
-    //}
+//    }
 }
 /**
  * @brief                   设置期望电压值
@@ -104,9 +104,16 @@ void read_exepert_voltage(electronic_t* electronic)
 void set_exepert_voltage(electronic_t* electronic)
 {
     //更据遥控器的值改变期望的电磁弹射电压值
-    //electronic->cap_change_value = electronic->rc_cap_value>>5;
-    //electronic->cap_expert_value += electronic->cap_change_value;
-    electronic->cap_expert_value =electronic->rc_cap_value>>1;//0-330
+    if(handshake_flag == UNHANDSHAKE)
+    {
+        electronic->cap_change_value = electronic->rc_cap_value>>5;
+        electronic->cap_expert_value += electronic->cap_change_value;
+    }
+    //上位机发送的数据直接代表期望的电容电压值
+    else if(handshake_flag == HANDSHAKE)
+    {
+        electronic->cap_expert_value =electronic->rc_cap_value/1.65;//0-400
+    }
     //电磁弹射电压限幅
     if(electronic->cap_expert_value<MIN_ELECTRONIC_VALUE)
     {

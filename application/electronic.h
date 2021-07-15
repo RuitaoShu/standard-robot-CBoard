@@ -23,9 +23,12 @@
 #include "main.h"
 #include "struct_typedef.h"
 
+#define RC_SHOOT_CHANNEL 1
+#define RC_CAP_CHANNEL 3
+
 #define ELECTRONIC_CAP_CHANNEL 4
 #define ELECTRONIC_SHOOT_CHANNEL 1
-#define MAX_ELECTRONIC_VALUE 200
+#define MAX_ELECTRONIC_VALUE 400
 #define MIN_ELECTRONIC_VALUE 0
 
 //数据包的内容

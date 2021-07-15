@@ -52,8 +52,8 @@ unsigned char temp_data = 0;
 /* USER CODE BEGIN PV */
 typedef struct __Buffer_Type
 {
-    u8 buffer[1024];
-    u8 vbuffer[1024];
+    u8 buffer[64];
+    u8 vbuffer[64];
     unsigned int write_count;
 
 } Buffer_Type;
@@ -102,7 +102,8 @@ unsigned int check_bcc(unsigned char * data,unsigned int sum)
     return bcc_num;
 }
 
-
+void get_data_from_mcu(void);
+void get_expert_value_rx(void);
 /* USER CODE END 0 */
 
 /**
@@ -146,7 +147,7 @@ int main(void)
     OLED_ShowString(0,4,"Discharg:",16);
     OLED_ShowString(0,6,"Shooting:",16);
     HAL_TIM_Base_Start_IT(&htim3);
-    HAL_Delay(2000);
+    HAL_Delay(100);
     HOST_Buffer.write_count=0;
 
     /* USER CODE END 2 */
@@ -164,26 +165,8 @@ int main(void)
         //HAL_UART_Transmit_DMA(&huart1,LYH,16);
 
         HAL_UART_Receive_DMA(&huart1,&temp_data,1);
-
-        if(HOST_Buffer.write_count<6)
-        {
-            Flag=0;
-        }
-        if(HOST_Buffer.write_count>=6) Flag=1;
-
-        if(HOST_Buffer.buffer[HOST_Buffer.write_count-1]==END&&Flag==1)
-        {
-            if(HOST_Buffer.buffer[HOST_Buffer.write_count-6]==HEAD)
-            {
-                received_data[1] = HOST_Buffer.buffer[HOST_Buffer.write_count-5];
-                expert_cap_value = HOST_Buffer.buffer[HOST_Buffer.write_count-4];
-                expert_cap_value |=(HOST_Buffer.buffer[HOST_Buffer.write_count-3]);
-                received_data[2]=HOST_Buffer.buffer[HOST_Buffer.write_count-4];
-                received_data[3] |=(HOST_Buffer.buffer[HOST_Buffer.write_count-3]);
-                control_source=1;
-            }
-        }
-        else control_source=0;
+        get_data_from_mcu();//从上位机获得数据
+        get_expert_value_rx();//解析获得的数据
         get_actual_value_tx();//获取实际信息并向上位机发送状态
         electronic_dispatch();//控制权分配，
     }
@@ -238,6 +221,36 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
+
+void get_data_from_mcu()
+{
+    if(HOST_Buffer.write_count<6)
+    {
+        Flag=0;
+    }
+    if(HOST_Buffer.write_count>=6) Flag=1;
+
+    if(HOST_Buffer.buffer[HOST_Buffer.write_count-1]==END&&Flag==1)
+    {
+        if(HOST_Buffer.buffer[HOST_Buffer.write_count-6]==HEAD)
+        {
+            received_data[RX_HEAD_CHANNEL] = HOST_Buffer.buffer[HOST_Buffer.write_count-6];
+            received_data[RX_STATE_CHANNEL] = HOST_Buffer.buffer[HOST_Buffer.write_count-5];
+            received_data[RX_VOLTAGE_CHANNEL] = HOST_Buffer.buffer[HOST_Buffer.write_count-4];
+            received_data[RX_VOLTAGE_CHANNEL+1] = HOST_Buffer.buffer[HOST_Buffer.write_count-3];
+            received_data[RX_BCC_CHANNEL] = HOST_Buffer.buffer[HOST_Buffer.write_count-2];
+            received_data[RX_END_CHANNEL] = HOST_Buffer.buffer[HOST_Buffer.write_count-1];
+            control_source=CONTROLED_BY_MCU;
+        }
+    }
+}
+void get_expert_value_rx(void)
+{
+    expert_shoot_state = received_data[RX_STATE_CHANNEL];
+    expert_cap_value = received_data[RX_VOLTAGE_CHANNEL];
+    expert_cap_value|= (received_data[RX_VOLTAGE_CHANNEL+1])<<8;
+}
+
 void get_actual_value_tx()
 {
     HAL_ADC_Start(&hadc);
@@ -247,37 +260,12 @@ void get_actual_value_tx()
         ADC_VALUE=HAL_ADC_GetValue(&hadc);
     }
     actual_cap_value = ADC_VALUE*6/35;
-    //  transmit_data[TX_HEAD_CHANNEL] = HEAD;
-    //transmit_data[TX_END_CHANNEL] = END;
-    // transmit_data[TX_VOLTAGE_CHANNEL] = actual_cap_value;
-    // transmit_data[TX_VOLTAGE_CHANNEL+1] = (actual_cap_value>>8);
-    // transmit_data[TX_BCC_CHANNEL] = check_bcc(transmit_data,RX_BCC_CHANNEL);
-    // HAL_UART_Transmit(&huart1,transmit_data,sizeof(transmit_data),0xffff);
 }
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
-//    HAL_ADC_Start(&hadc);
-//    HAL_ADC_PollForConversion(&hadc, 10);    //等待转换完成，第二个参数表示超时时间，单位ms
-//    if(HAL_IS_BIT_SET(HAL_ADC_GetState(&hadc), HAL_ADC_STATE_REG_EOC))
-//    {
-//        ADC_VALUE=HAL_ADC_GetValue(&hadc);
-//    }
-//    ADC_VALUE/=7;
-////    transmit_data[0]=' ';
-////    transmit_data[4]='V';
-////    transmit_data[5]='\r';
-////    transmit_data[6]='\n';
-//		transmit_data[TX_VOLTAGE_CHANNEL] = ADC_VALUE;
-//		transmit_data[TX_VOLTAGE_CHANNEL] = (ADC_VALUE>>4);
-//		transmit_data[TX_BCC_CHANNEL] = check_bcc(transmit_data,RX_BCC_CHANNEL);
-////    transmit_data[1]=ADC_VALUE%1000/100+0x30;
-////    transmit_data[2]=ADC_VALUE%100/10+0x30;
-////    transmit_data[3]=ADC_VALUE%10+0x30;
-//    //HAL_UART_Transmit_DMA(&huart1,HYM,16);
-//    //HAL_Delay(25);
-//    HAL_UART_Transmit(&huart1,transmit_data,sizeof(transmit_data),0xffff);
 }
+
 uint8_t check_control_src()
 {
     if(received_data[RX_HEAD_CHANNEL] == HEAD &&
@@ -292,12 +280,7 @@ uint8_t check_control_src()
     }
 
 }
-void get_expert_value_rx()
-{
-    expert_shoot_state = received_data[RX_STATE_CHANNEL];
-    expert_cap_value = received_data[RX_VOLTAGE_CHANNEL];
-    expert_cap_value |=(received_data[RX_VOLTAGE_CHANNEL+1]<<8);
-}
+
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
@@ -306,7 +289,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
         control_source = check_control_src();
         // get_expert_value_rx();
     }
-    if(HOST_Buffer.write_count < 1024)
+    if(HOST_Buffer.write_count < 64)
     {
         HOST_Buffer.buffer[HOST_Buffer.write_count] = temp_data;
         HOST_Buffer.write_count++;
