@@ -14,8 +14,8 @@
 //如果你有新增的车辆或者需要给不同车辆编号的车烧录程序
 //你可以在这里新增或者修改#define CAR_NUMBER,注意一次只能有一辆车被定义
 //然后在sevo_task.c里修改舵机pwm的范围，在catch_task.h里修改角传的期望值
-#define CAR_ONE
-//#define CAR_TWO
+//#define CAR_ONE
+#define CAR_TWO
 
 #endif
 
