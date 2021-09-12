@@ -26,7 +26,7 @@
 #define HANDSHAKE   0
 
 extern void unpack_task(void const * argument);
-extern uint8_t handshake_flag;
+extern volatile uint8_t handshake_flag;
 
 /* 解包过程宏 */
 #define HEADER_CHECK      0

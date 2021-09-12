@@ -19,10 +19,10 @@
 
 #include"protocol_send_task.h"
 static uint8_t usb_buf[256];
-extern uint8_t handshake_flag;
+extern volatile uint8_t handshake_flag;
 
 /* 挥手标志位，1标志上位机在线，0标志上位机不在线 */
-uint8_t wave_flag = 1;
+volatile uint8_t wave_flag = 1;
 
 /* 数据包总长度，说不定就用到了 */
 uint8_t fullpacket_lengh;

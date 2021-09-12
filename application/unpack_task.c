@@ -28,7 +28,7 @@ protocol_unpack protocol_unpack_obj;
 
 
 /* 握手成功与否标志位, 握手成功返回0，否则返回1  */
-uint8_t handshake_flag = 1;
+volatile uint8_t handshake_flag = 1;
 
 /**
  * @brief 解包线程任务

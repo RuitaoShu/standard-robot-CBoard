@@ -27,7 +27,9 @@
         "struct_typedef.h": "c",
         "electronic.h": "c",
         "chassis_behaviour.h": "c",
-        "oled_task.h": "c"
+        "oled_task.h": "c",
+        "car_id.h": "c",
+        "fifo.h": "c"
     },
     "cortex-debug.armToolchainPath": "D:\\PROGRAMDATA\\STM32CUBE\\GNU-TOOLS-ARM-EMBEDDED\\BIN",
     "cortex-debug.openocdPath": "D:\\PROGRAMDATA\\STM32CUBE\\OPENOCD\\OPENOCD-20201228-0.10.0\\BIN\\OPENOCD.EXE"
