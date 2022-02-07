@@ -75,3 +75,5 @@ typedef struct
 
 void electronic_task(void const * argument);  //╣Г╢ехннЯ
 #endif
+
+extern electronic_t electronic;

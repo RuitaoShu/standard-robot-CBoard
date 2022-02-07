@@ -331,12 +331,12 @@ ARM Macro Assembler    Page 6
 
 Command Line: --debug --xref --diag_suppress=9931 --cpu=Cortex-M0 --apcs=interw
 ork --depend=diancitanshev5.0\startup_stm32f030x6.d -odiancitanshev5.0\startup_
-stm32f030x6.o -I"B:\Download\hawking car\master Lu\generation 4£¨git branch-yzz
-£©\Support\electromagnetic_launch\MDK-ARM\RTE" -IB:\Download\ARM\PACK\ARM\CMSIS
-\4.2.0\CMSIS\Include -IB:\Download\ARM\PACK\Keil\STM32F0xx_DFP\2.1.0 --predefin
-e="__MICROLIB SETA 1" --predefine="__UVISION_VERSION SETA 514" --predefine="_RT
-E_ SETA 1" --predefine="STM32F030x6 SETA 1" --list=startup_stm32f030x6.lst star
-tup_stm32f030x6.s
+stm32f030x6.o -I.\RTE\_DIANCITANSHEV5.0 -IB:\Download\ARM\PACK\ARM\CMSIS\5.7.0\
+CMSIS\Core\Include -IB:\Download\ARM\PACK\Keil\STM32F0xx_DFP\2.1.0\Drivers\CMSI
+S\Device\ST\STM32F0xx\Include --predefine="__MICROLIB SETA 1" --predefine="__UV
+ISION_VERSION SETA 531" --predefine="_RTE_ SETA 1" --predefine="STM32F030x6 SET
+A 1" --predefine="_RTE_ SETA 1" --list=startup_stm32f030x6.lst startup_stm32f03
+0x6.s
 
 
 

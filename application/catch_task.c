@@ -2,13 +2,14 @@
   ****************************(C) COPYRIGHT 2019 DJI****************************
   * @file       catch.c/h
   * @brief      catch control task,
-  *             持球控制任务
+  *             持球控制任务  以及防守车挡杆升降任务
   * @note
   * @history
   *  Version    Date            Author          Modification
   *  V1.0.0     Dec-26-2018     LuYidan         1. done
   *  V1.1.0     Nov-11-2019     LuYidan         1. add catch power control
-  *
+  *  V1.2.0     Oct-1-2021      yzz             add defend mode
+  * 
   @verbatim
   ==============================================================================
 
@@ -77,11 +78,11 @@ static void catch_init(catch_move_t *catch_move_init);
  */
 static void init_dynamtic_catch_param(catch_move_t *catch_move_init);
 
-/**
- * @brief  读取adc的值，类型转换后放入持球结构体
- * @param  catch_move_init  持球结构体
- */
-static void angle_sampling(catch_move_t *catch_move_init);
+// /**
+//  * @brief  读取adc的值，类型转换后放入持球结构体
+//  * @param  catch_move_init  持球结构体
+//  */
+// static void angle_sampling(catch_move_t *catch_move_init);
 
 /**
  * @brief                   初始化角传的目标值，（可能会由于采样率过低导致初始化时读到的数据一样，或者是角传离线导致读到的值为0，
@@ -90,6 +91,14 @@ static void angle_sampling(catch_move_t *catch_move_init);
  * @param  catch_move_init  My Param doc
  */
 static void init_aim_catch_angle(catch_move_t *catch_move_init);
+
+#ifndef CAR_Defend
+
+/**
+ * @brief  读取adc的值，类型转换后放入持球结构体
+ * @param  catch_move_init  持球结构体
+ */
+static void angle_sampling(catch_move_t *catch_move_init);
 
 /**
   * @brief          set catch control mode, mainly call 'catch_behaviour_mode_set' function
@@ -114,6 +123,7 @@ static void catch_set_mode(catch_move_t *catch_move_mode);
   * @retval         none
   */
 static void catch_mode_change_control_transit(catch_move_t *catch_move_transit);
+#endif
 /**
   * @brief          catch some measure data updata, such as motor speed, euler angle， robot speed
   * @param[out]     catch_move_update: "catch_move" valiable point
@@ -125,6 +135,7 @@ static void catch_mode_change_control_transit(catch_move_t *catch_move_transit);
   * @retval         none
   */
 static void catch_feedback_update(catch_move_t *catch_move_update);
+#ifndef CAR_Defend
 /**
   * @brief          set catch control set-point, three movement control value is set by "catch_behaviour_control_set".
   *
@@ -137,6 +148,7 @@ static void catch_feedback_update(catch_move_t *catch_move_update);
   * @retval         none
   */
 static void catch_set_contorl(catch_move_t *catch_move_control);
+
 /**
   * @brief          control loop, according to control set-point, calculate motor current,
   *                 motor current will be sentto motor
@@ -149,6 +161,7 @@ static void catch_set_contorl(catch_move_t *catch_move_control);
   * @retval         none
   */
 static void catch_control_loop(catch_move_t *catch_move_control_loop);
+
 /*=======================================================================================*/
 /*=======================================================================================*/
 /*============================以下是在测试过程中的各类持球模式=============================*/
@@ -213,6 +226,8 @@ static void rc_involution_to_catch_wheel_speed(fp32 catch_wheel_speed[2], int16_
  * @param  catch_state          适当更据车辆速度改变持球电机速度
  */
 static void catch_tmp_move(fp32 catch_wheel_speed[2],catch_move_t *catch_state);
+#endif
+
 #if INCLUDE_uxTaskGetStackHighWaterMark
 uint32_t catch_high_water;
 #endif
@@ -225,6 +240,32 @@ extern chassis_move_t chassis_move;
 extern angle_read_t  angle_read;
 //持球运动数据
 catch_move_t catch_move;
+
+#ifdef CAR_Defend
+/**
+ * @brief 防守车pid初始化
+ * 
+ * @param pInner  内环pid指针
+ * @param pOutter 外环pid指针
+ */
+static void Defend_PID_Init(pid_type_def* pInner, pid_type_def* pOutter);
+
+/**
+ * @brief 控制防守挡杆
+ * 
+ * @param pDefendloop 句柄指针
+ */
+static void Defende_Control_Loop(catch_move_t *pDefendloop);
+
+
+//防守车挡杆内环pid
+pid_type_def Defend_Inner[2];
+//防守车挡杆外环pid
+pid_type_def Defend_Outer[2];
+//
+uint8_t shoot_flag = 0;
+
+#endif
 
 
 /**
@@ -252,8 +293,16 @@ void catch_task(void const *pvParameters)
         vTaskDelay(CATCH_CONTROL_TIME_MS);
     }
 
+    #ifdef CAR_Defend
+    //初始化pid参数
+    Defend_PID_Init(&Defend_Inner[0], &Defend_Outer[0]);
+	Defend_PID_Init(&Defend_Inner[1], &Defend_Outer[1]);
+    #endif
+
     while (1)
     {
+        #ifndef CAR_Defend          //防守车持球电机用于升降挡板
+
         //vTaskSuspendAll();
         //set catch control mode
         //设置持球控制模式
@@ -287,7 +336,29 @@ void catch_task(void const *pvParameters)
                 //发送控制电流
                 CAN_cmd_catch(catch_move.motor_catch[0].give_current, catch_move.motor_catch[1].give_current);
             }
+        } 
+
+        #else
+
+
+        if((&electronic)->rc_shoot_value == SHOOT && shoot_flag == 0)shoot_flag = 1;
+        if((&electronic)->rc_shoot_value != SHOOT && shoot_flag == 2)shoot_flag = 3;
+
+        if(shoot_flag == 1)//弹出挡杆
+        {
+            shoot_flag = 2;
+            Defende_Control_Loop(&catch_move);
         }
+
+        if(shoot_flag == 3)//收回挡杆
+        {
+            Defende_Control_Loop(&catch_move);
+			shoot_flag = 0;
+        }
+
+        CAN_cmd_catch(0, 0);//非伸缩过程中保持电机不动
+
+        #endif
         //os delay
         //系统延时
         //xTaskResumeAll();
@@ -297,6 +368,9 @@ void catch_task(void const *pvParameters)
         catch_high_water = uxTaskGetStackHighWaterMark(NULL);
 #endif
     }
+
+
+
 }
 
 /**
@@ -381,14 +455,14 @@ static void init_dynamtic_catch_param(catch_move_t *catch_move_init)
     catch_move_init->dynamic_catch_param.right_vx_param=2.0;
     catch_move_init->dynamic_catch_param.right_vy_param=1.0;
     catch_move_init->dynamic_catch_param.right_wz_param=0.6;
-    catch_move_init->dynamic_catch_param.vx_decrease=0.5;
-    catch_move_init->dynamic_catch_param.vx_increase=2.0;
-    catch_move_init->dynamic_catch_param.vy_decrease=1.0;
-    catch_move_init->dynamic_catch_param.vy_increase=1.0;
-    catch_move_init->dynamic_catch_param.wz_decrease=0.6;
+    catch_move_init->dynamic_catch_param.vx_decrease=1.0;
+    catch_move_init->dynamic_catch_param.vx_increase=1.0;
+    catch_move_init->dynamic_catch_param.vy_decrease=1.5;
+    catch_move_init->dynamic_catch_param.vy_increase=0.5;
+    catch_move_init->dynamic_catch_param.wz_decrease=0.5;
     catch_move_init->dynamic_catch_param.wz_increase=0.6;
 }
-
+#ifndef CAR_Defend
 /**
  * @brief  读取adc的值，类型转换后放入持球结构体
  * @param  catch_move_init  持球结构体
@@ -411,7 +485,7 @@ static void angle_sampling(catch_move_t *catch_move_init)
     catch_move_init->catch_angle[0] = 1.0 * catch_angle[0];
     catch_move_init->catch_angle[1] = 1.0 * catch_angle[1];
 }
-
+#endif
 /**
  * @brief                   初始化角传的目标值，（可能会由于采样率过低导致初始化时读到的数据一样，或者是角传离线导致读到的值为0，
  *                          你可以在本工程的read_angle.c文件下，设置C板采样的数据；和adc_to_uart工程里，设置adc转串板的发送数据）
@@ -437,6 +511,8 @@ static void init_aim_catch_angle(catch_move_t *catch_move_init)
 		catch_move_init->left_aim_angle = SET_LEFT_AIM_ANGLE;
     catch_move_init->right_aim_angle = SET_RIGHT_AIM_ANGLE;
 }
+
+#ifndef CAR_Defend
 
 /**
   * @brief          set catch control mode, mainly call 'catchs_behaviour_mode_set' function
@@ -481,7 +557,7 @@ static void catch_mode_change_control_transit(catch_move_t *catch_move_transit)
     }
     catch_move_transit->last_catch_mode = catch_move_transit->catch_mode;
 }
-
+#endif
 
 /**
  * @brief  持球状态反馈
@@ -493,6 +569,8 @@ static void catch_feedback_update(catch_move_t *catch_move_update)
     {
         return;
     }
+
+    #ifndef CAR_Defend
     //更新底盘的运动状态
     catch_move_update->vx=get_vx();
     catch_move_update->vy=get_vy();
@@ -510,6 +588,7 @@ static void catch_feedback_update(catch_move_t *catch_move_update)
     } else {
         catch_move_update->is_catched = 0;
     }
+    #endif
 
     uint8_t i = 0;
     for (i = 0; i < 2; i++)
@@ -520,7 +599,7 @@ static void catch_feedback_update(catch_move_t *catch_move_update)
         catch_move_update->motor_catch[i].accel = catch_move_update->motor_speed_pid[i].Dbuf[0] * CHASSIS_CONTROL_FREQUENCE;
     }
 }
-
+#ifndef CAR_Defend
 /**
   * @brief          set catch control set-point, three movement control value is set by "catch_behaviour_control_set".
   * @param[out]     catch_move_update: "catch_move" valiable point
@@ -554,6 +633,7 @@ static void catch_set_contorl(catch_move_t *catch_move_control)
         catch_move_control->wz_used = 0.0f;
     }
 }
+
 
 static void catch_control_loop(catch_move_t *catch_move_control_loop)
 {
@@ -637,6 +717,7 @@ static void catch_control_loop(catch_move_t *catch_move_control_loop)
     }
 
 }
+
 /**
  * @brief   catch_wheel_no_move
  * @param   catch_wheel_speed  My Param doc
@@ -663,8 +744,8 @@ static void chassis_vector_to_catch_wheel_speed(const fp32 vx_used, const fp32 v
     //前进时，为了保证球不被推出去，我需要电机慢一点
     //后退时，我希望可以稳固的带球，我需要电机快一点
     //这两个参数代表我希望速度变化的比例
-    fp32 increase_param = 1.8;
-    fp32 decrease_param = 0.5;
+    fp32 increase_param = 1.0;//1.8
+    fp32 decrease_param = 1.0;//0.5
     //补偿参数，补偿电机转速过慢导致的速度损失
     fp32 compensate_param = 1.2;
     //在这里vparam代表电机的转速，它是一个标量
@@ -827,6 +908,7 @@ static void rc_involution_to_catch_wheel_speed(fp32 catch_wheel_speed[2], int16_
     catch_wheel_speed[0] = -involution_param;
     catch_wheel_speed[1] = involution_param;
 }
+
 /**
  * @brief                       慢速持续内卷，特殊模式
  * @param  catch_wheel_speedMy  持球电机的的期望速度，[0:1]代表左右电机
@@ -838,6 +920,7 @@ static void catch_tmp_move(fp32 catch_wheel_speed[2],catch_move_t *catch_state)
     catch_wheel_speed[1] = 0.5 - catch_state->vx;
 	
 }
+#endif
 
 /**
  * @brief   Get the vx object, 返回x轴方向的速度
@@ -863,4 +946,113 @@ static fp32 get_wz()
 {
     return  chassis_move.wz;
 }
+
+#ifdef CAR_Defend
+
+/**
+ * @brief 防守车pid初始化
+ * 
+ * @param pInner  内环pid指针
+ * @param pOutter 外环pid指针
+ */
+static void Defend_PID_Init(pid_type_def* pInner, pid_type_def* pOutter)
+{
+    pInner->Kp = DEFEND_POLE_INNER_PID_KP;
+    pInner->Ki = DEFEND_POLE_INNER_PID_KI;
+    pInner->Kd = DEFEND_POLE_INNER_PID_KD;
+    pInner->max_out = DEFEND_POLE_INNER_PID_MAX_OUT;
+    pInner->max_iout = DEFEND_POLE_INNER_PID_MAX_IOUT;
+
+    pOutter->Kp = DEFEND_POLE_OUTTER_PID_KP;
+    pOutter->Ki = DEFEND_POLE_OUTTER_PID_KI;
+    pOutter->Kd = DEFEND_POLE_OUTTER_PID_KD;
+    pOutter->max_out = DEFEND_POLE_OUTTER_PID_MAX_OUT;
+    pOutter->max_iout = DEFEND_POLE_OUTTER_PID_MAX_IOUT;
+}
+
+
+/**
+ * @brief 控制防守挡杆
+ * 
+ * @param pDefendloop 句柄指针
+ */
+static void Defende_Control_Loop(catch_move_t *pDefendloop)
+{
+    static int16_t magic_num;
+    static int16_t timer;
+    magic_num = 60;  //控制挡杆伸出距离的魔法数字
+	int16_t i;
+
+    timer = 0;
+    while(timer < magic_num)
+    {
+        //catch data update
+        //持球数据更新
+        catch_feedback_update(&catch_move);
+
+        //采取梯度加速，避免损坏电机
+        if(timer > 15 && magic_num - timer > 15)
+        {
+            for (i = 0; i < 2; i++)
+            {
+                pDefendloop->motor_catch[i].speed_set = 1.55f;
+            }
+        }
+        else if(timer < 9)
+        {
+            for (i = 0; i < 2; i++)
+            {
+                pDefendloop->motor_catch[i].speed_set = (1.55f / 5.0f) * ((float)timer + 1.0f);
+            }
+        }
+        else
+        {
+            for (i = 0; i < 2; i++)
+            {
+                pDefendloop->motor_catch[i].speed_set = (1.55f / 5.0f) * ((float)magic_num - (float)timer + 1.0f);
+            }
+        }
+
+
+        for (i = 0; i < 2; i++)
+        {
+            PID_calc(&Defend_Outer[i], pDefendloop->motor_catch[i].speed, pDefendloop->motor_catch[i].speed_set);
+            PID_calc(&Defend_Inner[i], (&Defend_Outer[i])->out, pDefendloop->motor_catch[i].speed_set);
+        }
+
+        //赋值电流值
+        for (i = 0; i < 2; i++)
+        {
+            pDefendloop->motor_catch[i].give_current = (int16_t)(Defend_Inner[i].out) * 1.0f;
+        }
+
+        //make sure  one motor is online at least, so that the control CAN message can be received
+        //确保至少一个电机在线， 这样CAN控制包可以被接收到
+        if (!(toe_is_error(YAW_GIMBAL_MOTOR_TOE) && toe_is_error(PITCH_GIMBAL_MOTOR_TOE)))
+        {
+            //when remote control is offline, catch motor should receive zero current.
+            //当遥控器掉线的时候，发送给持球电机零电流.
+            if (toe_is_error(DBUS_TOE))
+            {
+                CAN_cmd_catch(0, 0);
+            }
+            else
+            {
+                //send control current
+                //发送控制电流
+				if(shoot_flag == 3)
+					CAN_cmd_catch(-catch_move.motor_catch[0].give_current, catch_move.motor_catch[1].give_current);
+				else
+					CAN_cmd_catch(catch_move.motor_catch[0].give_current, -catch_move.motor_catch[1].give_current);
+            }
+        } 
+
+        osDelay(5);
+        timer++;
+    }
+
+}
+
+
+#endif
 

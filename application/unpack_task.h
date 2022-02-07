@@ -65,13 +65,14 @@ typedef struct
 typedef struct
 {
   /* 实际车速信息 */
-  int32_t real_velocity_msg[3];
+  float real_velocity_msg[3];
 
   /* 轮速信息 */
-  int32_t wheel_speed_msg[2];
+  float wheel_speed_msg[2];
 
   /* 持球击球信息 */
-  uint16_t ball_msg[2];}message_s;
+  uint16_t ball_msg[2];
+}message_s;
 
 
 

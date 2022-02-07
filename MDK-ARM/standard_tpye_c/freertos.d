@@ -106,3 +106,4 @@ standard_tpye_c\freertos.o: ..\application\catch_task.h
 standard_tpye_c\freertos.o: ..\application\read_angle.h
 standard_tpye_c\freertos.o: ..\application\car_id.h
 standard_tpye_c\freertos.o: ..\application\electronic.h
+standard_tpye_c\freertos.o: ..\application\electronic.h

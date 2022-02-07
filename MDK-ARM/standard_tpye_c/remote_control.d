@@ -94,3 +94,4 @@ standard_tpye_c\remote_control.o: ..\components\algorithm\user_lib.h
 standard_tpye_c\remote_control.o: ..\application\catch_task.h
 standard_tpye_c\remote_control.o: ..\application\read_angle.h
 standard_tpye_c\remote_control.o: ..\application\car_id.h
+standard_tpye_c\remote_control.o: ..\application\electronic.h

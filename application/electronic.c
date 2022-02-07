@@ -51,6 +51,9 @@ void set_actual_electronic_state(electronic_t* electronic);
 
 void electronic_task(void const * argument)  //电磁任务
 {
+    #ifndef CAR_Defend      //防守车空置击球功能
+
+
     //wait a time
     //空闲一段时间
     vTaskDelay(500);
@@ -65,6 +68,8 @@ void electronic_task(void const * argument)  //电磁任务
         set_actual_electronic_state(&electronic);
         osDelay(20);
     }
+
+    #endif
 }
 
 /**

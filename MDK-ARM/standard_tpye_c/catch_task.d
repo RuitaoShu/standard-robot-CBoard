@@ -55,6 +55,7 @@ standard_tpye_c\catch_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_
 standard_tpye_c\catch_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_ll_usb.h
 standard_tpye_c\catch_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pcd_ex.h
 standard_tpye_c\catch_task.o: ..\application\car_id.h
+standard_tpye_c\catch_task.o: ..\application\electronic.h
 standard_tpye_c\catch_task.o: ..\application\chassis_behaviour.h
 standard_tpye_c\catch_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 standard_tpye_c\catch_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h

@@ -32,6 +32,6 @@
 "diancitanshev5.0\stm32f0xx_hal_uart_ex.o"
 "diancitanshev5.0\system_stm32f0xx.o"
 --library_type=microlib --strict --scatter "DIANCITANSHEV5.0\DIANCITANSHEV5.sct"
---summary_stderr --info summarysizes --map --xref --callgraph --symbols
+--summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers
 --list "DIANCITANSHEV5.map" -o DIANCITANSHEV5.0\DIANCITANSHEV5.0
