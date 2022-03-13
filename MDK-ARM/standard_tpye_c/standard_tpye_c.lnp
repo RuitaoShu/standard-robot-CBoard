@@ -1,4 +1,4 @@
---cpu=Cortex-M4.fp.sp
+--cpu=Cortex-M4.fp
 "standard_tpye_c\startup_stm32f407xx.o"
 "standard_tpye_c\main.o"
 "standard_tpye_c\gpio.o"

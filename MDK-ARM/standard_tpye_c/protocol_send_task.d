@@ -1,10 +1,10 @@
 standard_tpye_c\protocol_send_task.o: ..\application\protocol_send_task.c
 standard_tpye_c\protocol_send_task.o: ..\application\protocol_send_task.h
-standard_tpye_c\protocol_send_task.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
+standard_tpye_c\protocol_send_task.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 standard_tpye_c\protocol_send_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 standard_tpye_c\protocol_send_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-standard_tpye_c\protocol_send_task.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
-standard_tpye_c\protocol_send_task.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+standard_tpye_c\protocol_send_task.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
+standard_tpye_c\protocol_send_task.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 standard_tpye_c\protocol_send_task.o: ../Inc/FreeRTOSConfig.h
 standard_tpye_c\protocol_send_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
 standard_tpye_c\protocol_send_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
@@ -20,8 +20,8 @@ standard_tpye_c\protocol_send_task.o: ../Middlewares/Third_Party/FreeRTOS/Source
 standard_tpye_c\protocol_send_task.o: ..\application\usb_task.h
 standard_tpye_c\protocol_send_task.o: ..\application\struct_typedef.h
 standard_tpye_c\protocol_send_task.o: ..\components\support\fifo.h
-standard_tpye_c\protocol_send_task.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
-standard_tpye_c\protocol_send_task.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
+standard_tpye_c\protocol_send_task.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
+standard_tpye_c\protocol_send_task.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 standard_tpye_c\protocol_send_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 standard_tpye_c\protocol_send_task.o: ../Inc/stm32f4xx_hal_conf.h
 standard_tpye_c\protocol_send_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h
@@ -79,4 +79,4 @@ standard_tpye_c\protocol_send_task.o: ../Middlewares/ST/STM32_USB_Device_Library
 standard_tpye_c\protocol_send_task.o: ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_ctlreq.h
 standard_tpye_c\protocol_send_task.o: ..\application\unpack_task.h
 standard_tpye_c\protocol_send_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
-standard_tpye_c\protocol_send_task.o: D:\Tools\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
+standard_tpye_c\protocol_send_task.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h

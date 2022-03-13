@@ -22,9 +22,11 @@
 #include "protocol.h"
 #include "protocol_send_task.h"
 
+#define UNHANDSHAKE 1
+#define HANDSHAKE   0
 
 extern void unpack_task(void const * argument);
-
+extern volatile uint8_t handshake_flag;
 
 /* 解包过程宏 */
 #define HEADER_CHECK      0
@@ -63,10 +65,10 @@ typedef struct
 typedef struct
 {
   /* 实际车速信息 */
-  int32_t real_velocity_msg[3];
+  float real_velocity_msg[3];
 
   /* 轮速信息 */
-  int32_t wheel_speed_msg[2];
+  float wheel_speed_msg[2];
 
   /* 持球击球信息 */
   uint16_t ball_msg[2];

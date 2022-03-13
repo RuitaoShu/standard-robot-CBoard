@@ -27,6 +27,7 @@
 #include "chassis_task.h"
 #include "read_angle.h"
 #include "car_id.h"
+#include "electronic.h"
 
 //the channel num of controlling horizontal speed
 //左右的遥控器通道号码
@@ -75,11 +76,25 @@
 #define M3505_MOTOR_SPEED_PID_MAX_IOUT 2000.0f
 
 //角度传感器角度环PID
-#define ANGLE_TO_MOTOR_SPEED_PID_KP 0.03f
-#define ANGLE_TO_MOTOR_SPEED_PID_KI 0.0f
-#define ANGLE_TO_MOTOR_SPEED_PID_KD 0.00015f
+#define ANGLE_TO_MOTOR_SPEED_PID_KP 0.035f	//0.03	
+#define ANGLE_TO_MOTOR_SPEED_PID_KI 0.00f	//0
+#define ANGLE_TO_MOTOR_SPEED_PID_KD 0.00015f	//0.00015
 #define ANGLE_TO_MOTOR_PID_MAX_OUT 1.9f
 #define ANGLE_TO_MOTOR_PID_MAX_IOUT 0.2f
+
+//防守挡杆内环PID
+#define DEFEND_POLE_INNER_PID_KP 20000.00f
+#define DEFEND_POLE_INNER_PID_KI 20.00f
+#define DEFEND_POLE_INNER_PID_KD 0.00f
+#define DEFEND_POLE_INNER_PID_MAX_OUT 2000.00f
+#define DEFEND_POLE_INNER_PID_MAX_IOUT 2000.00f
+
+//防守挡杆外环PID
+#define DEFEND_POLE_OUTTER_PID_KP 1.00f
+#define DEFEND_POLE_OUTTER_PID_KI 1.00f
+#define DEFEND_POLE_OUTTER_PID_KD 0.00f
+#define DEFEND_POLE_OUTTER_PID_MAX_OUT 2000.00f
+#define DEFEND_POLE_OUTTER_PID_MAX_IOUT 2000.00f
 
 //初始化持球角度时采样的次数
 #define SAMPLING_TIME 10
@@ -87,13 +102,21 @@
 #define NO_CATCH_TO_AIM_CATCH_OFFSET 50.0f
 //持球时，期望的角度传感器的值411-350 942-1005//420
 #ifdef CAR_ONE
-#define SET_LEFT_AIM_ANGLE 645.0f
+#define SET_LEFT_AIM_ANGLE 718.0f    //原本应该是645
 #define SET_RIGHT_AIM_ANGLE 125.0f
 #endif
 
 #ifdef CAR_TWO
-#define SET_LEFT_AIM_ANGLE 342.0f
-#define SET_RIGHT_AIM_ANGLE 294.0f
+#define SET_LEFT_AIM_ANGLE 890.0f
+#define SET_RIGHT_AIM_ANGLE 285.0f
+#endif
+
+#ifdef CAR_Defend
+#define SET_LEFT_AIM_ANGLE 0.0f
+#define SET_RIGHT_AIM_ANGLE 0.0f
+#define DEFEND_SPEED_MAX 16000.0f   //3508最大发送电流值
+#define DEFINITION_STOP 1   //根据限位开关确定挡杆位置
+#define DEFINITION_DEFAULT 0
 #endif
 
 #define CATCH_OFFSET	30.0f
@@ -191,7 +214,7 @@ extern fp32 get_vx(void);
 //返回y轴方向的速度
 extern fp32 get_vy(void);
 
-//返回z轴方向的速度
+//返回z轴方向的角速度
 extern fp32 get_wz(void);
 
 //extern const chassis_move_t *get_remote_chassis_point(void);

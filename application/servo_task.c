@@ -38,6 +38,11 @@
 #define SERVO_MAX_PWM   1400
 #endif
 
+#ifdef CAR_Defend
+#define SERVO_MIN_PWM   1070  //暂且定义着防止报错
+#define SERVO_MAX_PWM   1400
+#endif
+
 #define PWM_DETAL_VALUE 10
 
 #define SERVO1_ADD_PWM_KEY  KEY_PRESSED_OFFSET_Z

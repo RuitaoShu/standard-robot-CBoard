@@ -6,6 +6,7 @@
 - 可以说，笔者所做的事情就是如何把一辆 ”大疆步兵车“ 改造成 ”RoboCup中型组足球机器人“。
 - 毫不夸张的说，没有大疆的开源步兵，就没有今天的中型组足球机器人。
 - 参考资料（1）：”[RoboRTS-Firemare](https://github.com/RoboMaster/RoboRTS-Firmware)“；（2）：”[RoboMaster 竞赛机器人 2020自组装版A型](https://www.robomaster.com/zh-CN/products/components/detail/2711)“
+- doc：大疆相关教程和说明文档；Support：中型组相关支持代码和控制板
 - en doc   [readme](doc/en/readme.md)
 
 ### 软件环境
@@ -33,7 +34,7 @@
 
 - 第一步:遥控器的两个开关都打到下
 
-- 第二步:两个摇杆打成\../,保存两秒.\.代表左摇杆向右下打.
+- 第二步:两个摇杆打成\../,保存两秒.\.代表左摇杆向右下打.（yzz:就是内八向下）
 
 - 第三步:摇杆打成./\. 开始陀螺仪校准（其实并没有卵用）
 
@@ -188,4 +189,11 @@
 底层接收的上层数据：
 
 1. 控制信息：上层对底层 3 个执行机构的控制信息；
+
+### 代码重要内容
+
+1. 遥控器代码：位于remote_control文件中，控制数据储存于结构体RC_ctrl_t内 （通过外部中断进行控制）
+2. 底盘部分：可直接从freertos追踪到，底盘PID魔法参数在chassis_task.h中约100行处，数据储存在结构体chassis_move_t内
+3. 上下位机通信：yzz添加的三个线程，储存数据的结构体在unpack_task.h中，通信方式为USB通信，协议为atomlinker简化版
+4. 持球：catch_task，可直接从freertos追踪，PID魔法参数在.h约70行处，线程函数结构与底盘完全一致，数据还是找结构体
 

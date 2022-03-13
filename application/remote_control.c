@@ -42,7 +42,7 @@ extern message_s car_real_message[1];
 //上下位机通信过程使用的结构体
 extern protocol_unpack protocol_unpack_obj;
 //握手标志位
-extern uint8_t handshake_flag;
+extern volatile uint8_t handshake_flag;
 //底盘，持球结构体
 extern chassis_move_t chassis_move;
 extern catch_move_t catch_move;
