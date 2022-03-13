@@ -86,9 +86,9 @@
 
 22 08 00 01 02 03 04 05 06 07
 
-31 04 00 01 02 03 	
+31 04 00 01 02 03 04 05	
 
-F6 6D 	
+XX 6D 	
 
 包头							
 
@@ -98,7 +98,7 @@ F6 6D
 
 轮速信息
 
-击球杆高度信息		  
+击球杆高度信息和电弹实时电压		  
 
 校验位和包尾
 
@@ -115,18 +115,18 @@ F6 6D
 | status_command[0]:  int8_t                 | 0A                | 2:无力3：底盘1：工程     |
 | status_command[1]:  int8_t                 | 0B                | 2:无力3：持球1：射击     |
 | **车体实际速度信息包头，长度。(down->up)** | 19 0C             |                          |
-| real_velocity_msg[0]:  int32_t             |                   | vx                       |
-| real_velocity_msg[1]:  int32_t             |                   | vy                       |
-| real_velocity_msg[2]:  int32_t             |                   | wz                       |
+| real_velocity_msg[0]: float                |                   | vx                       |
+| real_velocity_msg[1]:  float               |                   | vy                       |
+| real_velocity_msg[2]:  float               |                   | wz                       |
 | **轮速信息包头，长度。(down->up)**         | 22 08             |                          |
-| wheel_speed_msg[0]:  int32_t               |                   | 未定义                   |
-| wheel_speed_msg[1]:  int32_t               |                   | 未定义                   |
+| wheel_speed_msg[0]:  float                 |                   | 未定义                   |
+| wheel_speed_msg[1]:  float                 |                   | 未定义                   |
 | **击球杆高度信息包头，长度。(down->up)**   | 31 04             |                          |
 | ball_msg[0]:  int16_t                      |                   | 电容电量未定义           |
 | ball_msg[1]:  int16_t                      |                   | 持球信息：射门信息未定义 |
+| shooting_voltage: int16_t                  |                   | 电磁弹射实时电压         |
 | **bcc校验**                                | F6                |                          |
 | **包尾**                                   | 6D                |                          |
-|                                            |                   |                          |
 
 ## 注意事项：
 

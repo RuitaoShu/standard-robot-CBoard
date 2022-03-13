@@ -16,8 +16,7 @@
   */
 #include "unpack_task.h"
 
-extern fifo_s_t protocol_receive_fifo;
-extern uint8_t protocol_receive_fifo_buf[PROTOCOL_FIFO_BUF_LENGTH];
+
 
 /* 实际储存信息的位置 */
 message_n command_message[1];
@@ -441,6 +440,8 @@ void usb_unpack(void)
 
                 car_real_message->ball_msg[0] = *(int16_t*)(p_obj->unpack_buf + 46);
                 car_real_message->ball_msg[1] = *(int16_t*)(p_obj->unpack_buf + 48);
+
+                car_real_message->shooting_voltage = ((electronic_t*)&electronic)->now_voltage;
 
                 step = 0;
             }

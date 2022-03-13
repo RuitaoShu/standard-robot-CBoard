@@ -138,6 +138,8 @@ void protocol_send_task(void const * argument)
 
             *(int16_t*)(p_obj->raw_buf + 46) = p_obj->car_real_message->ball_msg[0];
             *(int16_t*)(p_obj->raw_buf + 48) = p_obj->car_real_message->ball_msg[1];
+
+            *(int16_t*)(p_obj->raw_buf + 50) = p_obj->car_real_message->shooting_voltage;
             CDC_Transmit_FS(p_obj->raw_buf, fullpacket_lengh);
         }
 

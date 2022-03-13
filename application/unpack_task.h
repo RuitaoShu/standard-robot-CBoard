@@ -21,6 +21,7 @@
 #include "fifo.h"
 #include "protocol.h"
 #include "protocol_send_task.h"
+#include "electronic.h"
 
 #define UNHANDSHAKE 1
 #define HANDSHAKE   0
@@ -72,6 +73,8 @@ typedef struct
 
   /* ³ÖÇò»÷ÇòÐÅÏ¢ */
   uint16_t ball_msg[2];
+
+  uint16_t shooting_voltage;
 }message_s;
 
 

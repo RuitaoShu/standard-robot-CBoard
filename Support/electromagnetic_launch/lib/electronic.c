@@ -126,15 +126,15 @@ void electronic_dispatch()
 {
     if(control_source==CONTROLED_BY_MCU)
     {
-				OLED_ShowString(100,6," ",16);
-				OLED_ShowString(100,6,"M",16);
+        OLED_ShowString(100,6," ",16);
+        OLED_ShowString(100,6,"M",16);
         mcu_control();
     }
 
     else if(control_source==CONTROLED_BY_EXTI)
     {
-				OLED_ShowString(100,6," ",16);
-				OLED_ShowString(100,6,"E",16);
+        OLED_ShowString(100,6," ",16);
+        OLED_ShowString(100,6,"E",16);
         exti_control();
     }
 }

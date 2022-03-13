@@ -41,7 +41,8 @@ void set_exepert_voltage(electronic_t* electronic);
 /**
  * @brief 读取电磁弹射板子的状态
  */
-void read_actual_electronic_state(void);
+void read_actual_electronic_state(electronic_t* electronic);
+void diancitanheCheckError(electronic_t* electronic); //防止数据读取出现BUG导致失败，每100ms处理一次
 
 /**
  * @brief                   设置电磁弹射板子的状态
@@ -52,7 +53,7 @@ void set_actual_electronic_state(electronic_t* electronic);
 void electronic_task(void const * argument)  //电磁任务
 {
     #ifndef CAR_Defend      //防守车空置击球功能
-
+    int i = 0;
 
     //wait a time
     //空闲一段时间
@@ -64,12 +65,18 @@ void electronic_task(void const * argument)  //电磁任务
     {
         read_exepert_voltage(&electronic);
         set_exepert_voltage(&electronic);
-        read_actual_electronic_state();
+        read_actual_electronic_state(&electronic);
         set_actual_electronic_state(&electronic);
         osDelay(20);
+        i++;
+        if(i>=5)
+        {
+            diancitanheCheckError(&electronic); //100ms一次的例行检查，防止出现ERROR
+            i = 0;
+        }
     }
 
-    #endif
+#endif
 }
 
 /**
@@ -84,6 +91,11 @@ void electronic_init(electronic_t* electronic)
     //初始化要发送的数据报的内容
     electronic->transmit_data[HEAD_CHANNEL] = HEAD;
     electronic->transmit_data[END_CHANNEL] = END;
+    for (int i = 0; i < 6;i++)
+    {
+        electronic->received_data[i] = 0x00;
+    }
+    HAL_UART_Receive_DMA(&huart6,electronic->received_data,6);
 }
 
 /**
@@ -94,8 +106,8 @@ void read_exepert_voltage(electronic_t* electronic)
 {
 //读取遥控器的通道值
 //！！！这里的注释千万不能取消！！！
-//我的本意是电磁弹射电容值和射击值只有在右拨杆在中上时才可以设置，但是我发现这样写会产生致命bug	
-//    if(electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL] == RC_CAP_CHANNEL || 
+//我的本意是电磁弹射电容值和射击值只有在右拨杆在中上时才可以设置，但是我发现这样写会产生致命bug
+//    if(electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL] == RC_CAP_CHANNEL ||
 //			 electronic_rc->rc.s[ELECTRONIC_SHOOT_CHANNEL] == RC_SHOOT_CHANNEL)
 //    {
         electronic->rc_cap_value = electronic_rc->rc.ch[ELECTRONIC_CAP_CHANNEL];
@@ -133,10 +145,26 @@ void set_exepert_voltage(electronic_t* electronic)
 /**
  * @brief 读取电磁弹射板子的状态
  */
-void read_actual_electronic_state()
+void read_actual_electronic_state(electronic_t* electronic)
 {
-    //启动电磁弹射板子的DMA接收
-    //HAL_UART_Receive_DMA(&huart6,dianci.buf,7);// 启动DMA接收
+    if(electronic->received_data[0]==0x74&&electronic->received_data[5]==0xb8)
+    {
+        electronic->now_voltage = 0x0000;
+        electronic->now_voltage |= electronic->received_data[2];
+        electronic->now_voltage <<= 8;
+        electronic->now_voltage |= electronic->received_data[3];
+    }
+}
+
+void diancitanheCheckError(electronic_t* electronic)//防止数据读取出现BUG导致失败，每100ms处理一次
+{
+    if (electronic->received_data[0] != 0x74 || electronic->received_data[5] != 0xb8)
+    {
+        for (int i = 0; i < 6;i++)
+        {
+            electronic->received_data[i] = 0x00;
+        }
+    }
 }
 
 /**
