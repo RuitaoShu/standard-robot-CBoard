@@ -262,10 +262,10 @@ static void Defende_Control_Loop(catch_move_t *pDefendloop);
 pid_type_def Defend_Inner[2];
 //防守车挡杆外环pid
 pid_type_def Defend_Outer[2];
-//
-uint8_t shoot_flag = 0;
+//击球标志位在防守车控制挡杆伸出和缩回
+volatile uint8_t shoot_flag = 0;
 //开关标志位,1代表触发限位开关，顶部电机开始减速
-uint8_t switch_flag = 0;
+volatile uint8_t switch_flag = 0;
 
 #endif
 

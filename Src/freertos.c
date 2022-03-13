@@ -44,6 +44,7 @@
 #include "protocol_send_task.h"
 #include "protocol_receive_task.h"
 #include "unpack_task.h"
+#include "slot_task.h"
 
 
 //lyd add here
@@ -73,6 +74,7 @@ osThreadId servo_task_handle;
 osThreadId protocol_send_task_handle;
 osThreadId protocol_receive_task_handle;
 osThreadId unpack_task_handle;
+osThreadId signal_slot_handle;
 
 //lyd add here
 osThreadId catchTaskHandle;
@@ -228,6 +230,9 @@ void MX_FREERTOS_Init(void) {
 
     osThreadDef(USBunpack, unpack_task, osPriorityLow, 0, 256);
     unpack_task_handle = osThreadCreate(osThread(USBunpack), NULL);
+
+    osThreadDef(SignalSlot, slot_task, osPriorityAboveNormal, 0, 256);
+    signal_slot_handle = osThreadCreate(osThread(USBunpack), NULL);
     /* USER CODE END RTOS_THREADS */
 
 }
