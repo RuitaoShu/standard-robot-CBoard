@@ -441,7 +441,7 @@ void usb_unpack(void)
                 car_real_message->ball_msg[0] = *(int16_t*)(p_obj->unpack_buf + 46);
                 car_real_message->ball_msg[1] = *(int16_t*)(p_obj->unpack_buf + 48);
 
-                car_real_message->shooting_voltage = ((electronic_t*)&electronic)->now_voltage;
+                
 
                 step = 0;
             }

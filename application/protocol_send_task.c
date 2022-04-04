@@ -129,16 +129,17 @@ void protocol_send_task(void const * argument)
             *(int16_t*)(p_obj->raw_buf + 17) = p_obj->command_message->status_command[0];
             *(int16_t*)(p_obj->raw_buf + 18) = p_obj->command_message->status_command[1];
 
-            *(int32_t*)(p_obj->raw_buf + 22) = p_obj->car_real_message->real_velocity_msg[0];
-            *(int32_t*)(p_obj->raw_buf + 26) = p_obj->car_real_message->real_velocity_msg[1];
-            *(int32_t*)(p_obj->raw_buf + 30) = p_obj->car_real_message->real_velocity_msg[2];
+            *(float*)(p_obj->raw_buf + 22) = p_obj->car_real_message->real_velocity_msg[0];
+            *(float*)(p_obj->raw_buf + 26) = p_obj->car_real_message->real_velocity_msg[1];
+            *(float*)(p_obj->raw_buf + 30) = p_obj->car_real_message->real_velocity_msg[2];
 
-            *(int32_t*)(p_obj->raw_buf + 36) = p_obj->car_real_message->wheel_speed_msg[0];
-            *(int32_t*)(p_obj->raw_buf + 40) = p_obj->car_real_message->wheel_speed_msg[1];
+            *(float*)(p_obj->raw_buf + 36) = p_obj->car_real_message->wheel_speed_msg[0];
+            *(float*)(p_obj->raw_buf + 40) = p_obj->car_real_message->wheel_speed_msg[1];
 
             *(int16_t*)(p_obj->raw_buf + 46) = p_obj->car_real_message->ball_msg[0];
             *(int16_t*)(p_obj->raw_buf + 48) = p_obj->car_real_message->ball_msg[1];
-
+			
+			car_real_message->shooting_voltage = ((electronic_t*)&electronic)->now_voltage;
             *(int16_t*)(p_obj->raw_buf + 50) = p_obj->car_real_message->shooting_voltage;
             CDC_Transmit_FS(p_obj->raw_buf, fullpacket_lengh);
         }
@@ -218,7 +219,7 @@ uint8_t raw_buf_init(uint8_t *buf)
 
   buf[index++] = 0x31;
   buf[index++] = 0x04;
-  for(uint8_t i = 0; i < 4; i++)
+  for(uint8_t i = 0; i < 6; i++)
   {
     buf[index++] = i;
   }
