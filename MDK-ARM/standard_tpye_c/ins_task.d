@@ -26,6 +26,7 @@ standard_tpye_c\ins_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dm
 standard_tpye_c\ins_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma_ex.h
 standard_tpye_c\ins_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_cortex.h
 standard_tpye_c\ins_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_adc.h
+standard_tpye_c\ins_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_ll_adc.h
 standard_tpye_c\ins_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_adc_ex.h
 standard_tpye_c\ins_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h
 standard_tpye_c\ins_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_crc.h
@@ -72,3 +73,13 @@ standard_tpye_c\ins_task.o: ..\application\detect_task.h
 standard_tpye_c\ins_task.o: ..\components\algorithm\MahonyAHRS.h
 standard_tpye_c\ins_task.o: B:\Download\ARM\ARMCC\Bin\..\include\math.h
 standard_tpye_c\ins_task.o: B:\Download\ARM\ARMCC\Bin\..\include\string.h
+standard_tpye_c\ins_task.o: ..\application\catch_task.h
+standard_tpye_c\ins_task.o: ..\application\CAN_receive.h
+standard_tpye_c\ins_task.o: ..\application\gimbal_task.h
+standard_tpye_c\ins_task.o: ..\application\remote_control.h
+standard_tpye_c\ins_task.o: ..\bsp\boards\bsp_rc.h
+standard_tpye_c\ins_task.o: ..\components\algorithm\user_lib.h
+standard_tpye_c\ins_task.o: ..\application\chassis_task.h
+standard_tpye_c\ins_task.o: ..\application\read_angle.h
+standard_tpye_c\ins_task.o: ..\application\car_id.h
+standard_tpye_c\ins_task.o: ..\application\electronic.h

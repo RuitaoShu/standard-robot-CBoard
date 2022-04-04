@@ -265,7 +265,7 @@ pid_type_def Defend_Outer[2];
 //
 uint8_t shoot_flag = 0;
 //开关标志位,1代表触发限位开关，顶部电机开始减速
-uint8_t switch_flag = 0;
+volatile uint8_t switch_flag = 0;
 
 #endif
 
@@ -980,9 +980,7 @@ static void Defend_PID_Init(pid_type_def* pInner, pid_type_def* pOutter)
  */
 static void Defende_Control_Loop(catch_move_t *pDefendloop)
 {
-    static int16_t magic_num;
     static int16_t timer;
-    //magic_num = 60;  //控制挡杆伸出距离的魔法数字
 	int16_t i;
 
     timer = 0;
@@ -1087,6 +1085,8 @@ static void Defende_Control_Loop(catch_move_t *pDefendloop)
         osDelay(10);
         timer--;
     }
+	
+	switch_flag = 0;		//reset flag num
 
 /*
     

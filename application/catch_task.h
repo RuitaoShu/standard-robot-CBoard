@@ -217,6 +217,9 @@ extern fp32 get_vy(void);
 //返回z轴方向的角速度
 extern fp32 get_wz(void);
 
+//限位开关被触发的标志位
+extern volatile uint8_t switch_flag;
+
 //extern const chassis_move_t *get_remote_chassis_point(void);
 
 #endif

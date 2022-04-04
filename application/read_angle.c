@@ -5,6 +5,8 @@
 #include "bsp_usart.h"
 #include "detect_task.h"
 
+#include "catch_task.h"
+
 angle_read_t angle_read;
 extern UART_HandleTypeDef huart1;
 
@@ -78,6 +80,8 @@ void angle_usart_task(void const * argument)
     ADC_UART_Read_Init();//≥ı ºªØ
     while(1)
     {
+
+#ifndef CAR_Defend
 //			__HAL_DMA_DISABLE(huart1.hdmarx);
 //        angle_read.adc1=(uint16_t)angle_read.Buf[1+2*0];
 //        angle_read.adc1<<=8;
@@ -141,6 +145,25 @@ void angle_usart_task(void const * argument)
 			}
 				__HAL_DMA_ENABLE(huart1.hdmarx);
 				osDelay(10);
+
+#else
+        for(int i = 0; i < 30; i++)
+        {
+            if(angle_read.Buf[i] == 0x41 && i < 27)
+                if(angle_read.Buf[i+2] == 0x6d)
+                {
+                    switch_flag = angle_read.Buf[i+1];
+                }
+        }
+        __HAL_DMA_ENABLE(huart1.hdmarx);
+        osDelay(10);
+
+
+
+#endif
+
+
+
     }
 }
 
