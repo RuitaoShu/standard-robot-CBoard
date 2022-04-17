@@ -29,6 +29,8 @@
 extern void unpack_task(void const * argument);
 extern volatile uint8_t handshake_flag;
 
+#define PROTOCOL_LENGTH 60    //暂时是手写的
+
 /* 解包过程宏 */
 #define HEADER_CHECK      0
 #define MADDR__MODE       1

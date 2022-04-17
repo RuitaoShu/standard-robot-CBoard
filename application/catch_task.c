@@ -873,7 +873,7 @@ static void multi_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wheel_speed[
             dynamic_catch_param.right_wz_param = dynamic_catch_param.wz_decrease;
         }
         angle_catch_out[0] = PID_calc(angle_speed_pid, catch_angle[0], catch_state->left_aim_angle + dynamic_catch_param.dynamic_param*catch_state->vx);
-        angle_catch_out[1] = PID_calc(angle_speed_pid, catch_angle[1], catch_state->right_aim_angle -dynamic_catch_param.dynamic_param*catch_state->vx);
+        angle_catch_out[1] = PID_calc(angle_speed_pid, catch_angle[1], catch_state->right_aim_angle - dynamic_catch_param.dynamic_param*catch_state->vx);
 
         chassis_catch_out[0] = dynamic_catch_param.left_vx_param*catch_state->vx - dynamic_catch_param.left_vy_param*catch_state->vy - dynamic_catch_param.left_wz_param*catch_state->wz;
         chassis_catch_out[1] = -dynamic_catch_param.right_vx_param*catch_state->vx - dynamic_catch_param.right_vy_param*catch_state->vy - dynamic_catch_param.right_wz_param*catch_state->wz;

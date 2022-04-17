@@ -20,8 +20,8 @@
 #include "protocol_receive_task.h"
 
 /* fifo协议接收队列 */
-fifo_s_t protocol_receive_fifo;
-uint8_t protocol_receive_fifo_buf[PROTOCOL_FIFO_BUF_LENGTH];
+fifo_s_t * protocol_receive_fifo;
+//uint8_t protocol_receive_fifo_buf[PROTOCOL_FIFO_BUF_LENGTH];
 /* 数据接收缓存区 */
 uint8_t usb_rcv_buf[256] = {0};
 
@@ -35,9 +35,10 @@ uint32_t payload_len[1] = {0};
  */
 void protocol_receive_task(void const * argument)
 {
-    fifo_s_init(&protocol_receive_fifo, protocol_receive_fifo_buf, PROTOCOL_FIFO_BUF_LENGTH);
+    while(!(protocol_receive_fifo = fifo_s_create(PROTOCOL_FIFO_BUF_LENGTH)));
+//    fifo_s_init(&protocol_receive_fifo, protocol_receive_fifo_buf, PROTOCOL_FIFO_BUF_LENGTH);
 //    protocol_unpack* protocol_obj = &protocol_unpack_obj;
-	payload_len[0] = 60;
+	payload_len[0] = PROTOCOL_LENGTH;
 
     /* 等待其他线程初始化结束 */
     osDelay(2000);
@@ -45,7 +46,7 @@ void protocol_receive_task(void const * argument)
 
     while (1)
     {
-        receive_to_fifo(usb_rcv_buf, payload_len, &protocol_receive_fifo);
+        receive_to_fifo(usb_rcv_buf, payload_len, protocol_receive_fifo);
         
         // if(CDC_Receive_FS(usb_rcv_buf, payload_len) == USBD_OK)
         //     if(usb_rcv_buf[0])

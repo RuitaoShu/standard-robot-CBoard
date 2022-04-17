@@ -25,6 +25,7 @@ standard_tpye_c\electronic.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_
 standard_tpye_c\electronic.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma_ex.h
 standard_tpye_c\electronic.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_cortex.h
 standard_tpye_c\electronic.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_adc.h
+standard_tpye_c\electronic.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_ll_adc.h
 standard_tpye_c\electronic.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_adc_ex.h
 standard_tpye_c\electronic.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h
 standard_tpye_c\electronic.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_crc.h
@@ -87,4 +88,6 @@ standard_tpye_c\electronic.o: ../Middlewares/ST/STM32_USB_Device_Library/Core/In
 standard_tpye_c\electronic.o: ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_ctlreq.h
 standard_tpye_c\electronic.o: ..\application\unpack_task.h
 standard_tpye_c\electronic.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
+standard_tpye_c\electronic.o: ..\application\electronic.h
 standard_tpye_c\electronic.o: B:\Download\ARM\ARMCC\Bin\..\include\stdarg.h
+standard_tpye_c\electronic.o: ..\application\electronic.h

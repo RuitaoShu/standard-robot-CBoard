@@ -33,6 +33,7 @@ standard_tpye_c\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dm
 standard_tpye_c\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma_ex.h
 standard_tpye_c\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_cortex.h
 standard_tpye_c\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_adc.h
+standard_tpye_c\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_ll_adc.h
 standard_tpye_c\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_adc_ex.h
 standard_tpye_c\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h
 standard_tpye_c\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_crc.h
@@ -95,13 +96,16 @@ standard_tpye_c\freertos.o: ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/
 standard_tpye_c\freertos.o: ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_ctlreq.h
 standard_tpye_c\freertos.o: ..\application\unpack_task.h
 standard_tpye_c\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
+standard_tpye_c\freertos.o: ..\application\electronic.h
 standard_tpye_c\freertos.o: B:\Download\ARM\ARMCC\Bin\..\include\stdarg.h
 standard_tpye_c\freertos.o: ..\application\protocol_receive_task.h
 standard_tpye_c\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 standard_tpye_c\freertos.o: ..\application\unpack_task.h
 standard_tpye_c\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
+standard_tpye_c\freertos.o: ..\application\electronic.h
 standard_tpye_c\freertos.o: ..\application\unpack_task.h
 standard_tpye_c\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
+standard_tpye_c\freertos.o: ..\application\electronic.h
 standard_tpye_c\freertos.o: ..\application\catch_task.h
 standard_tpye_c\freertos.o: ..\application\read_angle.h
 standard_tpye_c\freertos.o: ..\application\car_id.h
