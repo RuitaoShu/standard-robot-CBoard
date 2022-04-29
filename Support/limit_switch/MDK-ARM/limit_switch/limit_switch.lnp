@@ -1,0 +1,27 @@
+--cpu Cortex-M3
+"limit_switch\startup_stm32f103xb.o"
+"limit_switch\main.o"
+"limit_switch\gpio.o"
+"limit_switch\dma.o"
+"limit_switch\usart.o"
+"limit_switch\stm32f1xx_it.o"
+"limit_switch\stm32f1xx_hal_msp.o"
+"limit_switch\stm32f1xx_hal_gpio_ex.o"
+"limit_switch\stm32f1xx_hal_tim.o"
+"limit_switch\stm32f1xx_hal_tim_ex.o"
+"limit_switch\stm32f1xx_hal_uart.o"
+"limit_switch\stm32f1xx_hal.o"
+"limit_switch\stm32f1xx_hal_rcc.o"
+"limit_switch\stm32f1xx_hal_rcc_ex.o"
+"limit_switch\stm32f1xx_hal_gpio.o"
+"limit_switch\stm32f1xx_hal_dma.o"
+"limit_switch\stm32f1xx_hal_cortex.o"
+"limit_switch\stm32f1xx_hal_pwr.o"
+"limit_switch\stm32f1xx_hal_flash.o"
+"limit_switch\stm32f1xx_hal_flash_ex.o"
+"limit_switch\stm32f1xx_hal_exti.o"
+"limit_switch\system_stm32f1xx.o"
+--strict --scatter "limit_switch\limit_switch.sct"
+--summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
+--info sizes --info totals --info unused --info veneers
+--list "limit_switch.map" -o limit_switch\limit_switch.axf

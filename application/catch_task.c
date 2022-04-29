@@ -984,7 +984,7 @@ static void Defende_Control_Loop(catch_move_t *pDefendloop)
 	int16_t i;
 
     timer = 0;
-    while(switch_flag != DEFINITION_STOP)   //挡杆启动
+    while(switch_flag == DEFINITION_DEFAULT)   //挡杆启动
     {
         //catch data update
         //持球数据更新(此处更新档杆电机的转速信息进行pid调节)
@@ -1042,7 +1042,7 @@ static void Defende_Control_Loop(catch_move_t *pDefendloop)
         osDelay(10);
         timer++;
     }
-    //挡杆停止
+    //限位开关触发，挡杆停止
     timer = 15;
     while(timer)
     {        
@@ -1088,75 +1088,7 @@ static void Defende_Control_Loop(catch_move_t *pDefendloop)
 	
 	switch_flag = 0;		//reset flag num
 
-/*
-    
-    while(timer < magic_num)
-    {
-        //catch data update
-        //持球数据更新(此处更新档杆电机的转速信息进行pid调节)
-        catch_feedback_update(&catch_move);
 
-        //采取梯度加速，避免损坏电机
-        if(timer > 15 && magic_num - timer > 15)
-        {
-            for (i = 0; i < 2; i++)
-            {
-                pDefendloop->motor_catch[i].speed_set = 1.55f;
-            }
-        }
-        else if(timer < 15)
-        {
-            for (i = 0; i < 2; i++)
-            {
-                pDefendloop->motor_catch[i].speed_set = (1.55f / 5.0f) * ((float)timer + 1.0f);
-            }
-        }
-        else
-        {
-            for (i = 0; i < 2; i++)
-            {
-                pDefendloop->motor_catch[i].speed_set = (1.55f / 5.0f) * ((float)magic_num - (float)timer + 1.0f);
-            }
-        }
-
-
-        for (i = 0; i < 2; i++)
-        {
-            PID_calc(&Defend_Outer[i], pDefendloop->motor_catch[i].speed, pDefendloop->motor_catch[i].speed_set);
-            PID_calc(&Defend_Inner[i], (&Defend_Outer[i])->out, pDefendloop->motor_catch[i].speed_set);
-        }
-
-        //赋值电流值
-        for (i = 0; i < 2; i++)
-        {
-            pDefendloop->motor_catch[i].give_current = (int16_t)(Defend_Inner[i].out) * 1.0f;
-        }
-
-        //make sure  one motor is online at least, so that the control CAN message can be received
-        //确保至少一个电机在线， 这样CAN控制包可以被接收到
-        if (!(toe_is_error(YAW_GIMBAL_MOTOR_TOE) && toe_is_error(PITCH_GIMBAL_MOTOR_TOE)))
-        {
-            //when remote control is offline, catch motor should receive zero current.
-            //当遥控器掉线的时候，发送给持球电机零电流.
-            if (toe_is_error(DBUS_TOE))
-            {
-                CAN_cmd_catch(0, 0);
-            }
-            else
-            {
-                //send control current
-                //发送控制电流
-				if(shoot_flag == 3)
-					CAN_cmd_catch(-catch_move.motor_catch[0].give_current, catch_move.motor_catch[1].give_current);
-				else
-					CAN_cmd_catch(catch_move.motor_catch[0].give_current, -catch_move.motor_catch[1].give_current);
-            }
-        } 
-
-        osDelay(5);
-        timer++;
-    }
-    */
 
 }
 
