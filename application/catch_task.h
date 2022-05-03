@@ -119,7 +119,7 @@
 #define DEFINITION_DEFAULT 0
 #endif
 
-#define CATCH_OFFSET	30.0f
+#define CATCH_OFFSET	10.0f
 
 extern chassis_move_t chassis_move;
 
@@ -216,6 +216,8 @@ extern fp32 get_vy(void);
 
 //返回z轴方向的角速度
 extern fp32 get_wz(void);
+
+extern catch_move_t catch_move;
 
 //extern const chassis_move_t *get_remote_chassis_point(void);
 

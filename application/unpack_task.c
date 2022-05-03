@@ -431,15 +431,15 @@ void usb_unpack(void)
                 command_message->status_command[0] = p_obj->unpack_buf[18];
                 command_message->status_command[1] = p_obj->unpack_buf[19];
 
-                car_real_message->real_velocity_msg[0] = *(float*)(p_obj->raw_buf + 22);
-                car_real_message->real_velocity_msg[1] = *(float*)(p_obj->raw_buf + 26);
-                car_real_message->real_velocity_msg[2] = *(float*)(p_obj->raw_buf + 30);
+//                car_real_message->real_velocity_msg[0] = *(float*)(p_obj->raw_buf + 22);
+//                car_real_message->real_velocity_msg[1] = *(float*)(p_obj->raw_buf + 26);
+//                car_real_message->real_velocity_msg[2] = *(float*)(p_obj->raw_buf + 30);
 
-                car_real_message->wheel_speed_msg[0] = *(float*)(p_obj->raw_buf + 36);
-                car_real_message->wheel_speed_msg[1] = *(float*)(p_obj->raw_buf + 40);
+//                car_real_message->wheel_speed_msg[0] = *(float*)(p_obj->raw_buf + 36);
+//                car_real_message->wheel_speed_msg[1] = *(float*)(p_obj->raw_buf + 40);
 
-                car_real_message->ball_msg[0] = *(int16_t*)(p_obj->unpack_buf + 46);
-                car_real_message->ball_msg[1] = *(int16_t*)(p_obj->unpack_buf + 48);
+//                car_real_message->ball_msg[0] = *(int16_t*)(p_obj->unpack_buf + 46);
+//                car_real_message->ball_msg[1] = (&catch_move)->is_catched;
 
                 
 

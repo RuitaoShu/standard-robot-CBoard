@@ -17,7 +17,7 @@
 
 
 
-#include"protocol_send_task.h"
+#include "protocol_send_task.h"
 static uint8_t usb_buf[256];
 extern volatile uint8_t handshake_flag;
 
@@ -121,6 +121,17 @@ void protocol_send_task(void const * argument)
         /*  判断上位机在线时才发送数据包和进行数据迁移  */
         else
         {
+			car_real_message->real_velocity_msg[0] = *(float*)(p_obj->raw_buf + 22);
+			car_real_message->real_velocity_msg[1] = *(float*)(p_obj->raw_buf + 26);
+			car_real_message->real_velocity_msg[2] = *(float*)(p_obj->raw_buf + 30);
+
+			car_real_message->wheel_speed_msg[0] = *(float*)(p_obj->raw_buf + 36);
+			car_real_message->wheel_speed_msg[1] = *(float*)(p_obj->raw_buf + 40);
+
+			car_real_message->ball_msg[0] = *(int16_t*)(p_obj->unpack_buf + 46);
+			car_real_message->ball_msg[1] = (&catch_move)->is_catched * 0x0101;			//shoot未定义，因为上位机读取错误干脆把两个都置1
+			
+			
             *(int16_t*)(p_obj->raw_buf + 8) = p_obj->command_message->car_command[0];
             *(int16_t*)(p_obj->raw_buf + 10) = p_obj->command_message->car_command[1];
             *(int16_t*)(p_obj->raw_buf + 12) = p_obj->command_message->car_command[2];
@@ -135,7 +146,7 @@ void protocol_send_task(void const * argument)
 
             *(float*)(p_obj->raw_buf + 36) = p_obj->car_real_message->wheel_speed_msg[0];
             *(float*)(p_obj->raw_buf + 40) = p_obj->car_real_message->wheel_speed_msg[1];
-
+			
             *(int16_t*)(p_obj->raw_buf + 46) = p_obj->car_real_message->ball_msg[0];
             *(int16_t*)(p_obj->raw_buf + 48) = p_obj->car_real_message->ball_msg[1];
 			
