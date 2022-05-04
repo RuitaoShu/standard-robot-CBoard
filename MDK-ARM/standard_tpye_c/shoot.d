@@ -77,3 +77,4 @@ standard_tpye_c\shoot.o: ..\application\referee.h
 standard_tpye_c\shoot.o: ..\application\protocol\protocol.h
 standard_tpye_c\shoot.o: ..\application\gimbal_behaviour.h
 standard_tpye_c\shoot.o: ..\application\detect_task.h
+standard_tpye_c\shoot.o: ..\application\car_id.h

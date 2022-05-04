@@ -51,6 +51,7 @@ standard_tpye_c\remote_control.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_
 standard_tpye_c\remote_control.o: ..\bsp\boards\bsp_usart.h
 standard_tpye_c\remote_control.o: B:\Download\ARM\ARMCC\Bin\..\include\string.h
 standard_tpye_c\remote_control.o: ..\application\detect_task.h
+standard_tpye_c\remote_control.o: ..\application\car_id.h
 standard_tpye_c\remote_control.o: ..\application\unpack_task.h
 standard_tpye_c\remote_control.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 standard_tpye_c\remote_control.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
@@ -94,5 +95,4 @@ standard_tpye_c\remote_control.o: ..\components\controller\pid.h
 standard_tpye_c\remote_control.o: ..\components\algorithm\user_lib.h
 standard_tpye_c\remote_control.o: ..\application\catch_task.h
 standard_tpye_c\remote_control.o: ..\application\read_angle.h
-standard_tpye_c\remote_control.o: ..\application\car_id.h
 standard_tpye_c\remote_control.o: ..\application\electronic.h

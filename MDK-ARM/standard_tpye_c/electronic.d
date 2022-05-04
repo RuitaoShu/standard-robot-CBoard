@@ -63,6 +63,7 @@ standard_tpye_c\electronic.o: ../Middlewares/Third_Party/FreeRTOS/Source/include
 standard_tpye_c\electronic.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
 standard_tpye_c\electronic.o: ..\bsp\boards\bsp_usart.h
 standard_tpye_c\electronic.o: ..\application\detect_task.h
+standard_tpye_c\electronic.o: ..\application\car_id.h
 standard_tpye_c\electronic.o: ..\application\remote_control.h
 standard_tpye_c\electronic.o: ..\bsp\boards\bsp_rc.h
 standard_tpye_c\electronic.o: ..\application\unpack_task.h

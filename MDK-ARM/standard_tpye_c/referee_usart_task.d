@@ -63,6 +63,7 @@ standard_tpye_c\referee_usart_task.o: ../Middlewares/Third_Party/FreeRTOS/Source
 standard_tpye_c\referee_usart_task.o: ..\bsp\boards\bsp_usart.h
 standard_tpye_c\referee_usart_task.o: ..\application\struct_typedef.h
 standard_tpye_c\referee_usart_task.o: ..\application\detect_task.h
+standard_tpye_c\referee_usart_task.o: ..\application\car_id.h
 standard_tpye_c\referee_usart_task.o: ..\components\support\CRC8_CRC16.h
 standard_tpye_c\referee_usart_task.o: ..\components\support\fifo.h
 standard_tpye_c\referee_usart_task.o: B:\Download\ARM\ARMCC\Bin\..\include\stdio.h

@@ -70,6 +70,7 @@ standard_tpye_c\ins_task.o: ..\components\algorithm\ahrs.h
 standard_tpye_c\ins_task.o: ..\components\algorithm\AHRS_MiddleWare.h
 standard_tpye_c\ins_task.o: ..\application\calibrate_task.h
 standard_tpye_c\ins_task.o: ..\application\detect_task.h
+standard_tpye_c\ins_task.o: ..\application\car_id.h
 standard_tpye_c\ins_task.o: ..\components\algorithm\MahonyAHRS.h
 standard_tpye_c\ins_task.o: B:\Download\ARM\ARMCC\Bin\..\include\math.h
 standard_tpye_c\ins_task.o: B:\Download\ARM\ARMCC\Bin\..\include\string.h
@@ -81,5 +82,4 @@ standard_tpye_c\ins_task.o: ..\bsp\boards\bsp_rc.h
 standard_tpye_c\ins_task.o: ..\components\algorithm\user_lib.h
 standard_tpye_c\ins_task.o: ..\application\chassis_task.h
 standard_tpye_c\ins_task.o: ..\application\read_angle.h
-standard_tpye_c\ins_task.o: ..\application\car_id.h
 standard_tpye_c\ins_task.o: ..\application\electronic.h

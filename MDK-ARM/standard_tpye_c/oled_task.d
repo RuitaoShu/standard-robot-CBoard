@@ -64,4 +64,5 @@ standard_tpye_c\oled_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/
 standard_tpye_c\oled_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
 standard_tpye_c\oled_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
 standard_tpye_c\oled_task.o: ..\application\detect_task.h
+standard_tpye_c\oled_task.o: ..\application\car_id.h
 standard_tpye_c\oled_task.o: ..\application\voltage_task.h

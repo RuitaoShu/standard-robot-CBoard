@@ -1,6 +1,7 @@
 standard_tpye_c\detect_task.o: ..\application\detect_task.c
 standard_tpye_c\detect_task.o: ..\application\detect_task.h
 standard_tpye_c\detect_task.o: ..\application\struct_typedef.h
+standard_tpye_c\detect_task.o: ..\application\car_id.h
 standard_tpye_c\detect_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 standard_tpye_c\detect_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
 standard_tpye_c\detect_task.o: B:\Download\ARM\ARMCC\Bin\..\include\stddef.h

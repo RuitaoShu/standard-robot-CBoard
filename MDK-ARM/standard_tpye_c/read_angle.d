@@ -63,6 +63,7 @@ standard_tpye_c\read_angle.o: ../Middlewares/Third_Party/FreeRTOS/Source/include
 standard_tpye_c\read_angle.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
 standard_tpye_c\read_angle.o: ..\bsp\boards\bsp_usart.h
 standard_tpye_c\read_angle.o: ..\application\detect_task.h
+standard_tpye_c\read_angle.o: ..\application\car_id.h
 standard_tpye_c\read_angle.o: ..\application\catch_task.h
 standard_tpye_c\read_angle.o: ..\application\CAN_receive.h
 standard_tpye_c\read_angle.o: ..\application\gimbal_task.h
@@ -71,5 +72,4 @@ standard_tpye_c\read_angle.o: ..\application\remote_control.h
 standard_tpye_c\read_angle.o: ..\bsp\boards\bsp_rc.h
 standard_tpye_c\read_angle.o: ..\components\algorithm\user_lib.h
 standard_tpye_c\read_angle.o: ..\application\chassis_task.h
-standard_tpye_c\read_angle.o: ..\application\car_id.h
 standard_tpye_c\read_angle.o: ..\application\electronic.h

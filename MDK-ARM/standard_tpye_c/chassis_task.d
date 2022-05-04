@@ -32,6 +32,7 @@ standard_tpye_c\chassis_task.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
 standard_tpye_c\chassis_task.o: B:\Download\ARM\ARMCC\Bin\..\include\string.h
 standard_tpye_c\chassis_task.o: B:\Download\ARM\ARMCC\Bin\..\include\math.h
 standard_tpye_c\chassis_task.o: ..\application\detect_task.h
+standard_tpye_c\chassis_task.o: ..\application\car_id.h
 standard_tpye_c\chassis_task.o: ..\application\INS_task.h
 standard_tpye_c\chassis_task.o: ..\application\chassis_power_control.h
 standard_tpye_c\chassis_task.o: ../Inc/main.h

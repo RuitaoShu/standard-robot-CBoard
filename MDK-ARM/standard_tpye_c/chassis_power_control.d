@@ -61,3 +61,4 @@ standard_tpye_c\chassis_power_control.o: ../Drivers/CMSIS/Include/core_cm4.h
 standard_tpye_c\chassis_power_control.o: B:\Download\ARM\ARMCC\Bin\..\include\string.h
 standard_tpye_c\chassis_power_control.o: B:\Download\ARM\ARMCC\Bin\..\include\math.h
 standard_tpye_c\chassis_power_control.o: ..\application\detect_task.h
+standard_tpye_c\chassis_power_control.o: ..\application\car_id.h

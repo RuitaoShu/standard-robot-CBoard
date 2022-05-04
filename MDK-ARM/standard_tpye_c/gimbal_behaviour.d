@@ -16,4 +16,5 @@ standard_tpye_c\gimbal_behaviour.o: B:\Download\ARM\ARMCC\Bin\..\include\string.
 standard_tpye_c\gimbal_behaviour.o: B:\Download\ARM\ARMCC\Bin\..\include\math.h
 standard_tpye_c\gimbal_behaviour.o: ..\bsp\boards\bsp_buzzer.h
 standard_tpye_c\gimbal_behaviour.o: ..\application\detect_task.h
+standard_tpye_c\gimbal_behaviour.o: ..\application\car_id.h
 standard_tpye_c\gimbal_behaviour.o: ..\components\algorithm\user_lib.h
