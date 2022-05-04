@@ -25,4 +25,5 @@ extern message_n command_message[1];
 extern message_s car_real_message[1];
 extern void protocol_receive_task(void const * argument);
 
-
+extern fifo_s_t * protocol_receive_fifo;
+extern uint8_t protocol_receive_fifo_buf[];

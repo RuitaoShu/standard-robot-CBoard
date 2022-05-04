@@ -17,7 +17,7 @@
 
 
 
-#include"protocol_send_task.h"
+#include "protocol_send_task.h"
 static uint8_t usb_buf[256];
 extern volatile uint8_t handshake_flag;
 
@@ -121,6 +121,17 @@ void protocol_send_task(void const * argument)
         /*  判断上位机在线时才发送数据包和进行数据迁移  */
         else
         {
+			car_real_message->real_velocity_msg[0] = *(float*)(p_obj->raw_buf + 22);
+			car_real_message->real_velocity_msg[1] = *(float*)(p_obj->raw_buf + 26);
+			car_real_message->real_velocity_msg[2] = *(float*)(p_obj->raw_buf + 30);
+
+			car_real_message->wheel_speed_msg[0] = *(float*)(p_obj->raw_buf + 36);
+			car_real_message->wheel_speed_msg[1] = *(float*)(p_obj->raw_buf + 40);
+
+			car_real_message->ball_msg[0] = *(int16_t*)(p_obj->unpack_buf + 46);
+			car_real_message->ball_msg[1] = (&catch_move)->is_catched * 0x0101;			//shoot未定义，因为上位机读取错误干脆把两个都置1
+			
+			
             *(int16_t*)(p_obj->raw_buf + 8) = p_obj->command_message->car_command[0];
             *(int16_t*)(p_obj->raw_buf + 10) = p_obj->command_message->car_command[1];
             *(int16_t*)(p_obj->raw_buf + 12) = p_obj->command_message->car_command[2];
@@ -129,15 +140,18 @@ void protocol_send_task(void const * argument)
             *(int16_t*)(p_obj->raw_buf + 17) = p_obj->command_message->status_command[0];
             *(int16_t*)(p_obj->raw_buf + 18) = p_obj->command_message->status_command[1];
 
-            *(int32_t*)(p_obj->raw_buf + 22) = p_obj->car_real_message->real_velocity_msg[0];
-            *(int32_t*)(p_obj->raw_buf + 26) = p_obj->car_real_message->real_velocity_msg[1];
-            *(int32_t*)(p_obj->raw_buf + 30) = p_obj->car_real_message->real_velocity_msg[2];
+            *(float*)(p_obj->raw_buf + 22) = p_obj->car_real_message->real_velocity_msg[0];
+            *(float*)(p_obj->raw_buf + 26) = p_obj->car_real_message->real_velocity_msg[1];
+            *(float*)(p_obj->raw_buf + 30) = p_obj->car_real_message->real_velocity_msg[2];
 
-            *(int32_t*)(p_obj->raw_buf + 36) = p_obj->car_real_message->wheel_speed_msg[0];
-            *(int32_t*)(p_obj->raw_buf + 40) = p_obj->car_real_message->wheel_speed_msg[1];
-
+            *(float*)(p_obj->raw_buf + 36) = p_obj->car_real_message->wheel_speed_msg[0];
+            *(float*)(p_obj->raw_buf + 40) = p_obj->car_real_message->wheel_speed_msg[1];
+			
             *(int16_t*)(p_obj->raw_buf + 46) = p_obj->car_real_message->ball_msg[0];
             *(int16_t*)(p_obj->raw_buf + 48) = p_obj->car_real_message->ball_msg[1];
+			
+			car_real_message->shooting_voltage = ((electronic_t*)&electronic)->now_voltage;
+            *(int16_t*)(p_obj->raw_buf + 50) = p_obj->car_real_message->shooting_voltage;
             CDC_Transmit_FS(p_obj->raw_buf, fullpacket_lengh);
         }
 
@@ -216,7 +230,7 @@ uint8_t raw_buf_init(uint8_t *buf)
 
   buf[index++] = 0x31;
   buf[index++] = 0x04;
-  for(uint8_t i = 0; i < 4; i++)
+  for(uint8_t i = 0; i < 6; i++)
   {
     buf[index++] = i;
   }

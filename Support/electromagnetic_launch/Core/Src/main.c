@@ -104,6 +104,7 @@ unsigned int check_bcc(unsigned char * data,unsigned int sum)
 
 void get_data_from_mcu(void);
 void get_expert_value_rx(void);
+void transmitVoltage(void);//发送电压到上位机
 /* USER CODE END 0 */
 
 /**
@@ -167,8 +168,9 @@ int main(void)
         HAL_UART_Receive_DMA(&huart1,&temp_data,1);
         get_data_from_mcu();//从上位机获得数据
         get_expert_value_rx();//解析获得的数据
-        get_actual_value_tx();//获取实际信息并向上位机发送状态
-        electronic_dispatch();//控制权分配，
+        get_actual_value_tx();//获取实际信息
+        transmitVoltage();//发送电压到上位机
+        electronic_dispatch(); //控制权分配，
     }
     /* USER CODE END 3 */
 }
@@ -281,6 +283,19 @@ uint8_t check_control_src()
 
 }
 
+void transmitVoltage(void)//发送电压到上位机
+{
+    char adcBuffer[2];
+    adcBuffer[0] = actual_cap_value / 256;
+    adcBuffer[1] = actual_cap_value % 256;
+    transmit_data[TX_HEAD_CHANNEL] = HEAD;
+    transmit_data[TX_STATE_CHANNEL] = 0x00;
+    transmit_data[TX_VOLTAGE_CHANNEL] = adcBuffer[0];//高位
+    transmit_data[TX_VOLTAGE_CHANNEL+1] = adcBuffer[1];//低位
+    transmit_data[TX_BCC_CHANNEL] = 0x00;//懒得校验了
+    transmit_data[TX_END_CHANNEL] = END;
+    HAL_UART_Transmit_DMA(&huart1,transmit_data,6);
+}
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {

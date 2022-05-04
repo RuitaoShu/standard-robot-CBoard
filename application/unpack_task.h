@@ -21,12 +21,15 @@
 #include "fifo.h"
 #include "protocol.h"
 #include "protocol_send_task.h"
+#include "electronic.h"
 
 #define UNHANDSHAKE 1
 #define HANDSHAKE   0
 
 extern void unpack_task(void const * argument);
 extern volatile uint8_t handshake_flag;
+
+#define PROTOCOL_LENGTH 60    //暂时是手写的
 
 /* 解包过程宏 */
 #define HEADER_CHECK      0
@@ -72,6 +75,8 @@ typedef struct
 
   /* 持球击球信息 */
   uint16_t ball_msg[2];
+
+  uint16_t shooting_voltage;
 }message_s;
 
 
