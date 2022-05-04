@@ -77,8 +77,8 @@
 
 //角度传感器角度环PID
 #define ANGLE_TO_MOTOR_SPEED_PID_KP 0.050f	//0.03	
-#define ANGLE_TO_MOTOR_SPEED_PID_KI 0.00001f	//0
-#define ANGLE_TO_MOTOR_SPEED_PID_KD 0.00052f	//0.00015
+#define ANGLE_TO_MOTOR_SPEED_PID_KI 0.000005f	//0
+#define ANGLE_TO_MOTOR_SPEED_PID_KD 0.0035f	//0.00015
 #define ANGLE_TO_MOTOR_PID_MAX_OUT 1.9f
 #define ANGLE_TO_MOTOR_PID_MAX_IOUT 0.2f
 
@@ -107,8 +107,8 @@
 #endif
 
 #ifdef CAR_TWO
-#define SET_LEFT_AIM_ANGLE 890.0f
-#define SET_RIGHT_AIM_ANGLE 285.0f
+#define SET_LEFT_AIM_ANGLE 805.0f
+#define SET_RIGHT_AIM_ANGLE 910.0f
 #endif
 
 #ifdef CAR_Defend
@@ -119,7 +119,7 @@
 #define DEFINITION_DEFAULT 0
 #endif
 
-#define CATCH_OFFSET	10.0f
+#define CATCH_OFFSET	20.0f
 
 extern chassis_move_t chassis_move;
 
