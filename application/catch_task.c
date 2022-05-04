@@ -981,10 +981,13 @@ static void Defend_PID_Init(pid_type_def* pInner, pid_type_def* pOutter)
 static void Defende_Control_Loop(catch_move_t *pDefendloop)
 {
     static int16_t timer;
+	static int8_t switch_status = 0;
 	int16_t i;
 
     timer = 0;
-    while(switch_flag == DEFINITION_DEFAULT)   //挡杆启动
+	if(switch_flag == 2)
+		switch_status = DEFINITION_DEFAULT;
+    while(switch_status == DEFINITION_DEFAULT)   //挡杆启动
     {
         //catch data update
         //持球数据更新(此处更新档杆电机的转速信息进行pid调节)
@@ -1043,7 +1046,7 @@ static void Defende_Control_Loop(catch_move_t *pDefendloop)
         timer++;
     }
     //限位开关触发，挡杆停止
-    timer = 15;
+    timer = 2;
     while(timer)
     {        
         //catch data update

@@ -284,6 +284,7 @@ static void detect_init(uint32_t time)
 //						{100, 100, 5},  //referee
         };
     //这里本来应该是ERROR_LIST_LENGHT，DETECT_WITHOUT_GIMBAL_MOTOR是为了让它安静一会
+#ifdef CAR_Defend
     for (uint8_t i = 0; i < ERROR_LIST_LENGHT; i++)
     {
         error_list[i].set_offline_time = set_item[i][0];
@@ -303,7 +304,28 @@ static void detect_init(uint32_t time)
         error_list[i].lost_time = time;
         error_list[i].work_time = time;
     }
+    //yzz在这里缩短了错误检测列表，因为防守车会不停的报10号错误
+#else
+    for (uint8_t i = 0; i < DETECT_WITHOUT_TRIGGER_MOTOR; i++)
+    {
+        error_list[i].set_offline_time = set_item[i][0];
+        error_list[i].set_online_time = set_item[i][1];
+        error_list[i].priority = set_item[i][2];
+        error_list[i].data_is_error_fun = NULL;
+        error_list[i].solve_lost_fun = NULL;
+        error_list[i].solve_data_error_fun = NULL;
 
+        error_list[i].enable = 1;
+        error_list[i].error_exist = 1;
+        error_list[i].is_lost = 1;
+        error_list[i].data_is_error = 1;
+        error_list[i].frequency = 0.0f;
+        error_list[i].new_time = time;
+        error_list[i].last_time = time;
+        error_list[i].lost_time = time;
+        error_list[i].work_time = time;
+    }
+#endif
     error_list[OLED_TOE].data_is_error_fun = NULL;
     error_list[OLED_TOE].solve_lost_fun = OLED_com_reset;
     error_list[OLED_TOE].solve_data_error_fun = NULL;
