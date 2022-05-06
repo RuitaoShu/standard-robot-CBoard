@@ -284,7 +284,7 @@ static void detect_init(uint32_t time)
 //						{100, 100, 5},  //referee
         };
     //这里本来应该是ERROR_LIST_LENGHT，DETECT_WITHOUT_GIMBAL_MOTOR是为了让它安静一会
-#ifdef CAR_Defend
+#ifndef CAR_Defend
     for (uint8_t i = 0; i < ERROR_LIST_LENGHT; i++)
     {
         error_list[i].set_offline_time = set_item[i][0];

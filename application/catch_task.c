@@ -982,11 +982,16 @@ static void Defende_Control_Loop(catch_move_t *pDefendloop)
 {
     static int16_t timer;
 	static int8_t switch_status = 0;
+	static int8_t previous_flag = 0;
 	int16_t i;
 
     timer = 0;
-	if(switch_flag == 2)
+//	if(switch_flag == 1)//挡杆位于底部（该数字与机械装配有关，灵活调整~）
+//		switch_status = DEFINITION_DEFAULT;
+//	else if(switch_flag == 2)//挡杆位于顶部（该数字与机械装配有关，灵活调整~）
 		switch_status = DEFINITION_DEFAULT;
+	
+	previous_flag = switch_flag;
     while(switch_status == DEFINITION_DEFAULT)   //挡杆启动
     {
         //catch data update
@@ -1036,15 +1041,19 @@ static void Defende_Control_Loop(catch_move_t *pDefendloop)
                 //send control current
                 //发送控制电流
 				if(shoot_flag == 3)
-					CAN_cmd_catch(-catch_move.motor_catch[0].give_current, catch_move.motor_catch[1].give_current);
-				else
 					CAN_cmd_catch(catch_move.motor_catch[0].give_current, -catch_move.motor_catch[1].give_current);
+				else
+					CAN_cmd_catch(-catch_move.motor_catch[0].give_current, catch_move.motor_catch[1].give_current);
             }
         } 
 
         osDelay(10);
         timer++;
+		
+		if(switch_flag != previous_flag)
+			break;
     }
+	
     //限位开关触发，挡杆停止
     timer = 2;
     while(timer)
@@ -1055,13 +1064,13 @@ static void Defende_Control_Loop(catch_move_t *pDefendloop)
 
         for (i = 0; i < 2; i++)
         {
-            pDefendloop->motor_catch[i].speed_set = (1.55f / 10.0f) * ((float)timer * 0.5f + 1.0f);
+            pDefendloop->motor_catch[i].speed_set = (1.55f / 10.0f) * ((float)timer * 0.5f + 1.0f) * 0;		//调试过程中将之置为0
         }
 
         //赋值电流值
         for (i = 0; i < 2; i++)
         {
-            pDefendloop->motor_catch[i].give_current = (int16_t)(Defend_Inner[i].out) * 1.0f;
+            pDefendloop->motor_catch[i].give_current = (int16_t)(Defend_Inner[i].out) * 1.0f * 0;		//调试过程中将之置为0
         }
 
         //make sure  one motor is online at least, so that the control CAN message can be received
@@ -1079,9 +1088,9 @@ static void Defende_Control_Loop(catch_move_t *pDefendloop)
                 //send control current
                 //发送控制电流
 				if(shoot_flag == 3)
-					CAN_cmd_catch(-catch_move.motor_catch[0].give_current, catch_move.motor_catch[1].give_current);
-				else
 					CAN_cmd_catch(catch_move.motor_catch[0].give_current, -catch_move.motor_catch[1].give_current);
+				else
+					CAN_cmd_catch(-catch_move.motor_catch[0].give_current, catch_move.motor_catch[1].give_current);
             }
         } 
 
