@@ -29,8 +29,10 @@
 
 
 #ifdef CAR_ONE
-#define SERVO_MIN_PWM   650
-#define SERVO_MAX_PWM   1100
+//#define SERVO_MIN_PWM   650
+//#define SERVO_MAX_PWM   1100
+#define SERVO_MIN_PWM   500
+#define SERVO_MAX_PWM   1500
 #endif
 
 #ifdef CAR_TWO

@@ -229,7 +229,7 @@ uint8_t raw_buf_init(uint8_t *buf)
   }
 
   buf[index++] = 0x31;
-  buf[index++] = 0x04;
+  buf[index++] = 0x06;
   for(uint8_t i = 0; i < 6; i++)
   {
     buf[index++] = i;
