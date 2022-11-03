@@ -102,8 +102,8 @@
 #define NO_CATCH_TO_AIM_CATCH_OFFSET 50.0f
 //持球时，期望的角度传感器的值411-350 942-1005//420
 #ifdef CAR_ONE
-#define SET_LEFT_AIM_ANGLE 575.0f    //538
-#define SET_RIGHT_AIM_ANGLE 285.0f	 //243
+#define SET_LEFT_AIM_ANGLE 638.0f    //538
+#define SET_RIGHT_AIM_ANGLE 265.0f	 //243
 #endif
 
 #ifdef CAR_TWO
