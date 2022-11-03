@@ -41,6 +41,8 @@
 #include "math.h"
 #include "string.h"
 
+#include "catch_task.h"
+
 #define IMU_temp_PWM(pwm)  imu_pwm_set(pwm)                    //pwm¸ø¶¨
 
 #define BMI088_BOARD_INSTALL_SPIN_MATRIX    \
@@ -626,11 +628,11 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
             imu_cmd_spi_dma();
         }
     }
-    else if(GPIO_Pin == DRDY_IST8310_Pin)
-    {
-        detect_hook(BOARD_MAG_TOE);
-        mag_update_flag |= 1 << IMU_DR_SHFITS;
-    }
+//    else if(GPIO_Pin == DRDY_IST8310_Pin)			error after I added two gpio exti, i don't understand
+//    {
+//        detect_hook(BOARD_MAG_TOE);
+//        mag_update_flag |= 1 << IMU_DR_SHFITS;
+//    }
     else if(GPIO_Pin == GPIO_PIN_0)
     {
 

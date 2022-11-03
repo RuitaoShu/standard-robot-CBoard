@@ -52,7 +52,7 @@ void set_actual_electronic_state(electronic_t* electronic);
 
 void electronic_task(void const * argument)  //电磁任务
 {
-    #ifndef CAR_Defend      //防守车空置击球功能
+    
     int i = 0;
 
     //wait a time
@@ -76,7 +76,7 @@ void electronic_task(void const * argument)  //电磁任务
         }
     }
 
-#endif
+
 }
 
 /**

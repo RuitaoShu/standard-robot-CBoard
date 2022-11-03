@@ -3,8 +3,8 @@ standard_tpye_c\can_receive.o: ..\application\CAN_receive.h
 standard_tpye_c\can_receive.o: ..\application\struct_typedef.h
 standard_tpye_c\can_receive.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 standard_tpye_c\can_receive.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-standard_tpye_c\can_receive.o: B:\Download\ARM\ARMCC\Bin\..\include\stddef.h
-standard_tpye_c\can_receive.o: B:\Download\ARM\ARMCC\Bin\..\include\stdint.h
+standard_tpye_c\can_receive.o: E:\STM32\Keil5\ARM\ARMCC\Bin\..\include\stddef.h
+standard_tpye_c\can_receive.o: E:\STM32\Keil5\ARM\ARMCC\Bin\..\include\stdint.h
 standard_tpye_c\can_receive.o: ../Inc/FreeRTOSConfig.h
 standard_tpye_c\can_receive.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
 standard_tpye_c\can_receive.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
@@ -40,6 +40,7 @@ standard_tpye_c\can_receive.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal
 standard_tpye_c\can_receive.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma_ex.h
 standard_tpye_c\can_receive.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_cortex.h
 standard_tpye_c\can_receive.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_adc.h
+standard_tpye_c\can_receive.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_ll_adc.h
 standard_tpye_c\can_receive.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_adc_ex.h
 standard_tpye_c\can_receive.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h
 standard_tpye_c\can_receive.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_crc.h
@@ -62,3 +63,4 @@ standard_tpye_c\can_receive.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_ll_
 standard_tpye_c\can_receive.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pcd_ex.h
 standard_tpye_c\can_receive.o: ..\bsp\boards\bsp_rng.h
 standard_tpye_c\can_receive.o: ..\application\detect_task.h
+standard_tpye_c\can_receive.o: ..\application\car_id.h

@@ -102,13 +102,13 @@
 #define NO_CATCH_TO_AIM_CATCH_OFFSET 50.0f
 //持球时，期望的角度传感器的值411-350 942-1005//420
 #ifdef CAR_ONE
-#define SET_LEFT_AIM_ANGLE 718.0f    //原本应该是645
-#define SET_RIGHT_AIM_ANGLE 125.0f
+#define SET_LEFT_AIM_ANGLE 638.0f    //538
+#define SET_RIGHT_AIM_ANGLE 265.0f	 //243
 #endif
 
 #ifdef CAR_TWO
-#define SET_LEFT_AIM_ANGLE 890.0f
-#define SET_RIGHT_AIM_ANGLE 285.0f
+#define SET_LEFT_AIM_ANGLE 805.0f
+#define SET_RIGHT_AIM_ANGLE 910.0f
 #endif
 
 #ifdef CAR_Defend
@@ -119,7 +119,7 @@
 #define DEFINITION_DEFAULT 0
 #endif
 
-#define CATCH_OFFSET	30.0f
+#define CATCH_OFFSET	20.0f
 
 extern chassis_move_t chassis_move;
 
@@ -217,6 +217,9 @@ extern fp32 get_vy(void);
 //返回z轴方向的角速度
 extern fp32 get_wz(void);
 
+extern catch_move_t catch_move;
+//限位开关被触发的标志位
+extern volatile uint8_t switch_flag;
 //extern const chassis_move_t *get_remote_chassis_point(void);
 
 #endif

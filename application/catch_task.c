@@ -262,10 +262,10 @@ static void Defende_Control_Loop(catch_move_t *pDefendloop);
 pid_type_def Defend_Inner[2];
 //防守车挡杆外环pid
 pid_type_def Defend_Outer[2];
-//
-uint8_t shoot_flag = 0;
+//击球标志位在防守车控制挡杆伸出和缩回
+volatile uint8_t shoot_flag = 0;
 //开关标志位,1代表触发限位开关，顶部电机开始减速
-uint8_t switch_flag = 0;
+volatile uint8_t switch_flag = 0;
 
 #endif
 
@@ -873,7 +873,7 @@ static void multi_catch_wheel_speed(fp32 catch_angle[2], fp32 catch_wheel_speed[
             dynamic_catch_param.right_wz_param = dynamic_catch_param.wz_decrease;
         }
         angle_catch_out[0] = PID_calc(angle_speed_pid, catch_angle[0], catch_state->left_aim_angle + dynamic_catch_param.dynamic_param*catch_state->vx);
-        angle_catch_out[1] = PID_calc(angle_speed_pid, catch_angle[1], catch_state->right_aim_angle -dynamic_catch_param.dynamic_param*catch_state->vx);
+        angle_catch_out[1] = PID_calc(angle_speed_pid, catch_angle[1], catch_state->right_aim_angle - dynamic_catch_param.dynamic_param*catch_state->vx);
 
         chassis_catch_out[0] = dynamic_catch_param.left_vx_param*catch_state->vx - dynamic_catch_param.left_vy_param*catch_state->vy - dynamic_catch_param.left_wz_param*catch_state->wz;
         chassis_catch_out[1] = -dynamic_catch_param.right_vx_param*catch_state->vx - dynamic_catch_param.right_vy_param*catch_state->vy - dynamic_catch_param.right_wz_param*catch_state->wz;
@@ -980,13 +980,19 @@ static void Defend_PID_Init(pid_type_def* pInner, pid_type_def* pOutter)
  */
 static void Defende_Control_Loop(catch_move_t *pDefendloop)
 {
-    static int16_t magic_num;
     static int16_t timer;
-    //magic_num = 60;  //控制挡杆伸出距离的魔法数字
+	static int8_t switch_status = 0;
+	static int8_t previous_flag = 0;
 	int16_t i;
 
     timer = 0;
-    while(switch_flag != DEFINITION_STOP)   //挡杆启动
+//	if(switch_flag == 1)//挡杆位于底部（该数字与机械装配有关，灵活调整~）
+//		switch_status = DEFINITION_DEFAULT;
+//	else if(switch_flag == 2)//挡杆位于顶部（该数字与机械装配有关，灵活调整~）
+		switch_status = DEFINITION_DEFAULT;
+	
+	previous_flag = switch_flag;
+    while(switch_status == DEFINITION_DEFAULT)   //挡杆启动
     {
         //catch data update
         //持球数据更新(此处更新档杆电机的转速信息进行pid调节)
@@ -1035,17 +1041,21 @@ static void Defende_Control_Loop(catch_move_t *pDefendloop)
                 //send control current
                 //发送控制电流
 				if(shoot_flag == 3)
-					CAN_cmd_catch(-catch_move.motor_catch[0].give_current, catch_move.motor_catch[1].give_current);
-				else
 					CAN_cmd_catch(catch_move.motor_catch[0].give_current, -catch_move.motor_catch[1].give_current);
+				else
+					CAN_cmd_catch(-catch_move.motor_catch[0].give_current, catch_move.motor_catch[1].give_current);
             }
         } 
 
         osDelay(10);
         timer++;
+		
+		if(switch_flag != previous_flag)
+			break;
     }
-    //挡杆停止
-    timer = 15;
+	
+    //限位开关触发，挡杆停止
+    timer = 2;
     while(timer)
     {        
         //catch data update
@@ -1054,13 +1064,13 @@ static void Defende_Control_Loop(catch_move_t *pDefendloop)
 
         for (i = 0; i < 2; i++)
         {
-            pDefendloop->motor_catch[i].speed_set = (1.55f / 10.0f) * ((float)timer * 0.5f + 1.0f);
+            pDefendloop->motor_catch[i].speed_set = (1.55f / 10.0f) * ((float)timer * 0.5f + 1.0f) * 0;		//调试过程中将之置为0
         }
 
         //赋值电流值
         for (i = 0; i < 2; i++)
         {
-            pDefendloop->motor_catch[i].give_current = (int16_t)(Defend_Inner[i].out) * 1.0f;
+            pDefendloop->motor_catch[i].give_current = (int16_t)(Defend_Inner[i].out) * 1.0f * 0;		//调试过程中将之置为0
         }
 
         //make sure  one motor is online at least, so that the control CAN message can be received
@@ -1078,85 +1088,19 @@ static void Defende_Control_Loop(catch_move_t *pDefendloop)
                 //send control current
                 //发送控制电流
 				if(shoot_flag == 3)
-					CAN_cmd_catch(-catch_move.motor_catch[0].give_current, catch_move.motor_catch[1].give_current);
-				else
 					CAN_cmd_catch(catch_move.motor_catch[0].give_current, -catch_move.motor_catch[1].give_current);
+				else
+					CAN_cmd_catch(-catch_move.motor_catch[0].give_current, catch_move.motor_catch[1].give_current);
             }
         } 
 
         osDelay(10);
         timer--;
     }
-
-/*
-    
-    while(timer < magic_num)
-    {
-        //catch data update
-        //持球数据更新(此处更新档杆电机的转速信息进行pid调节)
-        catch_feedback_update(&catch_move);
-
-        //采取梯度加速，避免损坏电机
-        if(timer > 15 && magic_num - timer > 15)
-        {
-            for (i = 0; i < 2; i++)
-            {
-                pDefendloop->motor_catch[i].speed_set = 1.55f;
-            }
-        }
-        else if(timer < 15)
-        {
-            for (i = 0; i < 2; i++)
-            {
-                pDefendloop->motor_catch[i].speed_set = (1.55f / 5.0f) * ((float)timer + 1.0f);
-            }
-        }
-        else
-        {
-            for (i = 0; i < 2; i++)
-            {
-                pDefendloop->motor_catch[i].speed_set = (1.55f / 5.0f) * ((float)magic_num - (float)timer + 1.0f);
-            }
-        }
+	
+	switch_flag = 0;		//reset flag num
 
 
-        for (i = 0; i < 2; i++)
-        {
-            PID_calc(&Defend_Outer[i], pDefendloop->motor_catch[i].speed, pDefendloop->motor_catch[i].speed_set);
-            PID_calc(&Defend_Inner[i], (&Defend_Outer[i])->out, pDefendloop->motor_catch[i].speed_set);
-        }
-
-        //赋值电流值
-        for (i = 0; i < 2; i++)
-        {
-            pDefendloop->motor_catch[i].give_current = (int16_t)(Defend_Inner[i].out) * 1.0f;
-        }
-
-        //make sure  one motor is online at least, so that the control CAN message can be received
-        //确保至少一个电机在线， 这样CAN控制包可以被接收到
-        if (!(toe_is_error(YAW_GIMBAL_MOTOR_TOE) && toe_is_error(PITCH_GIMBAL_MOTOR_TOE)))
-        {
-            //when remote control is offline, catch motor should receive zero current.
-            //当遥控器掉线的时候，发送给持球电机零电流.
-            if (toe_is_error(DBUS_TOE))
-            {
-                CAN_cmd_catch(0, 0);
-            }
-            else
-            {
-                //send control current
-                //发送控制电流
-				if(shoot_flag == 3)
-					CAN_cmd_catch(-catch_move.motor_catch[0].give_current, catch_move.motor_catch[1].give_current);
-				else
-					CAN_cmd_catch(catch_move.motor_catch[0].give_current, -catch_move.motor_catch[1].give_current);
-            }
-        } 
-
-        osDelay(5);
-        timer++;
-    }
-    */
 
 }
 

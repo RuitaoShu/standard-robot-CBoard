@@ -8,7 +8,7 @@ standard_tpye_c\read_angle.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_
 standard_tpye_c\read_angle.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h
 standard_tpye_c\read_angle.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h
 standard_tpye_c\read_angle.o: ../Drivers/CMSIS/Include/core_cm4.h
-standard_tpye_c\read_angle.o: B:\Download\ARM\ARMCC\Bin\..\include\stdint.h
+standard_tpye_c\read_angle.o: E:\STM32\Keil5\ARM\ARMCC\Bin\..\include\stdint.h
 standard_tpye_c\read_angle.o: ../Drivers/CMSIS/Include/cmsis_version.h
 standard_tpye_c\read_angle.o: ../Drivers/CMSIS/Include/cmsis_compiler.h
 standard_tpye_c\read_angle.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
@@ -16,7 +16,7 @@ standard_tpye_c\read_angle.o: ../Drivers/CMSIS/Include/mpu_armv7.h
 standard_tpye_c\read_angle.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/system_stm32f4xx.h
 standard_tpye_c\read_angle.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 standard_tpye_c\read_angle.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
-standard_tpye_c\read_angle.o: B:\Download\ARM\ARMCC\Bin\..\include\stddef.h
+standard_tpye_c\read_angle.o: E:\STM32\Keil5\ARM\ARMCC\Bin\..\include\stddef.h
 standard_tpye_c\read_angle.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc_ex.h
 standard_tpye_c\read_angle.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h
 standard_tpye_c\read_angle.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio_ex.h
@@ -25,6 +25,7 @@ standard_tpye_c\read_angle.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_
 standard_tpye_c\read_angle.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma_ex.h
 standard_tpye_c\read_angle.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_cortex.h
 standard_tpye_c\read_angle.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_adc.h
+standard_tpye_c\read_angle.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_ll_adc.h
 standard_tpye_c\read_angle.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_adc_ex.h
 standard_tpye_c\read_angle.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h
 standard_tpye_c\read_angle.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_crc.h
@@ -62,3 +63,13 @@ standard_tpye_c\read_angle.o: ../Middlewares/Third_Party/FreeRTOS/Source/include
 standard_tpye_c\read_angle.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
 standard_tpye_c\read_angle.o: ..\bsp\boards\bsp_usart.h
 standard_tpye_c\read_angle.o: ..\application\detect_task.h
+standard_tpye_c\read_angle.o: ..\application\car_id.h
+standard_tpye_c\read_angle.o: ..\application\catch_task.h
+standard_tpye_c\read_angle.o: ..\application\CAN_receive.h
+standard_tpye_c\read_angle.o: ..\application\gimbal_task.h
+standard_tpye_c\read_angle.o: ..\components\controller\pid.h
+standard_tpye_c\read_angle.o: ..\application\remote_control.h
+standard_tpye_c\read_angle.o: ..\bsp\boards\bsp_rc.h
+standard_tpye_c\read_angle.o: ..\components\algorithm\user_lib.h
+standard_tpye_c\read_angle.o: ..\application\chassis_task.h
+standard_tpye_c\read_angle.o: ..\application\electronic.h

@@ -25,7 +25,7 @@
 #include "stdio.h"
 #include "string.h"
 #include "stdarg.h"
-
+#include "catch_task.h"
 extern void protocol_send_task(void const * argument);
 
 /*

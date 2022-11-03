@@ -880,11 +880,12 @@ ARM Macro Assembler    Page 14
               00000000 
 Command Line: --debug --xref --diag_suppress=9931 --cpu=Cortex-M4.fp.sp --apcs=
 interwork --depend=standard_tpye_c\startup_stm32f407xx.d -ostandard_tpye_c\star
-tup_stm32f407xx.o -I..\\Inc -I..\Inc -I.\RTE\_standard_robot -IB:\Download\ARM\
-PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include -IB:\Download\ARM\PACK\Keil\STM32F4xx_D
-FP\2.15.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include --predefine="__UVISION_VERS
-ION SETA 531" --predefine="_RTE_ SETA 1" --predefine="STM32F407xx SETA 1" --pre
-define="_RTE_ SETA 1" --list=startup_stm32f407xx.lst startup_stm32f407xx.s
+tup_stm32f407xx.o -I..\\Inc -I..\Inc -I.\RTE\_standard_robot -IE:\STM32\Keil5\A
+RM\PACK\ARM\CMSIS\5.8.0\CMSIS\Core\Include -IE:\STM32\Keil5\ARM\PACK\Keil\STM32
+F4xx_DFP\2.15.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include --predefine="__UVISIO
+N_VERSION SETA 536" --predefine="_RTE_ SETA 1" --predefine="STM32F407xx SETA 1"
+ --predefine="_RTE_ SETA 1" --list=startup_stm32f407xx.lst startup_stm32f407xx.
+s
 
 
 
