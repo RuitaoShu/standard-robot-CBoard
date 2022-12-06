@@ -1,0 +1,13 @@
+
+T0A9C 007:104 SEGGER J-Link V6.16c Log File (0001ms, 0006ms total)
+T0A9C 007:104 DLL Compiled: Jun 16 2017 18:14:49 (0001ms, 0006ms total)
+T0A9C 007:104 Logging started @ 2022-03-31 20:15 (0001ms, 0006ms total)
+T0A9C 007:105 JLINK_SetWarnOutHandler(...) (0001ms, 0007ms total)
+T0A9C 007:106 JLINK_OpenEx(...)
+  ***** Error: Cannot connect to J-Link via USB.  returns "Cannot connect to J-Link via USB." (0001ms, 0008ms total)
+
+  ***** API Error: API JLINK_GetHardwareVersion function called before JLINKARM_Open()
+T0A9C 007:108 
+  ***** Error: Cannot connect to J-Link via USB.JLINK_Close() (0000ms, 0008ms total)
+T0A9C 008:593  (0000ms, 0008ms total)
+T0A9C 008:593 Closed (0000ms, 0008ms total)
