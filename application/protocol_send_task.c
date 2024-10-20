@@ -205,7 +205,7 @@ uint8_t raw_buf_init(uint8_t *buf)
   buf[index++] = 0xff;
   buf[index++] = 0x05;
   buf[index++] = 0x01;
-  buf[index++] = 0x2c;
+  buf[index++] = 0x2e;
     
   buf[index++] = 0x1e;
   buf[index++] = 0x0c;
