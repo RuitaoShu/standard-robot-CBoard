@@ -1,0 +1,1 @@
+stm32f103c6t6_dcts\startup_stm32f103x6.o: startup_stm32f103x6.s

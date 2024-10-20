@@ -217,7 +217,7 @@ void usb_unpack(void)
     static int index = 0;
 
     /* 记录数据包长度 */
-    uint8_t length = 0x2c;
+    uint8_t length = 0x2e;
 
     protocol_unpack* p_obj = &protocol_unpack_obj;
 
@@ -380,11 +380,11 @@ void usb_unpack(void)
                         p_obj->unpack_buf[index++] = byte;
                         byte = fifo_s_get(protocol_receive_fifo);
                         /* 数据包长度标志 */
-                        if(byte == 0x04)
+                        if(byte == 0x06)
                         {
                             p_obj->unpack_buf[index++] = byte;
                         
-                            for(int i = 0; i < 4; i++)
+                            for(int i = 0; i < 6; i++)
                             {
                                 byte = fifo_s_get(protocol_receive_fifo);
                                 p_obj->unpack_buf[index++] = byte;

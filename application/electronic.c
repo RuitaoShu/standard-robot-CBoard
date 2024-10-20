@@ -178,6 +178,14 @@ void set_actual_electronic_state(electronic_t* electronic)
     if(electronic->rc_shoot_value == SHOOT)
     {
         electronic->transmit_data[STATE_CHANNEL] = SHOOT;
+
+        //此处为了禁止上位机控制击球后车子自转，人为取消了握手并且设置回不射击
+//        if(handshake_flag == HANDSHAKE){
+//            handshake_flag = UNHANDSHAKE;
+//            electronic->rc_shoot_value = UNSHOOT;
+//        }
+        
+
     }
     else
     {
